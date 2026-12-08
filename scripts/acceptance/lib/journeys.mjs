@@ -55,6 +55,14 @@ export async function runJourneys({ app, report, session, ids, credentials, rout
     const control = (name) =>
         page.getByRole('link', { name }).or(page.getByRole('button', { name }))
     const textbox = (name) => page.getByRole('textbox', { name, exact: true })
+    // Replace what a field holds the way a person does: click, select all, type. Playwright's
+    // `fill` doesn't replace the content of newer TipTap rich editors, which keep the old text.
+    const replaceText = async (name, text) => {
+        const field = textbox(name)
+        await field.click()
+        await page.keyboard.press('ControlOrMeta+A')
+        await page.keyboard.type(text)
+    }
     const dialog = () => page.getByRole('alertdialog').or(page.getByRole('dialog'))
     const breadcrumbs = async (expected) => {
         const nav = page.locator('nav[aria-label="breadcrumb" i]').first()
@@ -308,7 +316,7 @@ export async function runJourneys({ app, report, session, ids, credentials, rout
         await open(`${post}/comments/${state.commentId}/edit`)
         await breadcrumbs(['Posts', 'Seeded acceptance post', 'Comments'])
         await noParentPicker('post_id', 'Post')
-        await textbox('Body').fill(`${state.commentBody} edited`)
+        await replaceText('Body', `${state.commentBody} edited`)
         await page.getByRole('button', { name: 'Save changes', exact: true }).click()
         await toast('Saved')
         const body = plain(app.php(`App\\Models\\Comment::find(${state.commentId})?->body`))
@@ -386,7 +394,7 @@ export async function runJourneys({ app, report, session, ids, credentials, rout
         if (!state.replyId) skip('no reply was created')
         await open(`${comment}/replies/${state.replyId}/edit`)
         await breadcrumbs(['Posts', 'Comments', 'Replies'])
-        await textbox('Body').fill(`${state.replyBody} edited`)
+        await replaceText('Body', `${state.replyBody} edited`)
         await page.getByRole('button', { name: 'Save changes', exact: true }).click()
         await toast('Saved')
         const body = plain(app.php(`App\\Models\\Reply::find(${state.replyId})?->body`))

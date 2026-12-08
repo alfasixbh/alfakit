@@ -357,6 +357,9 @@ test.describe('plugins (docs)', () => {
       .getByRole('listbox')
       .getByRole('option', { name: `Authentication · ${email}`, exact: true })
       .click()
+    // Choosing the email fills in its default subject on the server: type over it once it is
+    // there, as a person does, or the default arriving later replaces what was typed.
+    await expect(page.getByRole('textbox', { name: 'Subject' })).not.toHaveValue('')
     await page.getByRole('textbox', { name: 'Subject' }).fill(subject)
     await page.getByRole('button', { name: 'Create', exact: true }).click()
     await expectToast(page, /created/i)

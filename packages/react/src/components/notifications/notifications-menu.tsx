@@ -31,6 +31,22 @@ export interface NotificationsMenuProps {
 }
 
 /**
+ * The state of a panel without notification endpoints. One object, read every time:
+ * `useSyncExternalStore` re-renders forever when a snapshot is a new object on each read.
+ */
+const NO_NOTIFICATIONS_STATE = {
+  notifications: [],
+  unreadCount: 0,
+  loading: false,
+  hasMore: false,
+  page: 0,
+}
+const NO_NOTIFICATIONS = {
+  get: () => NO_NOTIFICATIONS_STATE,
+  subscribe: () => () => {},
+}
+
+/**
  * Bell menu for database notifications. It also opens when something calls
  * `openDatabaseNotifications()` (or an action with `->openDatabaseNotifications()`).
  */
@@ -73,12 +89,7 @@ export function NotificationsMenu({ variant = 'topbar' }: NotificationsMenuProps
   }, [center, unreadCount])
 
   const [open, setOpen] = useState(false)
-  const state = useStore(
-    center?.store ?? {
-      get: () => ({ notifications: [], unreadCount: 0, loading: false, hasMore: false, page: 0 }),
-      subscribe: () => () => {},
-    },
-  )
+  const state = useStore(center?.store ?? NO_NOTIFICATIONS)
 
   useEffect(() => {
     if (!center) return
