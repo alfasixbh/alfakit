@@ -1,5 +1,11 @@
 # @alfakit/react
 
+## 0.2.13
+
+### Patch Changes
+
+- The notifications menu no longer re-renders forever on a panel whose `endpoints` leave out the database-notification URLs.
+
 ## 0.2.12
 
 ### Patch Changes

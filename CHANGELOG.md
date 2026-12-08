@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-08
+
+### Upgrading from 0.2.12
+
+- `npm install @alfakit/react@^0.2.13`. The PHP packages and the Vue and Svelte renderers are unchanged.
+
+### Fixed
+
+- React: a panel whose `endpoints` leave out the three database-notification URLs (the schema allows it; AlfaKit's own PHP server always sends them) re-rendered forever and showed a blank page. The notifications menu now reads one fixed empty state when it has no endpoints. Found while serving an AlfaKit panel from a Laravel for Rust server.
+
+### Tests
+
+- The fresh-install harness edits rich text the way a person does (select all, type): Playwright's `fill` no longer replaces the content of current TipTap editors. The mail-templates browser test waits for the email's default subject before typing over it.
+
 ## [0.2.12] - 2026-11-25
 
 ### Upgrading from 0.2.11
@@ -1773,7 +1787,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.12...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...HEAD
+[0.2.13]: https://github.com/alfasixbh/alfakit/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/alfasixbh/alfakit/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/alfasixbh/alfakit/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/alfasixbh/alfakit/compare/v0.2.9...v0.2.10

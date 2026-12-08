@@ -1,5 +1,11 @@
 # @alfakit/svelte
 
+## 0.2.13
+
+### Patch Changes
+
+- No changes; released together with the other packages.
+
 ## 0.2.12
 
 ### Patch Changes
