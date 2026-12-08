@@ -13,6 +13,9 @@ parameters:
         - packages/plugins/*Test.php
     checkOctaneCompatibility: true
     checkModelProperties: true
+    # Keep runtime null checks on values a PHPDoc calls non-null (casts and request data can still
+    # be null); newer PHPStan flags them as always true or false otherwise.
+    treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         # Fluent API: component classes have final constructors or well-known signatures.
