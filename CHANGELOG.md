@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-08
+
+### Upgrading from 0.2.13
+
+- `composer update "alfasix/*" -W`, then `composer update` and `composer audit` for the rest of your app. The npm packages are unchanged.
+
+### Security
+
+- `alfasix/alfakit` now requires `symfony/html-sanitizer` `^7.4.24|^8.1.12`: earlier versions don't check meta refresh URLs whose target is written in another form (CVE-2026-133756). AlfaKit sanitises rich content and `html()` columns and entries with it.
+- Symfony fixed advisories in HTTP kernel (CVE-2026-133743), mailer (CVE-2026-133751, CVE-2026-133755) and routing (CVE-2026-133746, CVE-2026-133754) in 7.4.24 and 8.1.12; they live in your app's own dependencies, so `composer update` there. AlfaKit's playgrounds, demo and docs are updated.
+
 ## [0.2.13] - 2026-12-08
 
 ### Upgrading from 0.2.12
@@ -1787,7 +1798,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...HEAD
+[0.2.14]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/alfasixbh/alfakit/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/alfasixbh/alfakit/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/alfasixbh/alfakit/compare/v0.2.10...v0.2.11
