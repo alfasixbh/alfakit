@@ -1,6 +1,6 @@
 # @alfakit/vue
 
-## Unreleased
+## 0.2.16
 
 ### Patch Changes
 

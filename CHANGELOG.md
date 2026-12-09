@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-09
+
+### Upgrading from 0.2.15
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.16`, then rebuild your assets. Nothing in your code changes.
+
 ### Fixed
 
 - AlfaKit's panels broke when npm gave `@alfakit/core` a different `@inertiajs/core` than the app's Inertia adapter. Each adapter (`@inertiajs/react`, `@inertiajs/vue3`, `@inertiajs/svelte`) pins one exact `@inertiajs/core`, and `@alfakit/core` asked for `^3.8.0`, so an app on an older adapter (for example `@inertiajs/vue3@3.7.0`) got the newest core at the top level for AlfaKit and the pinned one nested under the adapter. AlfaKit's visits, polls, prefetches and locale switches then went through a router the page never started: sign-in failed with `Cannot read properties of undefined (reading 'version')`. The renderers now hand AlfaKit the adapter's own router (`setInertiaRouter()` from `@alfakit/core`, called by `createAlfakit()`, the standalone components and the starter kit's page and header components), and `@inertiajs/core` is a peer dependency of `@alfakit/core` (`^3.0.0`) instead of a dependency. The peer dependency alone is not enough: npm still installs the newest matching core at the top level and nests the adapter's pin, which is why the router comes from the adapter.
@@ -1826,7 +1832,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...HEAD
+[0.2.16]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/alfasixbh/alfakit/compare/v0.2.12...v0.2.13

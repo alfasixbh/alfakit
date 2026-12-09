@@ -1,6 +1,6 @@
 # @alfakit/react
 
-## Unreleased
+## 0.2.16
 
 ### Patch Changes
 
