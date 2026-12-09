@@ -231,7 +231,7 @@ So that a URL built from request input can't send users to another site (an open
 
 An ignored URL is not an error: the action behaves as if no URL was set (the page the action ran on reloads; a field action stays on the page). A URL on another origin (scheme, host or port) is followed with a full page load (`Inertia::location()`), since an Inertia visit can't cross origins. `ImpersonateAction::redirectTo()` and `backTo()` follow the same rule without an opt-in, and so does the page helper `$this->redirect($url, external: true)`. There is no `failureRedirectUrl()`.
 
-A response the handler returns itself is sent as it is, so `return redirect()->away($url)` or `return Inertia::location($url)` is the other explicit way to leave the site.
+A response the handler returns itself is not checked, so `return redirect()->away($url)` or `return Inertia::location($url)` is the other explicit way to leave the site; a returned redirect to another origin is followed with a full page load too.
 
 ## Prebuilt actions
 
