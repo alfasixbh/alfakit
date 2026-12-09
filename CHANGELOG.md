@@ -19,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `extra*Attributes($attributes, merge: true)` replaced the `class` (and `style`) of earlier calls instead of adding to them. This was not only `extraEntryWrapperAttributes()`: `extraAttributes()`, `extraFieldWrapperAttributes()`, `extraInputAttributes()`, `extraImgAttributes()`, `extraCellAttributes()`, `extraHeaderAttributes()`, `extraModalWindowAttributes()` and `extraModalOverlayAttributes()` all did it. Merged calls now join `class` (duplicates dropped; an array is read like `@class`) and `style`; other attributes are still replaced by the later call, and a call without `merge: true` still replaces the earlier ones.
 - A resource page and another resource on the same path, most often a related-records page (`ManagePostComments::route('/{record}/comments')`) and a nested resource with the same slug (`posts/{post}/comments`), registered both routes and one silently won. Panel registration now checks every resource page path, comparing route parameters by position rather than by name, and throws a `LogicException` naming both classes and the page (`[ManagePostComments] (the [comments] page of [PostResource]) and [CommentResource] both use the path /admin/posts/{record}/comments on the [admin] panel`), as it already did for two pages or a page and a resource index.
 
+### Tests
+
+- The context-token expiry test and the users plugin sessions test wrote timestamps with `time()` while the code under test reads `now()` (Carbon), so a test clock or a second boundary could make them disagree. Both now freeze the clock (`freezeTime()`) and write `now()->getTimestamp()`. The password-confirmation tests keep `time()`, because `requiresPasswordConfirmation()` stores and compares `time()` like Laravel's `password.confirm`; the Vite manifest tests keep it for file modification times.
+
 ## [0.2.14] - 2026-12-08
 
 ### Upgrading from 0.2.13
