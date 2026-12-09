@@ -5,7 +5,7 @@ description: What AlfaKit for Laravel Go ports from the PHP package, what differ
 
 # Laravel Go feature parity with AlfaKit for PHP
 
-The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.1.0** (9 December 2026), for Laravel Go 0.3, and is kept in step with the module's `PORTING.md`.
+The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.2.0** (9 December 2026), for Laravel Go 0.3, and is kept in step with the module's `PORTING.md`.
 
 ## By area
 
@@ -25,12 +25,14 @@ The PHP package is the reference: the Go port aims to send the same JSON for the
 | [Widgets and dashboard](widgets)           | Partial | Stats, chart, table and custom widgets, dashboard filters; one dashboard per panel, no realtime                                             |
 | [Relation managers](relation-managers)     | Partial | Has-many and many-to-many managers, nested resources; no relation groups                                                                    |
 | [Generators](generators)                   | Ported  | Install, panel, resource (with `--generate`), relation manager, page, widget, user, doctor; the PHP package's other commands are not ported |
+| Renderers                                  | Ported  | React, Vue and Svelte (`alfakit:install --renderer`), each tested with the playground's browser walkthroughs and a fresh application        |
+| Databases                                  | Ported  | SQLite, PostgreSQL, MySQL and MariaDB                                                                                                       |
 | Tenancy, MFA, plugins                      | Not yet |                                                                                                                                             |
 | Realtime, PWA, impersonation               | Not yet |                                                                                                                                             |
 | Import, export, spreadsheet, saved views   | Not yet |                                                                                                                                             |
 | Components outside panels (standalone)     | Not yet |                                                                                                                                             |
 
-The playground uses `@alfakit/react`. The Vue and Svelte renderers read the same JSON, but the port's tests do not exercise them.
+The playground builds a React, a Vue and a Svelte entry, and CI runs every browser walkthrough against each.
 
 ## Known divergences
 
@@ -44,6 +46,7 @@ Differences in what the browser receives or how a feature behaves, for features 
 - **Layout:** `DeferLoading()` is accepted and ignored, so children are always sent. Fields inside a component's `Relationship(...)` are shown and validated but not saved. Wizard step hooks are not ported.
 - **View page:** no relation managers, sub-navigation or presence, and no infolist relationship aggregates.
 - **Relationship selects** load every option, on the page and again when validating a submit.
+- **Schema endpoints** (live fields and searchable select options) serve the create and edit forms of top-level resources, action modal forms, field actions' modal forms, the filters form of a resource's or relation manager's table and the dashboard's filters form; not nested resources' forms or lists, nor table widgets' filters.
 - **Validation messages** for list items name the parent field (`The selected tags is invalid.`), where PHP names the item path.
 - **Widgets** have ids you give (`NewStatsOverviewWidget("post-stats")`); PHP derives them from the class.
 - **Relation managers** are identified as `relationManager:<relationship>`; PHP uses the class. A nested resource's parent breadcrumb opens the parent's edit page, where PHP opens its view page.

@@ -1,6 +1,6 @@
 ---
 title: Install AlfaKit for Laravel Go
-description: 'Add the AlfaKit Go module (v0.1.0) to a Laravel Go application, run alfakit:install, create a user and serve your first admin panel.'
+description: 'Add the AlfaKit Go module (v0.2.0) to a Laravel Go application, run alfakit:install, create a user and serve your first admin panel.'
 php: getting-started/installation
 ---
 
@@ -11,9 +11,9 @@ php: getting-started/installation
 - Go 1.27 or newer
 - Laravel Go 0.3 (`go.laravel.com v0.3.0`) and the Laravel installer with Laravel Go support (`laravel new my-app --go`)
 - Node and npm, for the frontend build
-- SQLite, PostgreSQL or MySQL, as your application already uses
+- SQLite, PostgreSQL, MySQL or MariaDB, as your application already uses (see [Databases](#databases))
 
-The installer sets up the React renderer (`@alfakit/react`). The Vue and Svelte renderers read the same JSON, but they are untested with the module.
+The installer sets up `@alfakit/react` by default, or `@alfakit/vue` or `@alfakit/svelte` with `--renderer` (see [Vue or Svelte](#vue-or-svelte)).
 
 ## 1. Create an application
 
@@ -28,10 +28,14 @@ The starter uses PostgreSQL. To use SQLite instead, change the driver in `bootst
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
+### Databases
+
+SQLite, PostgreSQL, MySQL and MariaDB work; CI runs the module's tests on PostgreSQL 17, MySQL 8 and MariaDB 11, and the browser walkthroughs on SQLite, PostgreSQL 17 and MySQL 8. Register the driver your `DATABASE_URL` names in `bootstrap/app.go`: `sqlite.Driver`, `postgres.Driver` or `mysql.Driver`, which also opens `mariadb://` URLs. Table search ignores case on every database. SQLite stores JSON as text, so `make:alfakit-resource --generate` sees a JSON column only on the other databases (a `KeyValue` there, a `Textarea` on SQLite).
+
 ## 2. Add the module
 
 ```bash
-go get github.com/alfasixbh/alfakit-go@v0.1.0
+go get github.com/alfasixbh/alfakit-go@v0.2.0
 ```
 
 The package name is `alfakit`; import it under that name:
@@ -61,28 +65,29 @@ This gives the application `alfakit:install`, `alfakit:doctor`, `make:alfakit-us
 laravel alfakit:install
 ```
 
-| Option           | Default    | What it does                                         |
-| ---------------- | ---------- | ---------------------------------------------------- |
-| `--panel=<id>`   | `admin`    | The panel id, also its Go package (`admin/admin.go`) |
-| `--path=<path>`  | the id     | The panel's URL path                                 |
-| `--brand=<name>` | `APP_NAME` | The name in the sidebar                              |
-| `--force`        | off        | Overwrite files that already exist (a panel is kept) |
-| `--no-npm`       | off        | Don't run `npm install`                              |
+| Option           | Default    | What it does                                                     |
+| ---------------- | ---------- | ---------------------------------------------------------------- |
+| `--renderer=<r>` | detected   | `react`, `vue` or `svelte` (see [Vue or Svelte](#vue-or-svelte)) |
+| `--panel=<id>`   | `admin`    | The panel id, also its Go package (`admin/admin.go`)             |
+| `--path=<path>`  | the id     | The panel's URL path                                             |
+| `--brand=<name>` | `APP_NAME` | The name in the sidebar                                          |
+| `--force`        | off        | Overwrite files that already exist (a panel is kept)             |
+| `--no-npm`       | off        | Don't run `npm install`                                          |
 
 It writes:
 
-| File                           | What it is                                                                                                |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `resources/js/alfakit/app.tsx` | The panel's frontend entry: calls `createAlfakit()` and imports the stylesheet                            |
-| `resources/css/alfakit.css`    | Tailwind, `tw-animate-css` and `@alfakit/react/styles.css`, with `@source` lines for AlfaKit's components |
-| `resources/views/alfakit.html` | The panel's root view, with the page's `lang` and `dir` and a CSRF meta tag                               |
-| `admin/admin.go`               | The panel, with AlfaKit's own sign-in page                                                                |
-| `models/panel_user.go`         | The `PanelUser` method of `models.User` (see [The user type](#the-user-type))                             |
+| File                           | What it is                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `resources/js/alfakit/app.tsx` | The panel's frontend entry (`app.ts` for Vue and Svelte): calls `createAlfakit()` and imports the stylesheet |
+| `resources/css/alfakit.css`    | Tailwind, `tw-animate-css` and the renderer's `styles.css`, with `@source` lines for AlfaKit's components    |
+| `resources/views/alfakit.html` | The panel's root view, with the page's `lang` and `dir` and a CSRF meta tag                                  |
+| `admin/admin.go`               | The panel, with AlfaKit's own sign-in page                                                                   |
+| `models/panel_user.go`         | The `PanelUser` method of `models.User` (see [The user type](#the-user-type))                                |
 
 and changes:
 
-- `package.json`: adds `@alfakit/react` (`^0.2.14`) and `tw-animate-css`, then runs `npm install`;
-- `vite.config.ts`: adds `resources/js/alfakit/app.tsx` to the `input` of the `laravel()` plugin;
+- `package.json`: adds `@alfakit/react` (`^0.2.14`, or `@alfakit/vue` / `@alfakit/svelte` with the packages listed under [Vue or Svelte](#vue-or-svelte)) and `tw-animate-css`, then runs `npm install`;
+- `vite.config.ts`: adds the panel's entry to the `input` of the `laravel()` plugin;
 - `routes/web.go`: imports the panel's package and calls `admin.Panel.Routes(route)`.
 
 Every Go file it writes or changes is gofmt-formatted and keeps the application compiling. Running it again changes nothing. The generated panel:
@@ -97,6 +102,16 @@ var Panel = alfakit.NewPanel[models.User]("admin").
 ```
 
 `Login()` adds AlfaKit's sign-in page at `/admin/login`; `ErrorPage("Error")` (written when the application has `resources/js/pages/Error.tsx`) renders 403 and 404 responses with that Inertia page. `Routes` adds the panel's pages and its internal endpoints (`/admin/_alfakit/*`), uses the panel's own Inertia middleware on them and sends guests to the sign-in page. The root view loads the panel's own entry, so the panel and the rest of your Inertia application have separate frontends. Turn on registration, password reset, email verification and the profile page in [Authentication](authentication).
+
+### Vue or Svelte
+
+Laravel Go's starter kit is React's (`laravel new --go` has no Vue or Svelte kit), but the panels can be drawn by `@alfakit/vue` or `@alfakit/svelte`, beside the application's own React pages:
+
+```bash
+laravel alfakit:install --renderer=vue       # or --renderer=svelte
+```
+
+For Vue it adds `@alfakit/vue`, `vue`, `@inertiajs/vue3` and `@vitejs/plugin-vue` (with `vue()` in `vite.config.ts`); for Svelte `@alfakit/svelte`, `svelte`, `@inertiajs/svelte` and `@sveltejs/vite-plugin-svelte` (with `svelte()`, and a `svelte.config.js` that preprocesses TypeScript). The panel's entry is `resources/js/alfakit/app.ts`; the panels use `resources/js/pages/Error.vue` (or `.svelte`) as their error page when there is one. Without `--renderer` the installer keeps the renderer already installed, else picks it from `package.json` (`@inertiajs/vue3`, `@inertiajs/svelte`, else React). Switching an installed panel to another renderer needs `--force`; `alfakit:doctor` checks the chosen renderer's setup.
 
 ## The user type
 
@@ -142,7 +157,7 @@ laravel serve
 laravel alfakit:doctor
 ```
 
-The doctor checks the npm packages, stylesheet, entry, root view, Vite input and built frontend, that `bootstrap/app.go` lists `alfakit.Package()`, that each panel's routes are registered and it has a resource, page or dashboard, that `models.User` implements `PanelUser` and `auth.Authenticatable`, and that the database is reachable and the `users` table and each resource's table exist. It prints how to fix each failure. `--strict` also fails on warnings.
+The doctor checks the npm packages, stylesheet, entry, root view, Vite input and plugin and built frontend of the renderer in use, that `bootstrap/app.go` lists `alfakit.Package()`, that each panel's routes are registered and it has a resource, page or dashboard, that `models.User` implements `PanelUser` and `auth.Authenticatable`, and that the database is reachable and the `users` table and each resource's table exist. It prints how to fix each failure. `--strict` also fails on warnings.
 
 ## Updating
 
@@ -150,4 +165,4 @@ The doctor checks the npm packages, stylesheet, entry, root view, Vite input and
 go get github.com/alfasixbh/alfakit-go@latest
 ```
 
-While the module is `v0.x`, a minor release (`v0.2`) may change the API: read the [changelog](https://github.com/alfasixbh/alfakit-go/blob/main/CHANGELOG.md) first. The installer adds `@alfakit/react` at `^0.2.14`, the renderer version the module is tested against.
+While the module is `v0.x`, a minor release (such as v0.2.0) may change the API: read the [changelog](https://github.com/alfasixbh/alfakit-go/blob/main/CHANGELOG.md) first. The installer adds the renderer at `^0.2.14`, the version the module is tested against.

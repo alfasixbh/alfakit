@@ -64,7 +64,9 @@ export default function BackendPage({
                     title="A panel in three steps"
                 >
                     The {backend.framework} server builds the same JSON as the PHP package, so the
-                    published <code dir="ltr">@alfakit/react</code> renderer draws it unchanged.
+                    published <code dir="ltr">@alfakit/react</code>,{' '}
+                    <code dir="ltr">@alfakit/vue</code> or <code dir="ltr">@alfakit/svelte</code>{' '}
+                    renderer draws it unchanged.
                 </SectionHeading>
                 <ol className="mt-10 grid gap-6 lg:grid-cols-3">
                     {backend.quickStart.map((step, index) => (

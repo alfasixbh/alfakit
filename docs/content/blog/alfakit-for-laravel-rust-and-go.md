@@ -5,6 +5,8 @@ date: '2026-12-09'
 author: Alfa Six
 ---
 
+> **Update, 9 December 2026:** later the same day we released the `alfakit` crate 0.2.0 (`alfakit = "0.2"` on crates.io) and the Go module v0.2.0 (`go get github.com/alfasixbh/alfakit-go@v0.2.0`). Both now draw panels with React, Vue or Svelte (`laravel alfakit:install --renderer=react|vue|svelte`; the starters are React only, so a Vue or Svelte panel sits beside the starter's React pages), run on SQLite, PostgreSQL, MySQL and MariaDB (the Rust crate needs a `mariadb://` URL for MariaDB), and `make:alfakit-resource --generate` now writes the PHP generator's field types. The post below describes 0.1.0; see the [Rust](/docs/rust/parity) and [Go](/docs/go/parity) parity pages for what is still not ported.
+
 AlfaKit started as a PHP package: you describe panels, resources, forms, tables, actions and widgets in Laravel, and React, Vue or Svelte draw them through Inertia. The renderers never needed PHP. They read a JSON schema and post back to a handful of internal endpoints, so any server that speaks that contract can drive them.
 
 Today we are releasing the first versions of two ports of AlfaKit's server side, both in beta:

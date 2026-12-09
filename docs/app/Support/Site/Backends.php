@@ -9,7 +9,7 @@ namespace App\Support\Site;
  */
 class Backends
 {
-    /** The release date of both ports' first versions (crate 0.1.0, module v0.1.0), as in the docs' parity pages. */
+    /** The release date of both ports' current versions (crate 0.2.0, module v0.2.0), as in the docs' parity pages. */
     public const STATUS_DATE = '2026-12-09';
 
     /**
@@ -90,19 +90,19 @@ class Backends
                 'language' => 'Rust',
                 'framework' => 'Laravel Rust',
                 'frameworkVersion' => '0.3',
-                'version' => '0.1.0',
+                'version' => '0.2.0',
                 'package' => 'alfakit',
                 'packageLabel' => 'The alfakit crate',
                 'repository' => 'https://github.com/alfasixbh/alfakit-rust',
                 'title' => 'AlfaKit for Laravel Rust: a Filament-style admin panel builder (beta)',
-                'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React through Inertia.',
-                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.1.0 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
+                'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React, Vue or Svelte through Inertia.',
+                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.0 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
                 'quickStart' => [
                     [
                         'title' => 'Add the crate',
-                        'text' => 'Add alfakit 0.1 from crates.io to a Laravel Rust 0.3 application, with the feature of your database driver.',
+                        'text' => 'Add alfakit 0.2 from crates.io to a Laravel Rust 0.3 application. The database driver is the one your application turns on in laravel-rust.',
                         'language' => 'bash',
-                        'code' => "laravel new my-app --rust\ncd my-app\ncargo add alfakit --features sqlite   # or postgres, mysql",
+                        'code' => "laravel new my-app --rust\ncd my-app\ncargo add alfakit",
                     ],
                     [
                         'title' => 'Register the commands',
@@ -112,7 +112,7 @@ class Backends
                     ],
                     [
                         'title' => 'Install, generate a resource and build',
-                        'text' => 'The installer writes the panel with its sign-in, password reset and profile pages and the React entry, and wires Vite and the routes. The starter\'s seeder creates test@example.com / password.',
+                        'text' => 'The installer writes the panel with its sign-in, password reset and profile pages and the renderer\'s entry (React, or Vue or Svelte with --renderer), and wires Vite and the routes. The starter\'s seeder creates test@example.com / password.',
                         'language' => 'bash',
                         'code' => "laravel alfakit:install\nlaravel migrate && laravel db:seed\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
                     ],
@@ -127,6 +127,7 @@ class Backends
                     'Themes, navigation, global search, sign-in, registration, password reset, profile',
                     '13 language packs with right-to-left layouts',
                     'Generators: alfakit:install, make:alfakit-* and alfakit:doctor',
+                    'React, Vue and Svelte renderers; SQLite, PostgreSQL, MySQL and MariaDB',
                 ],
                 'notYet' => [
                     'Multi-tenancy, plugins and clusters',
@@ -140,11 +141,11 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Rust?',
-                        'answer' => 'Run cargo add alfakit --features sqlite (or postgres, mysql), register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'Run cargo add alfakit, register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Rust ready for production?',
-                        'answer' => 'Not yet. The crate is a beta: 0.1.0, its first release, is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The crate is a beta: 0.2.0 is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Rust crate relate to the PHP package?',
@@ -152,7 +153,7 @@ class Backends
                     ],
                     [
                         'question' => 'Which frontends does AlfaKit for Laravel Rust support?',
-                        'answer' => 'The installer sets up React with @alfakit/react. The Vue and Svelte renderers read the same JSON but have not been tested with the crate.',
+                        'answer' => 'React, Vue and Svelte. alfakit:install sets up @alfakit/react by default, or @alfakit/vue or @alfakit/svelte with --renderer=vue or --renderer=svelte. The Laravel Rust starter is React only, so a Vue or Svelte panel sits beside the starter\'s React pages. Every browser test runs against each renderer in CI.',
                     ],
                     [
                         'question' => 'What is not ported to Laravel Rust yet?',
@@ -175,19 +176,19 @@ class Backends
                 'language' => 'Go',
                 'framework' => 'Laravel Go',
                 'frameworkVersion' => '0.3',
-                'version' => '0.1.0',
+                'version' => '0.2.0',
                 'package' => 'github.com/alfasixbh/alfakit-go',
                 'packageLabel' => 'The alfakit-go module',
                 'repository' => 'https://github.com/alfasixbh/alfakit-go',
                 'title' => 'AlfaKit for Laravel Go: a Filament-style admin panel builder (beta)',
-                'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React through Inertia.',
-                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.1.0), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
+                'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React, Vue or Svelte through Inertia.',
+                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.0), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
                 'quickStart' => [
                     [
                         'title' => 'Add the module',
-                        'text' => 'Get v0.1.0 in a Laravel Go 0.3 application.',
+                        'text' => 'Get v0.2.0 in a Laravel Go 0.3 application.',
                         'language' => 'bash',
-                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.1.0",
+                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.0",
                     ],
                     [
                         'title' => 'Register the commands',
@@ -197,7 +198,7 @@ class Backends
                     ],
                     [
                         'title' => 'Install, create a user and a resource',
-                        'text' => 'The installer writes the panel with its sign-in page, models/panel_user.go and the React entry, and wires Vite and the routes.',
+                        'text' => 'The installer writes the panel with its sign-in page, models/panel_user.go and the renderer\'s entry (React, or Vue or Svelte with --renderer), and wires Vite and the routes.',
                         'language' => 'bash',
                         'code' => "laravel alfakit:install\nlaravel migrate\nlaravel make:alfakit-user\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
                     ],
@@ -212,6 +213,7 @@ class Backends
                     'Themes, navigation, global search, sign-in, registration, password reset, email verification, profile',
                     '13 language packs with right-to-left layouts',
                     'Generators: alfakit:install, make:alfakit-*, make:alfakit-user and alfakit:doctor',
+                    'React, Vue and Svelte renderers; SQLite, PostgreSQL, MySQL and MariaDB',
                 ],
                 'notYet' => [
                     'Multi-tenancy, multi-factor authentication and plugins',
@@ -225,11 +227,11 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Go?',
-                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.1.0, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.2.0, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Go ready for production?',
-                        'answer' => 'Not yet. The module is a beta: v0.1.0 is its first release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The module is a beta: v0.2.0 is its current release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Go module relate to the PHP package?',
@@ -237,7 +239,7 @@ class Backends
                     ],
                     [
                         'question' => 'Which frontends does AlfaKit for Laravel Go support?',
-                        'answer' => 'The installer sets up React with @alfakit/react. The Vue and Svelte renderers read the same JSON but have not been tested with the Go module.',
+                        'answer' => 'React, Vue and Svelte. alfakit:install sets up @alfakit/react by default, or @alfakit/vue or @alfakit/svelte with --renderer=vue or --renderer=svelte. Laravel Go\'s starter kit is React only, so a Vue or Svelte panel sits beside the starter\'s React pages. The playground\'s browser walkthroughs run against each renderer in CI.',
                     ],
                     [
                         'question' => 'Does AlfaKit for Laravel Go have generators?',

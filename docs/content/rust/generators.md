@@ -26,13 +26,14 @@ laravel alfakit:install --panel=admin --brand="Acme"
 
 | Option           | Default    |                                                                              |
 | ---------------- | ---------- | ---------------------------------------------------------------------------- |
+| `--renderer=<r>` | detected   | `react`, `vue` or `svelte`; without it, read from `package.json`, else React |
 | `--panel=<id>`   | `admin`    | The panel id and module (`src/<id>/mod.rs`)                                  |
 | `--path=<path>`  | the id     | The URL path                                                                 |
 | `--brand=<name>` | `APP_NAME` | The sidebar name                                                             |
 | `--force`        |            | Overwrite existing files (a panel module that already holds a panel is kept) |
 | `--no-npm`       |            | Don't run `npm install`                                                      |
 
-Writes the panel entry, stylesheet and root view, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel module (with AlfaKit's own sign-in, password reset and profile pages, and the `HasPanelUser` implementation), and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again changes nothing. `--force` rewrites the entry, stylesheet and root view, but keeps a panel module that already holds a panel, with its registered resources.
+Writes the panel entry, stylesheet and root view, adds the renderer (`@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte`) and `tw-animate-css` to `package.json` (for Vue and Svelte also the framework, its Inertia adapter and its Vite plugin), adds the entry to Vite's inputs, writes the panel module (with AlfaKit's own sign-in, password reset and profile pages, and the `HasPanelUser` implementation), and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again changes nothing. `--force` rewrites the entry, stylesheet and root view, but keeps a panel module that already holds a panel, with its registered resources.
 
 ## make:alfakit-panel
 
@@ -60,17 +61,27 @@ laravel make:alfakit-resource Post --generate --view
 
 Writes `src/admin/post.rs` with a `PostResource`, adds `mod post;` and `.resource(post::PostResource)` to the panel. With `--generate` (run `laravel migrate` first), each column becomes:
 
-| Column                                       | Form                                                                                         | Table                                                                |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| foreign key with a related table (`user_id`) | `Select::make("user_id").relationship("user").searchable()`, plus `belongs_to` on the source | `TextColumn::make("user.name")`, a relationship `SelectFilter`       |
-| boolean (`is_…`, `has_…`, `tinyint(1)`)      | `Toggle`, plus `cast(…, Cast::Boolean)`                                                      | `IconColumn::make(…).boolean()`, a `TernaryFilter`                   |
-| text, `body`/`content`, JSON                 | `Textarea`                                                                                   | text: `TextColumn` limited to 50 characters; JSON: hidden by default |
-| integer, decimal                             | `TextInput::make(…).numeric()`                                                               | `TextColumn::make(…).numeric()`                                      |
-| email, URL                                   | `TextInput` with `email()`, `url()`                                                          |                                                                      |
-| date, date-time, time                        | `TextInput` with a format placeholder                                                        | `TextColumn` with `date()` / `date_time()`                           |
-| `deleted_at`                                 | `soft_deletes()` on the source                                                               | `TrashedFilter`, restore and force-delete bulk actions               |
+| Column                                                  | Form                                                                                     | Table                                                                      |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| foreign key (`user_id`, or a constraint)                | `Select::make("user_id").relationship("user").searchable().preload()`, plus `belongs_to` | `TextColumn::make("user.name")`, searchable and sortable; a `SelectFilter` |
+| boolean (`boolean`, `tinyint(1)`, `is_…`, `has_…`)      | `Toggle`, plus `cast(…, Cast::Boolean)`                                                  | `IconColumn::make(…).boolean()`, a `TernaryFilter`                         |
+| `json`, `jsonb`                                         | `KeyValue`, plus `cast(…, Cast::Json)`                                                   | not listed (see below)                                                     |
+| text named `body`, `content`, `…_html`                  | `RichEditor`                                                                             | not listed (see below); tags stripped when listed                          |
+| other text                                              | `Textarea`                                                                               | not listed (see below)                                                     |
+| `date`                                                  | `DatePicker`, plus `cast(…, Cast::Date)`                                                 | `date()`, sortable                                                         |
+| `datetime`, `timestamp`                                 | `DateTimePicker`                                                                         | `date_time()`, sortable (`created_at`/`updated_at` hidden until toggled)   |
+| `time`                                                  | `TimePicker`                                                                             | searchable                                                                 |
+| integer                                                 | `TextInput::make(…).integer()`                                                           | `numeric()`, sortable                                                      |
+| decimal, float                                          | `TextInput::make(…).numeric()`                                                           | `numeric()`, sortable                                                      |
+| string named `…email…` / `…_url`                        | `TextInput` with `email()` / `url()`                                                     | searchable                                                                 |
+| string named like an image (`avatar`, `photo`, `logo`…) | `FileUpload::make(…).image()`                                                            | `ImageColumn`                                                              |
+| string named `…color…` / `…colour…`                     | `ColorPicker`                                                                            | `ColorColumn`                                                              |
+| other string                                            | `TextInput::make(…).max_length(n)`                                                       | searchable (sortable for `name`, `title`, `email`, `slug`)                 |
+| `deleted_at`                                            | `soft_deletes()` on the source                                                           | `TrashedFilter`, restore and force-delete bulk actions                     |
 
-Password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug`, `code`. The generator writes dates, JSON, images and colours as `TextInput` or `Textarea`, where the PHP generator uses `DatePicker`, `KeyValue`, `FileUpload` and `ColorPicker`; those fields are ported (see [Forms](forms)), so swap them in by hand.
+With `--view`, the infolist gets the matching entries (`IconEntry::boolean()`, `KeyValueEntry`, `TextEntry::html(true)` for rich text, `ImageEntry`, `ColorEntry`, `date()`, `date_time()`, `numeric()`). Non-null columns get `required()` and literal defaults `default(…)`. Long text and JSON stay out of the table, unless nothing else would show: then the first text column is listed, limited to 50 characters (rich text without its tags, through `alfakit::html::strip_tags`). Password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug`, `code`. The generated file imports the fields the prelude leaves out.
+
+Not generated, unlike PHP: `unique()` rules, enum selects (Laravel Rust has no model casts or enums to read) and the date range filter. SQLite reports JSON columns as `text`, so they get a `Textarea` there; MariaDB's `json` columns (`longtext` with a `json_valid()` check) are read as JSON.
 
 ## make:alfakit-relation-manager
 
@@ -103,6 +114,6 @@ laravel alfakit:doctor
 laravel alfakit:doctor --strict
 ```
 
-Checks the frontend (npm packages installed, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), each panel (declared in `src/lib.rs`, routed, has a resource, has a sign-in page, its root view exists), a `HasPanelUser` implementation, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings (no resource yet, frontend not built).
+Checks the frontend of the renderer in use (npm packages installed, a single `@inertiajs/core`, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), each panel (declared in `src/lib.rs`, routed, has a resource, has a sign-in page, its root view exists), a `HasPanelUser` implementation, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings (no resource yet, frontend not built).
 
 The PHP package has more commands (for example `make:alfakit-user`, `make:alfakit-theme`, `make:alfakit-exporter`, `alfakit:upgrade`, the frontend component generators); they are not ported. See the [PHP commands page](../advanced/commands).

@@ -492,7 +492,7 @@ const AREAS: Area[] = [
     {
         id: 'server-languages',
         title: 'Server languages',
-        intro: 'PHP is the reference. Beta ports for Laravel Rust and Laravel Go send the same schema to the same React renderer, checked against fixtures generated from the PHP package.',
+        intro: 'PHP is the reference. Beta ports for Laravel Rust and Laravel Go send the same schema to the same React, Vue and Svelte renderers, checked against fixtures generated from the PHP package.',
         items: [
             {
                 title: 'AlfaKit for Laravel Rust',

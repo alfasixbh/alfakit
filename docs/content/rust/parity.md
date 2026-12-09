@@ -5,9 +5,9 @@ description: Which AlfaKit features the Laravel Rust crate has ported, which are
 
 # Laravel Rust feature parity with AlfaKit for PHP
 
-This page reflects the `alfakit` crate **0.1.0** (9 December 2026), for Laravel Rust 0.3, and is kept in step with the crate's `PORTING.md`.
+This page reflects the `alfakit` crate **0.2.0** (9 December 2026), for Laravel Rust 0.3, and is kept in step with the crate's `PORTING.md`.
 
-The renderer is unchanged: the crate sends the same schema contract as the PHP package, checked against golden JSON fixtures exported from it, so `@alfakit/react` draws both.
+The renderer is unchanged: the crate sends the same schema contract as the PHP package, checked against golden JSON fixtures exported from it, so `@alfakit/react`, `@alfakit/vue` and `@alfakit/svelte` draw both.
 
 ## By area
 
@@ -30,7 +30,8 @@ The renderer is unchanged: the crate sends the same schema contract as the PHP p
 | Languages and RTL                               | Partial | 13 language packs, switcher, RTL, currency and timezone; tables, forms and actions still send English text             |
 | Commands                                        | Partial | Install, panel, resource (with `--generate`), relation manager, widget, page, doctor; most PHP commands are missing    |
 | Form fields                                     | Partial | 25 field types, including repeaters, builders, uploads and rich editors; no `ModalTableSelect` or `MorphToSelect`      |
-| Frontends                                       | Partial | The installer and doctor set up React; Vue and Svelte renderers are untested with the crate                            |
+| Frontends                                       | Ported  | React, Vue and Svelte (`alfakit:install --renderer`); every browser test runs against each in CI                       |
+| Databases                                       | Ported  | SQLite, PostgreSQL, MySQL and MariaDB (MariaDB through a `mariadb://` URL)                                             |
 | Multi-factor authentication, email verification | Not yet |                                                                                                                        |
 | Multi-tenancy                                   | Not yet |                                                                                                                        |
 | Import and export                               | Not yet |                                                                                                                        |
@@ -48,6 +49,8 @@ These are deliberate or structural:
 - **Enums.** PHP enums become `EnumCase::new(value, label)` with a colour and icon.
 - **Visibility by operation.** On fields, `visible_on()` and `hidden_on()` take one `Operation`; on layout components and entries, a list.
 - **Validation.** Rules are Laravel Rust's (`rule(|| Rule::…)`); messages are Laravel's English messages. `unique()` is not ported.
+- **Databases.** Without Eloquent's casts, booleans, JSON and MySQL's `date` columns need `Cast::Boolean`, `Cast::Json` and `Cast::Date` on the source. Dates, times, timestamps and decimals read as text on every database. PostgreSQL sorts `null` last, as in PHP. MariaDB needs a `mariadb://` URL: with `mysql://` Laravel Rust sends MySQL 8's upsert syntax.
+- **Generator.** `--generate` follows the PHP generator but writes no `unique()` rules, enum selects or date range filter.
 - **Formatting.** Dates are formatted in English. `markdown()` on `TextEntry` is not rendered.
 - **Sign-in** is the panel's own page (`login()`), as in PHP; each panel made by the generators gets its own. Laravel's password reset "invalid token" message is English.
 - **Components and tokens.** Relation managers are identified as `relationManager:<relationship>` (PHP: the class). The context token carries the panel, resource, page, record, user and parent rather than PHP's page class and parameters; it is opaque to clients either way. URLs are relative.
@@ -67,6 +70,5 @@ These are deliberate or structural:
 - Multi-factor authentication and email verification.
 - Translation of the text tables, forms, actions and infolists send, and non-English date formatting.
 - Multi-tenancy, clusters, plugins, real-time broadcasting of notifications, PWA, AI features and the PHP package's other commands (user creation, themes, upgrade, eject).
-- The Vue and Svelte renderers are untested with the crate; the installer sets up React.
 
 For the PHP feature set, start at the [PHP introduction](../getting-started/introduction).

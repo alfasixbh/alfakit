@@ -97,6 +97,6 @@ Messages are Laravel's English validation messages. The installer declares the p
 
 ## In the browser
 
-For end-to-end tests, run the application (`laravel serve` with a built frontend) and drive it with a browser tool such as Playwright: sign in, open a list, fill a form, check the toast. The renderer is the same `@alfakit/react` package the PHP version uses, so selectors that work against a PHP panel work here.
+For end-to-end tests, run the application (`laravel serve` with a built frontend) and drive it with a browser tool such as Playwright: sign in, open a list, fill a form, check the toast. The renderer is the same `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` package the PHP version uses, so selectors that work against a PHP panel work here.
 
 See the [PHP testing page](../advanced/testing) for what the PHP helpers cover.

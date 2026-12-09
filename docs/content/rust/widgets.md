@@ -106,7 +106,7 @@ TableWidget::make("latest-posts")
 
 ### Custom widgets
 
-`CustomWidget::make("sales-map", "SalesMap")` renders a frontend component registered with `createAlfakit({ components })` in `resources/js/alfakit/app.tsx`, or a file in `resources/js/alfakit/widgets/`, with the props `view_data()` returns.
+`CustomWidget::make("sales-map", "SalesMap")` renders a frontend component registered with `createAlfakit({ components })` in `resources/js/alfakit/app.tsx` (`app.ts` for Vue and Svelte), or a file in `resources/js/alfakit/widgets/`, with the props `view_data()` returns.
 
 ## Widgets on resource pages
 

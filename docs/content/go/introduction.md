@@ -1,16 +1,18 @@
 ---
 title: AlfaKit for Laravel Go
-description: AlfaKit for Laravel Go builds admin panels in Go and renders them with the same React frontend as the PHP package.
+description: AlfaKit for Laravel Go (v0.2.0, beta) builds admin panels in Go and renders them with the same React, Vue or Svelte frontend as the PHP package.
 php: getting-started/introduction
 ---
 
 # AlfaKit for Laravel Go
 
-AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.3, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react` renderer draws them through Inertia. Version v0.1.0 is the first release, a beta: expect API changes between v0.x releases.
+AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.3, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` renderer draws them through Inertia. Version v0.2.0 is a beta: expect API changes between v0.x releases.
 
 ## Status
 
-- **The module is a beta (v0.1.0).** Add it with `go get github.com/alfasixbh/alfakit-go@v0.1.0`; the API reference is on [pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go). While it is v0.x, a minor release may change the API.
+- **The module is a beta (v0.2.0).** Add it with `go get github.com/alfasixbh/alfakit-go@v0.2.0`; the API reference is on [pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go). While it is v0.x, a minor release may change the API.
+- **React, Vue or Svelte.** `alfakit:install --renderer=react|vue|svelte` sets up the renderer; the playground's browser walkthroughs and a fresh application run against each in CI.
+- **SQLite, PostgreSQL, MySQL and MariaDB.** CI runs the module's tests on PostgreSQL 17, MySQL 8 and MariaDB 11 as well as SQLite (see [Installation](installation#databases)).
 - **It targets Laravel Go 0.3**, itself pre-1.0: the framework says releases before 1.0 may change APIs and configuration.
 - **Not everything is ported.** Panels, authentication pages, languages, layout components, infolists, widgets, relation managers, nested resources, actions, notifications, tables, 26 of the 27 form fields and the generators (`alfakit:install`, `make:alfakit-*`, `alfakit:doctor`) are ported. [Feature parity](parity) lists what works and what does not, area by area.
 
@@ -18,7 +20,7 @@ AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https:
 
 The PHP package (`alfasix/alfakit`) is the reference. The Go module sends the same JSON, the [schema contract](../advanced/schema-contract), to the same renderers:
 
-- **Same frontends.** The browser side is the published `@alfakit/react` from npm. Nothing is forked. The Vue and Svelte renderers read the same JSON, but the port's tests do not exercise them yet.
+- **Same frontends.** The browser side is the published `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` from npm. Nothing is forked, and the port's browser tests run against all three.
 - **Same JSON.** The Go tests compare the module's output with golden JSON generated from the PHP package, one fixture file per component. Cases that differ are listed with the reason, and the user-visible ones are in [Known divergences](parity#known-divergences).
 - **Same endpoints.** Panels post to the same internal `/_alfakit/*` endpoints with an encrypted context token, and validation, authorisation and queries run on the server.
 
