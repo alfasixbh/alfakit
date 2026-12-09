@@ -386,3 +386,5 @@ $panel->requestTimeout(60); // seconds; a closure is accepted
 ```
 
 A request that takes longer is given up in the browser and the user sees "The request took too long." (the server may still finish it). The limit covers the panel's JSON requests: live fields, table reloads, modals, searches and field actions. Page visits, actions that run through a visit (imports and exports included) and file uploads are never limited.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/panels) and [Laravel Go](../go/panels).

@@ -332,3 +332,5 @@ The default tab is built from `getTitle()`, `getIcon()`, `getBadge()` and `getBa
 ## Lazy loading
 
 Relation managers are lazy by default (`protected static bool $isLazy = true;`, read with `static::isLazy()`): the first page response sends only their tab label, icon and badge, the renderer shows a table skeleton in their place, and their tables arrive right after through an Inertia deferred prop (`alfakitLazy`), in one request with the page's lazy widgets. Paging, sorting, searching and filtering reload the page partially and render the manager in place, so they never wait for a second request. Set `$isLazy = false` to render a manager with the page. A page without lazy content makes no extra request.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/relation-managers) and [Laravel Go](../go/relation-managers).

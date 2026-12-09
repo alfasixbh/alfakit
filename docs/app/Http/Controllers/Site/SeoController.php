@@ -13,7 +13,7 @@ use Illuminate\Http\Response;
 class SeoController
 {
     /** Public pages of the website, besides the documentation and the blog posts. */
-    public const PAGES = ['/', '/features', '/demo', '/plugins', '/plugins/submit', '/blog', '/changelog', '/contact', '/community', '/services', '/ai'];
+    public const PAGES = ['/', '/features', '/rust', '/go', '/demo', '/plugins', '/plugins/submit', '/blog', '/changelog', '/contact', '/community', '/services', '/ai'];
 
     public function sitemap(Documentation $docs, Blog $blog, Showcase $showcase): Response
     {

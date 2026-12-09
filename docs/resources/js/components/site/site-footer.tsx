@@ -35,6 +35,8 @@ export function SiteFooter() {
                     href: '/docs/getting-started/filament-comparison',
                 },
                 { label: 'Performance', href: '/docs/getting-started/performance' },
+                { label: 'AlfaKit for Laravel Rust', href: '/rust' },
+                { label: 'AlfaKit for Laravel Go', href: '/go' },
                 { label: 'Contributing a plugin', href: '/docs/panels/contributing-a-plugin' },
             ],
         },

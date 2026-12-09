@@ -243,3 +243,5 @@ With `->emailVerification()` users implementing `MustVerifyEmail` are redirected
 ## Logging out
 
 A `POST /admin/logout` route is always registered; the user menu uses it.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/authentication) and [Laravel Go](../go/authentication).

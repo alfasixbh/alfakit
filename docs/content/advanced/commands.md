@@ -105,3 +105,5 @@ $this->app->bind(ClassGenerator::class, AppClassGenerator::class);
 Published stubs still apply first; `stubPath()` can be overridden to read stubs from elsewhere.
 
 The `make:alfakit-*` generators added for themes, fields, columns, entries and plugins are also available as `alfakit:make-theme`, `alfakit:make-field`, `alfakit:make-column`, `alfakit:make-entry` and `alfakit:make-plugin`. The field, column and entry generators pick the adapter from `@alfakit/*` (or `@inertiajs/*`) in `package.json` when `--adapter` is not given.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/generators) and [Laravel Go](../go/generators).

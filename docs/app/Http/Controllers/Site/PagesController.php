@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Support\Documentation;
+use App\Support\Site\Backends;
 use App\Support\Site\Dogfood;
 use App\Support\Site\Markdown;
 use App\Support\Site\Repository;
@@ -23,6 +24,21 @@ class PagesController
                 'A tour of AlfaKit: panels, resources, forms, tables, actions, dashboards, multi-tenancy, localization and right-to-left layouts, themes, components outside panels and tools for AI agents.',
                 '/screenshots/products-cards-light.webp',
             ),
+        ]);
+    }
+
+    /**
+     * `/rust` and `/go`: AlfaKit for Laravel Rust and Laravel Go, with a quick start and an
+     * FAQ that is also sent as FAQPage JSON-LD.
+     */
+    public function backend(string $backend): Response
+    {
+        $data = Backends::get($backend);
+
+        return Inertia::render('site/backend', [
+            'seo' => Seo::make($data['title'], $data['description'], jsonLd: Backends::jsonLd($backend)),
+            'backend' => $data,
+            'other' => array_map(fn (string $slug): array => ['slug' => $slug, 'framework' => Backends::get($slug)['framework']], array_values(array_diff(Backends::slugs(), [$backend]))),
         ]);
     }
 

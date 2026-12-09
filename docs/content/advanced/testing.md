@@ -167,3 +167,5 @@ It uses the installed Google Chrome (`channel: 'chrome'`), so nothing is downloa
 ## Accessibility
 
 Each renderer also runs axe-core against the hydrated server-rendered fixtures; see [Accessibility](./accessibility).
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/testing) and [Laravel Go](../go/testing).

@@ -379,3 +379,5 @@ Chart.js loads with the first chart a page shows (and the rich and Markdown edit
 ## Lazy loading
 
 Widgets are lazy by default (`protected static bool $isLazy = true;`, read with `static::isLazy()`): the first page response sends a placeholder (`Widget::toLazySchema()`) that the renderer shows as a skeleton in the widget's grid cell, and the widgets' data arrives right after through one Inertia deferred request (the `alfakitLazy` prop, shared with lazy relation managers). Polling, chart filters and table paging keep working once the widget has loaded; partial reloads render widgets in place. Set `protected static bool $isLazy = false;` to send a widget with the page. A page whose widgets are all eager makes no extra request.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/widgets) and [Laravel Go](../go/widgets).

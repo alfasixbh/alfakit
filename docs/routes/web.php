@@ -28,6 +28,8 @@ Route::post('/docs/feedback', [FeedbackController::class, 'store'])->name('docs.
 // Public website (controllers in app/Http/Controllers/Site, pages in resources/js/pages/site).
 Route::get('/features', [PagesController::class, 'features'])->name('features');
 Route::get('/demo', [PagesController::class, 'demo'])->name('demo');
+Route::get('/rust', [PagesController::class, 'backend'])->defaults('backend', 'rust')->name('rust');
+Route::get('/go', [PagesController::class, 'backend'])->defaults('backend', 'go')->name('go');
 Route::get('/community', [PagesController::class, 'community'])->name('community');
 Route::get('/services', [PagesController::class, 'services'])->name('services');
 Route::get('/changelog', [PagesController::class, 'changelog'])->name('changelog');

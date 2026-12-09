@@ -165,6 +165,7 @@ export default function Welcome() {
         <SiteLayout>
             <Hero demoUrl={demoUrl} />
             <Bento />
+            <Backends />
             <Numbers />
             <Showcase />
             <Performance />
@@ -945,6 +946,82 @@ function MiniCode({ code, language }: { code: string; language: string }) {
 }
 
 // ---------------------------------------------------------------- By the numbers
+
+// ---------------------------------------------------------------- Server languages
+
+const BACKENDS = [
+    {
+        eyebrow: 'PHP · Laravel 13',
+        title: 'AlfaKit for Laravel',
+        text: 'The reference package, alfasix/alfakit: every feature in these docs, with 13 languages, six themes and the Filament migration tool.',
+        href: '/docs/getting-started/introduction',
+        cta: 'Read the docs',
+        code: 'composer require alfasix/alfakit',
+    },
+    {
+        eyebrow: 'Rust · Laravel Rust 0.2 · Beta',
+        title: 'AlfaKit for Laravel Rust',
+        text: 'The alfakit crate: panels, resources, tables, actions and widgets in Rust, with alfakit:install and make:alfakit-* generators.',
+        href: '/rust',
+        cta: 'AlfaKit for Laravel Rust',
+        code: 'laravel alfakit:install',
+    },
+    {
+        eyebrow: 'Go · Laravel Go 0.2 · Beta',
+        title: 'AlfaKit for Laravel Go',
+        text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, with the same renderers.',
+        href: '/go',
+        cta: 'AlfaKit for Laravel Go',
+        code: 'go get github.com/alfasixbh/alfakit-go@main',
+    },
+]
+
+function Backends() {
+    return (
+        <section aria-labelledby="backends-title" className="pb-20 sm:pb-28">
+            <div className="mx-auto max-w-screen-xl px-4">
+                <SectionHeading
+                    id="backends-title"
+                    eyebrow="Server languages"
+                    title="PHP first, and now in beta for Laravel Rust and Laravel Go"
+                >
+                    The renderers only read JSON, so the server can be written in any Laravel. The
+                    Rust and Go ports send the same schema as the PHP package, checked against
+                    fixtures generated from it.
+                </SectionHeading>
+                <ul className="mt-12 grid border-s border-t md:grid-cols-3">
+                    {BACKENDS.map((item) => (
+                        <li
+                            key={item.href}
+                            className="group hover:bg-muted/40 relative flex min-w-0 flex-col gap-3 border-e border-b p-6 transition-colors"
+                        >
+                            <Eyebrow>{item.eyebrow}</Eyebrow>
+                            <h3 className="text-xl font-semibold tracking-tight">
+                                <Link
+                                    href={item.href}
+                                    className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-sm after:focus-visible:outline-2 after:focus-visible:-outline-offset-4 after:focus-visible:outline-[var(--ring)]"
+                                >
+                                    {item.title}
+                                </Link>
+                            </h3>
+                            <p className="text-muted-foreground text-sm leading-6">{item.text}</p>
+                            <code
+                                dir="ltr"
+                                className="bg-muted mt-auto block truncate rounded-md px-3 py-2 text-start font-mono text-xs"
+                            >
+                                {item.code}
+                            </code>
+                            <span className="text-primary inline-flex items-center gap-1.5 text-sm font-semibold">
+                                {item.cta}
+                                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    )
+}
 
 function Numbers() {
     return (

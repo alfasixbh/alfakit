@@ -1,0 +1,68 @@
+---
+title: Go port feature parity with AlfaKit for PHP
+description: What AlfaKit for Laravel Go ports from the PHP package, what differs, and what is not ported yet, area by area.
+---
+
+# Feature parity with the PHP package
+
+The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects the state on **2026-12-09**. On that date the module's `main` branch had panels, authentication, languages, layout, infolists, widgets, relation managers, nested resources, actions and tables. The full forms area was finished on its branch (`port/forms`) and still being merged.
+
+## By area
+
+| Area                                       | Status  | Notes                                                                                                                            |
+| ------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [Panel configuration](panels)              | Ported  | Brand, navigation, user menu, themes, colours, fonts, design options, global search, command palette, shortcuts, several panels  |
+| [Custom pages](panels#pages-and-resources) | Ported  | Title, heading, layout, width, access, header actions, navigation                                                                |
+| [Authentication pages](authentication)     | Partial | Login, registration, password reset, email verification, profile; no multi-factor authentication                                 |
+| [Languages](authentication#languages)      | Partial | 13 shipped languages, switcher, right to left; number and money formats for 5 locales, dates in English                          |
+| [Resources](resources)                     | Ported  | List, create, edit and view pages, data sources, authorisation through `Can`                                                     |
+| [Form fields](forms)                       | Partial | 26 of 27 field types on `port/forms` (no `MorphToSelect`); `main` has `TextInput`, `Textarea`, `Select` and `Toggle`             |
+| [Layout components](infolists-and-layout)  | Ported  | Section, Grid, Group, Fieldset, FusedGroup, Tabs, Wizard, Flex, Split, Callout, Text and the rest                                |
+| [Infolists](infolists-and-layout#entries)  | Ported  | All 8 entry types; Markdown is not rendered                                                                                      |
+| [Tables](tables)                           | Partial | 8 of 9 column types (no `ViewColumn`), filters, editable cells, bulk actions, groups, summaries, reordering, session persistence |
+| [Actions](actions)                         | Partial | Modals, forms, confirmation, groups, prebuilt and bulk actions, password confirmation, rate limits, downloads                    |
+| [Notifications](actions#notifications)     | Partial | Toasts and the database bell; no broadcast notifications                                                                         |
+| [Widgets and dashboard](widgets)           | Partial | Stats, chart, table and custom widgets, dashboard filters; one dashboard per panel, no realtime                                  |
+| [Relation managers](relation-managers)     | Partial | Has-many and many-to-many managers, nested resources; no relation groups                                                         |
+| [Generators](generators)                   | Not yet | No install or make commands                                                                                                      |
+| Tenancy, MFA, plugins                      | Not yet |                                                                                                                                  |
+| Realtime, PWA, impersonation               | Not yet |                                                                                                                                  |
+| Import, export, spreadsheet, saved views   | Not yet |                                                                                                                                  |
+| Components outside panels (standalone)     | Not yet |                                                                                                                                  |
+
+The playground uses `@alfakit/react`. The Vue and Svelte renderers read the same JSON, but the port's tests do not exercise them.
+
+## Known divergences
+
+Differences in what the browser receives or how a feature behaves, for features that are ported:
+
+- **URLs are paths.** Links are relative (`/admin/posts`), where PHP sends absolute URLs. Panel domains are not ported.
+- **Context tokens differ inside.** The token carries the panel, resource, page, record and user rather than PHP's page class; it is opaque to clients either way.
+- **Icons:** Heroicon names and AlfaKit's aliases are mapped to Lucide icons. Custom icon sets, SVG markup and icon URLs are not ported.
+- **Colours** are CSS colours; PHP's palettes (`Color::Amber`) are not ported.
+- **Formatting:** numbers and money follow English, German, French, Dutch and Hindi (India); other languages fall back to English, and dates are English in every language. Currency names, file sizes, `toMinorUnits`, `Html::toText` and Markdown rendering are not ported: Markdown is sent as escaped paragraphs.
+- **Layout:** `DeferLoading()` is accepted and ignored, so children are always sent. Fields inside a component's `Relationship(...)` are shown and validated but not saved. Wizard step hooks are not ported.
+- **View page:** no relation managers, sub-navigation or presence, and no infolist relationship aggregates.
+- **Relationship selects** load every option, on the page and again when validating a submit.
+- **Validation messages** for list items name the parent field (`The selected tags is invalid.`), where PHP names the item path.
+- **Widgets** have ids you give (`NewStatsOverviewWidget("post-stats")`); PHP derives them from the class.
+- **Relation managers** are identified as `relationManager:<relationship>`; PHP uses the class. A nested resource's parent breadcrumb opens the parent's edit page, where PHP opens its view page.
+- **Auth routes:** password reset and email verification links use the global route names `password.reset` and `verification.verify`; a second panel that enables them needs its own names. Only the login URL segment is configurable.
+- **Rate limits** use Laravel Go's token bucket, not PHP's fixed window, so the "wait N seconds" message can differ.
+- **Downloads** from actions are kept in the cache and served once from `_alfakit/actions/download/{id}`, not from a signed URL.
+- **Redirects back** after an action follow the Referer only on the application's own host; otherwise they go to the panel root.
+- **URL sanitising** also decodes numeric character references without a semicolon, which is stricter than PHP.
+- **Tables:** summaries have no custom aggregates, query narrowing or formatting, and saving a cell or a new row order runs no database transaction.
+- **Uploads** (`port/forms`): chunked uploads are not ported.
+- **Untranslated texts:** a select column's "The selected … is invalid." message is English in every language.
+
+## Not ported yet
+
+- **Panels:** tenancy, plugins, panel domains, PWA, realtime, impersonation, the debug panel and dev tools, guest-accessible pages, starter-kit and portal panels, page-scoped slots, the navigation builder, deferred navigation badges, actions in the user menu, custom command palette commands.
+- **Authentication:** multi-factor authentication (Laravel Go has no one-time codes yet), invitation-only registration.
+- **Forms:** `MorphToSelect`, Select's create and edit option forms, many-to-many `Select` and `CheckboxList`, RichEditor custom blocks, mentions and plugins, ModalTableSelect's picker table.
+- **Tables:** `ViewColumn`, column groups, content layouts (split, stack, grid), tabs, saved views, simple, cursor and load-more pagination, deferred totals, the spreadsheet, `records()` tables, aggregate columns, enum states, remote select-column options.
+- **Actions:** wizards in action modals, undo, `databaseTransaction`, modal lifecycle hooks, gate ability strings, broadcast notifications, and the Export, Import, History, Impersonate and LocaleSwitcher actions.
+- **Widgets:** realtime (`live()`), customizable dashboards, page table widgets, `canView()` from policies, actions inside widgets, more than one dashboard.
+- **Resources:** relation groups, sub-navigation, `ManageRelatedRecords` pages, API resources.
+- **Tooling:** the installer, generators, setup wizard, doctor and testing helpers.

@@ -205,3 +205,5 @@ Layout components (`Section`, `Grid`, `Tabs`, `Fieldset`) work exactly as in for
 ## Enums
 
 `TextEntry` and `IconEntry` show the label, colour and icon of an enum state (`HasLabel`, `HasColor`, `HasIcon`). When the raw backing value is stored, add `->enum(OrderStatus::class)`: `TextEntry::make('meta.status')->badge()->enum(OrderStatus::class)`. See [Enums](../advanced/enums).
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/infolists-and-layout) and [Laravel Go](../go/infolists-and-layout).

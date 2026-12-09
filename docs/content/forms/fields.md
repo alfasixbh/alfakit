@@ -606,3 +606,5 @@ Validation only accepts icons the picker offers. With `allowCustomSvg()`, SVG ma
 A hidden input, still validated and dehydrated.
 
 > **Security:** hidden fields are not secret and not trusted. Their value is sent to the browser and posted back, so a user can read and change it with the browser's developer tools. Never use a `Hidden` field for values the user must not control (an owner id, a price, a role): set those on the server instead, for example in `mutateFormDataBeforeCreate()` or a model observer, and validate anything that comes back.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/forms) and [Laravel Go](../go/forms).

@@ -29,14 +29,23 @@ interface DocPage {
     editUrl: string
 }
 
+/** The same topic in another server language (App\Support\Documentation::alternates()). */
+interface BackendAlternate {
+    backend: string
+    label: string
+    slug: string
+}
+
 export default function Show({
     page,
     firstParty = false,
     examples = {},
+    backends = [],
 }: {
     sidebar: SidebarSection[]
     page: DocPage
     firstParty?: boolean
+    backends?: BackendAlternate[]
     /** Live examples of the page, mounted into their placeholders in the HTML. */
     examples?: Record<string, LiveExampleData>
 }) {
@@ -78,6 +87,7 @@ export default function Show({
 
     return (
         <>
+            {backends.length > 0 && <BackendSwitcher slug={page.slug} backends={backends} />}
             <div className="flex gap-12">
                 <article ref={article} className="docs-prose min-w-0 flex-1">
                     <MarkdownActions slug={page.slug} />
@@ -237,6 +247,32 @@ function Feedback({ slug }: { slug: string }) {
 }
 
 /** For AI agents and chat assistants: the page as raw Markdown, copied or opened. */
+/** Links to the same page for PHP, Laravel Rust and Laravel Go. */
+function BackendSwitcher({ slug, backends }: { slug: string; backends: BackendAlternate[] }) {
+    return (
+        <nav aria-label="Server language" className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground text-xs font-medium">Server language:</span>
+            <ul className="bg-muted/60 inline-flex flex-wrap gap-0.5 rounded-full border p-0.5">
+                {backends.map((item) => (
+                    <li key={item.backend}>
+                        <Link
+                            href={`/docs/${item.slug}`}
+                            aria-current={item.slug === slug ? 'page' : undefined}
+                            className={
+                                item.slug === slug
+                                    ? 'bg-background text-foreground block rounded-full px-3 py-1 text-xs font-semibold shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground block rounded-full px-3 py-1 text-xs font-medium'
+                            }
+                        >
+                            {item.label}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    )
+}
+
 function MarkdownActions({ slug }: { slug: string }) {
     const [copied, setCopied] = useState(false)
     const url = `/docs/${slug}.md`

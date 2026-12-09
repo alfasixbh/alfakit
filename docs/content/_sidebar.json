@@ -615,5 +615,127 @@
                 "title": "Emails"
             }
         ]
+    },
+    {
+        "label": "Laravel Rust (beta)",
+        "items": [
+            {
+                "slug": "rust/introduction",
+                "title": "Introduction"
+            },
+            {
+                "slug": "rust/installation",
+                "title": "Installation"
+            },
+            {
+                "slug": "rust/panels",
+                "title": "Panels"
+            },
+            {
+                "slug": "rust/resources",
+                "title": "Resources"
+            },
+            {
+                "slug": "rust/forms",
+                "title": "Forms"
+            },
+            {
+                "slug": "rust/tables",
+                "title": "Tables"
+            },
+            {
+                "slug": "rust/actions",
+                "title": "Actions & notifications"
+            },
+            {
+                "slug": "rust/infolists-and-layout",
+                "title": "Infolists & layout"
+            },
+            {
+                "slug": "rust/widgets",
+                "title": "Widgets & dashboards"
+            },
+            {
+                "slug": "rust/relation-managers",
+                "title": "Relation managers"
+            },
+            {
+                "slug": "rust/authentication",
+                "title": "Authentication & languages"
+            },
+            {
+                "slug": "rust/generators",
+                "title": "Generators"
+            },
+            {
+                "slug": "rust/testing",
+                "title": "Testing"
+            },
+            {
+                "slug": "rust/parity",
+                "title": "Feature parity"
+            }
+        ]
+    },
+    {
+        "label": "Laravel Go (beta)",
+        "items": [
+            {
+                "slug": "go/introduction",
+                "title": "Introduction"
+            },
+            {
+                "slug": "go/installation",
+                "title": "Installation"
+            },
+            {
+                "slug": "go/panels",
+                "title": "Panels"
+            },
+            {
+                "slug": "go/resources",
+                "title": "Resources"
+            },
+            {
+                "slug": "go/forms",
+                "title": "Forms"
+            },
+            {
+                "slug": "go/tables",
+                "title": "Tables"
+            },
+            {
+                "slug": "go/actions",
+                "title": "Actions & notifications"
+            },
+            {
+                "slug": "go/infolists-and-layout",
+                "title": "Infolists & layout"
+            },
+            {
+                "slug": "go/widgets",
+                "title": "Widgets & dashboards"
+            },
+            {
+                "slug": "go/relation-managers",
+                "title": "Relation managers"
+            },
+            {
+                "slug": "go/authentication",
+                "title": "Authentication & languages"
+            },
+            {
+                "slug": "go/generators",
+                "title": "Generators"
+            },
+            {
+                "slug": "go/testing",
+                "title": "Testing"
+            },
+            {
+                "slug": "go/parity",
+                "title": "Feature parity"
+            }
+        ]
     }
 ]

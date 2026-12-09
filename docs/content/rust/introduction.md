@@ -1,0 +1,81 @@
+---
+title: AlfaKit for Laravel Rust
+description: An early port of AlfaKit's server side to Laravel Rust, rendered by the same React frontend and JSON schema contract as the PHP package.
+php: getting-started/introduction
+---
+
+# AlfaKit for Laravel Rust
+
+AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, forms, tables, actions and widgets described in Rust and served by a [Laravel Rust](https://laravel.com/rust/docs) application. It sends the same JSON as the PHP package, so the unchanged `@alfakit/react` frontend renders it. It is a pre-release port of a framework that is itself in beta: use it to try AlfaKit on Laravel Rust, not yet for production panels.
+
+## Status
+
+- **Laravel Rust 0.2 is a beta.** Its APIs can change between releases, and the crate follows them.
+- **The crate is a pre-release (`0.1.0`).** It is not on crates.io yet; you add it as a Git dependency (see [Installation](installation)).
+- **The port is incomplete.** Most areas are in, some are partial, and the full form field set was still being merged on 9 December 2026. The [feature parity](parity) page lists what is ported, what differs and what is missing.
+
+## How it relates to the PHP package
+
+The PHP package (`alfasix/alfakit`) is the reference. The crate ports its server side only:
+
+|                          | PHP package                                           | Rust crate                                          |
+| ------------------------ | ----------------------------------------------------- | --------------------------------------------------- |
+| Server framework         | Laravel 13                                            | Laravel Rust 0.2                                    |
+| Panel definitions        | PHP classes, fluent methods                           | Rust traits and builders                            |
+| Frontend                 | `@alfakit/react`, `@alfakit/vue`, `@alfakit/svelte`   | `@alfakit/react` (the installer sets up React only) |
+| JSON sent to the browser | the schema contract                                   | the same schema contract                            |
+| Internal endpoints       | `/{panel}/_alfakit/*` with an encrypted context token | the same endpoints and token                        |
+
+What that means in practice:
+
+- **Same frontend, same contract.** The renderer cannot tell which server it talks to. Themes, icons and the components you register in the frontend work the same.
+- **Golden fixtures.** The crate's tests compare its JSON with fixtures generated from the PHP package (one folder per area: forms, tables, actions, infolists, widgets, pages, panel options, endpoints and more). A case that differs on purpose is listed with its reason, and those reasons are summarised on the [parity page](parity#known-divergences).
+- **Same names, in snake case.** Builders mirror the PHP methods one to one, so the PHP documentation maps directly: `maxLength()` is `max_length()`, `recordActions()` is `record_actions()`, `toggledHiddenByDefault()` is `toggled_hidden_by_default()`.
+- **Built per request.** Where PHP takes a closure (`fn (Get $get, ?Model $record) => ...`), a Rust resource builds its form or table for the request's `Scope` (user, operation, record, form state) with plain code. Callbacks remain only for work done per row or later: cell formatting, action handlers, `after_state_updated`.
+
+```rust
+use alfakit::prelude::*;
+
+Form::new().schema(schema![
+    Section::make("Post").schema(schema![
+        TextInput::make("title").required().max_length(120),
+        Textarea::make("body"),
+    ]),
+])
+```
+
+The PHP equivalent is `TextInput::make('title')->required()->maxLength(120)`.
+
+## Records come from a data source
+
+There are no Eloquent models. A resource reads and writes its records through a `DataSource`; the crate's `TableSource` works on a database table with Laravel Rust's query builder, and declares relationships, casts and soft deletes itself:
+
+```rust
+TableSource::new("posts")
+    .soft_deletes()
+    .belongs_to("author", "users", "author_id", "name")
+    .cast("is_featured", Cast::Boolean)
+```
+
+You can implement `DataSource` yourself for records that live elsewhere. See [Resources](resources).
+
+## When to choose it
+
+Choose the Rust crate when:
+
+- your application is a Laravel Rust application, or you are evaluating one, and you want an admin panel in the same binary;
+- the features you need are marked Ported on the [parity page](parity).
+
+Choose the PHP package when:
+
+- you need a feature the port lacks (tenancy, plugins, import/export, undo, multi-factor authentication and the query builder are not ported);
+- you need Vue or Svelte set up for you, or production stability.
+
+Both share the frontend, so a team can learn AlfaKit on one and use the other.
+
+## Next steps
+
+- [Installation](installation): add the crate, run `alfakit:install`, sign in.
+- [Panels](panels), [Resources](resources), [Forms](forms), [Tables](tables), [Actions](actions).
+- [Commands](generators): every generator and its options.
+- [Feature parity](parity): what is ported and what is not.

@@ -18,6 +18,8 @@ it('renders every public page', function (string $path, string $component) {
 })->with([
     ['/', 'welcome'],
     ['/features', 'site/features'],
+    ['/rust', 'site/backend'],
+    ['/go', 'site/backend'],
     ['/demo', 'site/demo'],
     ['/plugins', 'site/plugins/index'],
     ['/plugins/submit', 'site/plugins/submit'],
@@ -55,7 +57,7 @@ it('puts the page title, description, canonical URL and image in the first respo
         ->toContain('name="description"');
 });
 
-it('describes the software with JSON-LD on the home page only', function () {
+it('describes the software with JSON-LD on the home page and not on other pages', function () {
     $html = $this->get('/')->getContent();
 
     preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match);

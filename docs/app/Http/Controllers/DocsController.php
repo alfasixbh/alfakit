@@ -30,6 +30,7 @@ class DocsController extends Controller
             'page' => $page,
             'examples' => $examples->forPage($page['examples']),
             'firstParty' => $plugins->isFirstPartyDocsPage($slug),
+            'backends' => $this->docs->alternates($slug),
             'seo' => Seo::make($page['title'].' - AlfaKit docs', $page['description'], type: 'article'),
         ]);
     }

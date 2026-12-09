@@ -166,3 +166,5 @@ npm update @alfakit/react   # or @alfakit/vue, @alfakit/svelte
 ```
 
 The schema contract between PHP and JavaScript is versioned with the packages, so a mismatched pair can render incomplete UI.
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/installation) and [Laravel Go](../go/installation).

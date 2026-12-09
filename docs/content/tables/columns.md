@@ -195,3 +195,5 @@ The cell component of a custom column lives in `resources/js/alfakit/columns/{Cl
 ## Layouts and groups
 
 `Split`, `Stack`, `Panel` and `Grid` layouts, `contentGrid()` card grids, `ColumnGroup` headers and user column reordering are covered in [Column layouts](layout).
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/tables) and [Laravel Go](../go/tables).

@@ -82,6 +82,60 @@ class Documentation
         return trim((string) preg_replace('/\A---\R.*?\R---\R/s', '', app(Examples::class)->toCode(self::withDemoUrl(File::get($this->path($slug))))));
     }
 
+    /** Docs sections for the other server languages; their pages name their PHP equivalent in `php:` front matter. */
+    public const BACKENDS = ['rust' => 'Laravel Rust', 'go' => 'Laravel Go'];
+
+    /**
+     * The same topic for each server language (PHP, Laravel Rust, Laravel Go), for the
+     * switcher above a page. Empty when the page has no equivalent in another language.
+     *
+     * @return list<array{backend: string, label: string, slug: string}>
+     */
+    public function alternates(string $slug): array
+    {
+        $index = $this->backendIndex();
+        $section = Str::before($slug, '/');
+        $php = isset(self::BACKENDS[$section]) ? ($index[$section][Str::after($slug, '/')] ?? null) : $slug;
+
+        if ($php === null) {
+            return [];
+        }
+
+        $alternates = [['backend' => 'php', 'label' => 'PHP', 'slug' => $php]];
+
+        foreach (self::BACKENDS as $backend => $label) {
+            $page = array_search($php, $index[$backend], true);
+
+            if ($page !== false) {
+                $alternates[] = ['backend' => $backend, 'label' => $label, 'slug' => $backend.'/'.$page];
+            }
+        }
+
+        return count($alternates) > 1 && $this->exists($php) ? $alternates : [];
+    }
+
+    /**
+     * Page name => PHP slug, for every page of each backend section.
+     *
+     * @return array<string, array<string, string>>
+     */
+    protected function backendIndex(): array
+    {
+        $index = [];
+
+        foreach (array_keys(self::BACKENDS) as $backend) {
+            $index[$backend] = [];
+
+            foreach (File::glob($this->root.'/'.$backend.'/*.md') as $file) {
+                if (preg_match('/\A---\R.*?^php:\s*(\S+)\s*$.*?\R---/ms', File::get($file), $match) === 1) {
+                    $index[$backend][basename($file, '.md')] = $match[1];
+                }
+            }
+        }
+
+        return $index;
+    }
+
     /** The public demo; pages link to the canonical URL, rewritten to the configured one. */
     public const CANONICAL_DEMO_URL = 'https://demo.alfakit.dev';
 

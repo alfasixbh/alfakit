@@ -213,3 +213,5 @@ The action endpoint answers an Inertia visit, which cannot carry a file, so Alfa
 ## Prebuilt actions
 
 `CreateAction`, `EditAction`, `ViewAction`, `DeleteAction`, `RestoreAction`, `ForceDeleteAction`, `ReplicateAction`, `AttachAction`, `DetachAction`, `AssociateAction`, `DissociateAction` and the `*BulkAction` variants (including `DetachBulkAction` and `DissociateBulkAction`) — see [Prebuilt actions](prebuilt).
+
+> **Using Laravel Rust or Laravel Go?** This page covers the PHP package. The same topic for the beta ports: [Laravel Rust](../rust/actions) and [Laravel Go](../go/actions).

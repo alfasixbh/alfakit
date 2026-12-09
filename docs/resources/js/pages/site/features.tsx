@@ -489,6 +489,33 @@ const AREAS: Area[] = [
             },
         ],
     },
+    {
+        id: 'server-languages',
+        title: 'Server languages',
+        intro: 'PHP is the reference. Beta ports for Laravel Rust and Laravel Go send the same schema to the same React renderer, checked against fixtures generated from the PHP package.',
+        items: [
+            {
+                title: 'AlfaKit for Laravel Rust',
+                text: 'The alfakit crate: panels, resources, tables, actions, widgets and generators in Rust.',
+                href: '/rust',
+            },
+            {
+                title: 'AlfaKit for Laravel Go',
+                text: 'The alfakit-go module: panels, resources, tables, actions and widgets in Go.',
+                href: '/go',
+            },
+            {
+                title: 'Rust feature parity',
+                text: 'What the crate ports, what differs from PHP and what is not ported yet.',
+                href: '/docs/rust/parity',
+            },
+            {
+                title: 'Go feature parity',
+                text: 'What the module ports, what differs from PHP and what is not ported yet.',
+                href: '/docs/go/parity',
+            },
+        ],
+    },
 ]
 
 export default function Features() {
@@ -510,8 +537,16 @@ export default function Features() {
                 }
             >
                 <p>
-                    Everything in a panel is defined in PHP and rendered by React, Vue or Svelte.
-                    Each area below links to its documentation; the screenshots come from the live
+                    Everything in a panel is defined in PHP and rendered by React, Vue or Svelte;
+                    beta ports bring it to{' '}
+                    <Link href="/rust" className="text-foreground underline underline-offset-4">
+                        Laravel Rust
+                    </Link>{' '}
+                    and{' '}
+                    <Link href="/go" className="text-foreground underline underline-offset-4">
+                        Laravel Go
+                    </Link>
+                    . Each area below links to its documentation; the screenshots come from the live
                     demo.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
