@@ -222,12 +222,12 @@ Action::make('pay')->successRedirectUrl(fn (Order $record) => $record->checkoutU
 
 So that a URL built from request input can't send users to another site (an open redirect), the URL is checked when the action runs:
 
-| URL | Without `external` | With `external: true` |
-| --- | --- | --- |
-| A path with one leading slash (`/admin/posts?page=2#top`) | followed | followed |
-| `http(s)://` on the request's host (port and scheme not compared) | followed | followed |
-| `http(s)://` on another host, including another panel `domain()` or tenant domain | ignored | followed |
-| `//host`, `/\host`, a backslash or a control character anywhere, `user@` in the host, `posts/1`, `?page=2`, `#top`, `javascript:`, `mailto:` and other schemes | ignored | ignored |
+| URL                                                                                                                                                            | Without `external` | With `external: true` |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------- |
+| A path with one leading slash (`/admin/posts?page=2#top`)                                                                                                      | followed           | followed              |
+| `http(s)://` on the request's host (port and scheme not compared)                                                                                              | followed           | followed              |
+| `http(s)://` on another host, including another panel `domain()` or tenant domain                                                                              | ignored            | followed              |
+| `//host`, `/\host`, a backslash or a control character anywhere, `user@` in the host, `posts/1`, `?page=2`, `#top`, `javascript:`, `mailto:` and other schemes | ignored            | ignored               |
 
 An ignored URL is not an error: the action behaves as if no URL was set (the page the action ran on reloads; a field action stays on the page). A URL on another origin (scheme, host or port) is followed with a full page load (`Inertia::location()`), since an Inertia visit can't cross origins. `ImpersonateAction::redirectTo()` and `backTo()` follow the same rule without an opt-in, and so does the page helper `$this->redirect($url, external: true)`. There is no `failureRedirectUrl()`.
 

@@ -188,7 +188,11 @@ describe('runPageMethod', () => {
     })
     visit.mockClear()
     fetchMock.mockResolvedValue(
-      respond(200, { result: null, notifications: [], redirect: 'https://checkout.example.com/pay' }),
+      respond(200, {
+        result: null,
+        notifications: [],
+        redirect: 'https://checkout.example.com/pay',
+      }),
     )
 
     try {
