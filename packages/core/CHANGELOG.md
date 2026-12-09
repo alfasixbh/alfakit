@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.15
+
+### Patch Changes
+
+- Follow a field action's or page method's `redirect` to another origin with a full page load (`followRedirect()`), for the redirect rule of AlfaKit 0.2.15.
+
 ## 0.2.14
 
 ### Patch Changes

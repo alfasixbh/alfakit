@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-09
+
+### Upgrading from 0.2.14
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer (`@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte`) to `^0.2.15`, then rebuild your assets. If an action's `successRedirectUrl()` sends users to another site on purpose (a payment page, say), add `external: true`; otherwise it is now ignored.
+
 ### Security
 
 - A relationship `Repeater` (`->relationship()`, HasMany, MorphMany and BelongsToMany) filled its items with every attribute of the related (or pivot) records, so columns no item field shows (tokens, password hashes, internal notes) reached the page props. Each item now keeps only the item key (the related key, or the related pivot key for a BelongsToMany) and the top-level keys of its own item fields (hidden ones included). `mutateRelationshipDataBeforeFillUsing()` still receives every attribute; keys it adds that no item field reads are dropped too, so read other columns in closures from the item's `$record`. Checked the same way and not affected: `Fieldset`/`Group`/`Section` `->relationship()` and form fills (already limited to their fields' keys), `Select`/`CheckboxList` relationships (they send keys only), and `Builder` (no relationships).
@@ -1816,7 +1822,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...HEAD
+[0.2.15]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/alfasixbh/alfakit/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/alfasixbh/alfakit/compare/v0.2.11...v0.2.12

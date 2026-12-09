@@ -1,5 +1,11 @@
 # @alfakit/svelte
 
+## 0.2.15
+
+### Patch Changes
+
+- Updated dependencies: `@alfakit/core` 0.2.15 (external redirects of field actions and page methods load the page in full).
+
 ## 0.2.14
 
 ### Patch Changes
