@@ -52,6 +52,25 @@ export function csrfHeader(): Record<string, string> {
   return meta?.content ? { 'X-CSRF-TOKEN': meta.content } : {}
 }
 
+/**
+ * Follow a `redirect` from a JSON answer (field actions, page methods). The server only sends
+ * a URL it allows (a path, the current host, or another site with `external: true`); one on
+ * another origin needs a full page load, since an Inertia visit is an XHR CORS would block.
+ */
+export function followRedirect(url: string): void {
+  if (typeof window !== 'undefined') {
+    const target = new URL(url, window.location.href)
+
+    if (target.origin !== window.location.origin) {
+      window.location.assign(target.href)
+
+      return
+    }
+  }
+
+  router.visit(url)
+}
+
 /** HTTP status Laravel uses for an expired CSRF token or page context token. */
 export const PAGE_EXPIRED_STATUS = 419
 

@@ -1,5 +1,5 @@
 import { effectiveErrorNotifications, resolveRequestErrorNotification } from './error-notifications'
-import { router } from './http'
+import { followRedirect, router } from './http'
 import {
   callPageMethod,
   PageMethodError,
@@ -82,7 +82,7 @@ export async function runPageMethod<TResult = unknown, TArgs = PageMethodArgumen
     if (toasts) response.notifications.forEach((notification) => runtime.showToast(notification))
 
     if (response.redirect && options.followRedirects !== false) {
-      router.visit(response.redirect)
+      followRedirect(response.redirect)
     } else if (response.reload) {
       reloadPageProps(response.reload === true ? undefined : response.reload)
     }

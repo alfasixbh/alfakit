@@ -210,6 +210,29 @@ Action::make('exportCsv')->action(fn (Order $record) => response()->streamDownlo
 
 The action endpoint answers an Inertia visit, which cannot carry a file, so AlfaKit keeps the file in `storage/framework/alfakit-downloads` and the browser fetches it once from a signed link that expires after five minutes and only works for the user who ran the action. On several servers without shared storage, prefer `->url(...)->download()` to a route. Other responses (a redirect, an Inertia page) are sent as they are.
 
+## Redirects
+
+`successRedirectUrl()` sends the browser somewhere after the action succeeded. It takes a path or a URL on the host the request came in on; a URL on another host needs `external: true`:
+
+```php
+Action::make('archive')->successRedirectUrl(fn () => PostResource::getUrl());       // same host
+Action::make('docs')->successRedirectUrl('/admin/help');                               // a path
+Action::make('pay')->successRedirectUrl(fn (Order $record) => $record->checkoutUrl(), external: true); // another site
+```
+
+So that a URL built from request input can't send users to another site (an open redirect), the URL is checked when the action runs:
+
+| URL | Without `external` | With `external: true` |
+| --- | --- | --- |
+| A path with one leading slash (`/admin/posts?page=2#top`) | followed | followed |
+| `http(s)://` on the request's host (port and scheme not compared) | followed | followed |
+| `http(s)://` on another host, including another panel `domain()` or tenant domain | ignored | followed |
+| `//host`, `/\host`, a backslash or a control character anywhere, `user@` in the host, `posts/1`, `?page=2`, `#top`, `javascript:`, `mailto:` and other schemes | ignored | ignored |
+
+An ignored URL is not an error: the action behaves as if no URL was set (the page the action ran on reloads; a field action stays on the page). A URL on another origin (scheme, host or port) is followed with a full page load (`Inertia::location()`), since an Inertia visit can't cross origins. `ImpersonateAction::redirectTo()` and `backTo()` follow the same rule without an opt-in, and so does the page helper `$this->redirect($url, external: true)`. There is no `failureRedirectUrl()`.
+
+A response the handler returns itself is sent as it is, so `return redirect()->away($url)` or `return Inertia::location($url)` is the other explicit way to leave the site.
+
 ## Prebuilt actions
 
 `CreateAction`, `EditAction`, `ViewAction`, `DeleteAction`, `RestoreAction`, `ForceDeleteAction`, `ReplicateAction`, `AttachAction`, `DetachAction`, `AssociateAction`, `DissociateAction` and the `*BulkAction` variants (including `DetachBulkAction` and `DissociateBulkAction`) — see [Prebuilt actions](prebuilt).

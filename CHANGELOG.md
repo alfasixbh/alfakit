@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Security
+
+- Open redirect: `successRedirectUrl()` followed any URL, so one built from request input could send users to another site. It now follows only a path with one leading slash (`/admin/posts`, not `//host` or `/\host`) or an `http(s)` URL on the host the request came in on (compared case-insensitively; port and scheme are not compared). A URL on another host, including another panel `domain()` or tenant domain, needs the new opt-in `successRedirectUrl($url, external: true)`. Never followed, even with the opt-in: other schemes (`javascript:`, `mailto:`…), userinfo (`https://user@host`), a backslash or an ASCII control character anywhere, and paths without a leading slash (`posts/1`, `?page=2`, `#top`). A URL that isn't allowed is ignored without an error: the action behaves as if none was set (it goes back to the page it ran on; a field action stays). A URL on another origin is followed with `Inertia::location()` (a full page load); `@alfakit/core` follows a field-action or page-method `redirect` on another origin with `window.location.assign()`, so the React, Vue and Svelte renderers need the new npm release for external redirects of field actions. The same rule, without an opt-in, applies to `ImpersonateAction::redirectTo()` and `backTo()` (whose default, the previous URL, comes from the `Referer` header) and to `Impersonation::start()` / `leave()`; the protected page helper `redirect($url)` takes `external: true` too and otherwise goes back. Responses a handler returns itself (`redirect()->away()`, `Inertia::location()`) are sent as before. The rule is `AlfaSix\Alfakit\Support\Url::safeRedirect()`; see [Redirects](https://alfakit.dev/docs/actions/overview#redirects). No first-party plugin redirects to another site through these helpers (billing checkout uses its own `Inertia::location()` responses), so none needed the opt-in.
+
 ## [0.2.14] - 2026-12-08
 
 ### Upgrading from 0.2.13

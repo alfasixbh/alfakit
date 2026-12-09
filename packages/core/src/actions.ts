@@ -10,7 +10,7 @@ import {
 import { isFieldActionContext } from './field-actions'
 import { pageFlash } from './flash'
 import { isLeavingVisit, type FormStore } from './form'
-import { HttpError, inertiaPost, requestJson, router } from './http'
+import { followRedirect, HttpError, inertiaPost, requestJson, router } from './http'
 import { ACTION_PATH_SEPARATOR, actionPath, PASSWORD_CONFIRMATION_INPUT } from './modal-actions'
 import { openDatabaseNotifications } from './notifications'
 import { submitFormById } from './page-actions'
@@ -784,8 +784,7 @@ export class ActionRunner {
         }
 
         if (response.redirect) {
-          const { router } = await import('@inertiajs/core')
-          router.visit(response.redirect)
+          followRedirect(response.redirect)
         }
       }
 

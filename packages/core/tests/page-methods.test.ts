@@ -179,6 +179,27 @@ describe('runPageMethod', () => {
     expect(visit).toHaveBeenCalledWith('/x')
   })
 
+  it('follows a redirect to another origin with a full page load', async () => {
+    const assign = vi.fn()
+    const original = window.location
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...original, href: original.href, origin: original.origin, assign },
+    })
+    visit.mockClear()
+    fetchMock.mockResolvedValue(
+      respond(200, { result: null, notifications: [], redirect: 'https://checkout.example.com/pay' }),
+    )
+
+    try {
+      await runPageMethod('pay', undefined, runtime())
+      expect(assign).toHaveBeenCalledWith('https://checkout.example.com/pay')
+      expect(visit).not.toHaveBeenCalled()
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: original })
+    }
+  })
+
   it('rolls an optimistic change back and toasts the failure', async () => {
     const showToast = vi.fn()
     const rollback = vi.fn()
