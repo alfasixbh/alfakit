@@ -28,7 +28,7 @@ it('renders the Rust and Go landing pages with their quick start and FAQ', funct
             ->where('seo.canonical', url('/'.$slug))
             ->where('seo.title', fn (string $title) => str_starts_with($title, 'AlfaKit for '.$framework))
             ->has('backend.quickStart', 3)
-            ->has('backend.faq', 6)
+            ->has('backend.faq', count(Backends::get($slug)['faq']))
             ->has('other', 1));
 })->with([
     ['rust', 'Laravel Rust'],
@@ -92,7 +92,7 @@ it('includes the Rust and Go pages and answers in llms-full.txt', function () {
         ->toContain('### How do I build an admin panel in Laravel Go?');
 
     $this->get('/docs/rust/installation.md')->assertOk()->assertSee('# Installing AlfaKit for Laravel Rust', false);
-    $this->get('/docs/go/parity.md')->assertOk()->assertSee('# Feature parity with the PHP package', false);
+    $this->get('/docs/go/parity.md')->assertOk()->assertSee('# Laravel Go feature parity with AlfaKit for PHP', false);
 });
 
 it('lists every Rust and Go page in the sidebar with a PHP equivalent that exists', function (string $backend) {

@@ -230,6 +230,10 @@ class Backends
                         'answer' => 'The PHP package (alfasix/alfakit) is the reference. The Go module ports the server side only and sends the same JSON schema contract to the same internal endpoints; its tests compare that JSON with golden fixtures generated from PHP. Types keep the PHP class names: TextInput::make(\'title\') becomes alfakit.NewTextInput("title").',
                     ],
                     [
+                        'question' => 'Which frontends does AlfaKit for Laravel Go support?',
+                        'answer' => 'React, with @alfakit/react started by createAlfakit. The Vue and Svelte renderers read the same JSON but have not been tested with the Go module.',
+                    ],
+                    [
                         'question' => 'Does AlfaKit for Laravel Go have generators?',
                         'answer' => 'Not yet. There is no install or make command in the Go port; the docs give copy-paste skeletons for a panel and a resource, taken from the module\'s playground application.',
                     ],

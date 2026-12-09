@@ -969,7 +969,7 @@ const BACKENDS = [
     {
         eyebrow: 'Go · Laravel Go 0.2 · Beta',
         title: 'AlfaKit for Laravel Go',
-        text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, with the same renderers.',
+        text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, drawn by the same React renderer.',
         href: '/go',
         cta: 'AlfaKit for Laravel Go',
         code: 'go get github.com/alfasixbh/alfakit-go@main',

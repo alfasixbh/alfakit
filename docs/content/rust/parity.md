@@ -1,9 +1,9 @@
 ---
-title: Rust port feature parity with AlfaKit for PHP
+title: Laravel Rust feature parity with AlfaKit for PHP
 description: Which AlfaKit features the Laravel Rust crate has ported, which are partial, how it differs from PHP, and what is not ported yet.
 ---
 
-# Feature parity with AlfaKit for PHP
+# Laravel Rust feature parity with AlfaKit for PHP
 
 This page reflects the `alfakit` crate on 9 December 2026. The port is built area by area on branches and merged into `main`. By that morning, tables, actions, layout and infolists, widgets, relation managers, the generators, and panel configuration with authentication pages, languages and custom pages were merged. **Forms** (the full field set) was still being merged; rows marked "(branch)" describe that code.
 

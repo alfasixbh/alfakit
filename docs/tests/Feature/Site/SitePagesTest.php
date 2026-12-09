@@ -57,7 +57,7 @@ it('puts the page title, description, canonical URL and image in the first respo
         ->toContain('name="description"');
 });
 
-it('describes the software with JSON-LD on the home page and not on other pages', function () {
+it('describes the software with JSON-LD on the home page and not on the features page', function () {
     $html = $this->get('/')->getContent();
 
     preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match);

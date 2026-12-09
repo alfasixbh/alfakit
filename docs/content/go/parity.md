@@ -1,9 +1,9 @@
 ---
-title: Go port feature parity with AlfaKit for PHP
+title: Laravel Go feature parity with AlfaKit for PHP
 description: What AlfaKit for Laravel Go ports from the PHP package, what differs, and what is not ported yet, area by area.
 ---
 
-# Feature parity with the PHP package
+# Laravel Go feature parity with AlfaKit for PHP
 
 The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects the state on **2026-12-09**. On that date the module's `main` branch had panels, authentication, languages, layout, infolists, widgets, relation managers, nested resources, actions and tables. The full forms area was finished on its branch (`port/forms`) and still being merged.
 
