@@ -81,7 +81,7 @@ and changes:
 - `src/lib.rs`: `pub mod admin;`;
 - `src/routes/web.rs`: `crate::admin::routes(route);`, before the fallback route.
 
-Running it again, with or without `--force`, changes nothing and keeps the resources registered on the panel. The generated panel:
+Running it again changes nothing. `--force` rewrites the entry, stylesheet and root view from the templates, but keeps a panel module that already holds a panel, with the resources registered on it. The generated panel:
 
 ```rust
 pub fn routes(route: &mut Router) {

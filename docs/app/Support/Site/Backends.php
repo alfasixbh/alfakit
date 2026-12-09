@@ -58,7 +58,7 @@ class Backends
                     'codeRepository' => $backend['repository'],
                     'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => $backend['language']],
                     'runtimePlatform' => $backend['framework'].' '.$backend['frameworkVersion'],
-                    'softwareVersion' => $backend['version'],
+                    'version' => $backend['version'],
                     'license' => 'https://opensource.org/licenses/MIT',
                     'isAccessibleForFree' => true,
                     'creativeWorkStatus' => 'Beta',

@@ -32,7 +32,7 @@ laravel alfakit:install --panel=admin --brand="Acme"
 | `--force`        |            | Overwrite existing files (a panel module that already holds a panel is kept) |
 | `--no-npm`       |            | Don't run `npm install`                                                      |
 
-Writes the panel entry, stylesheet and root view, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel module (with AlfaKit's own sign-in, password reset and profile pages, and the `HasPanelUser` implementation), and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again, with or without `--force`, changes nothing: a panel module that already holds a panel keeps its registered resources.
+Writes the panel entry, stylesheet and root view, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel module (with AlfaKit's own sign-in, password reset and profile pages, and the `HasPanelUser` implementation), and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again changes nothing. `--force` rewrites the entry, stylesheet and root view, but keeps a panel module that already holds a panel, with its registered resources.
 
 ## make:alfakit-panel
 
