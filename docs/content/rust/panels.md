@@ -19,7 +19,8 @@ pub fn routes(route: &mut Router) {
         .path("admin")
         .brand("Acme")
         .root_view("alfakit")
-        .login_url("/admin/login")
+        .login()
+        .password_reset()
         .dashboard(dashboard::dashboard())
         .database_notifications()
         .resource(posts::PostResource)
@@ -32,22 +33,22 @@ Call the function from `src/routes/web.rs` (`crate::admin::routes(route);`). The
 
 ## Options
 
-| Method                                     | What it does                                                                                  |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `Panel::<U>::new(id)`                      | A panel with this id (its path too, unless `path()` is set)                                   |
-| `path(path)`                               | The URL path (`admin` → `/admin`)                                                             |
-| `brand(name)`                              | The name in the sidebar (default: `APP_NAME`)                                                 |
-| `root_view(view)`                          | The root view of a first visit (default `app`; the installer writes `alfakit`)                |
-| `login_url(url)`                           | Where guests sign in, when the application has its own sign-in page (the installer's default) |
-| `login()`                                  | AlfaKit's own sign-in page instead (see [Authentication](authentication))                     |
-| `resource(resource)`                       | Registers a [resource](resources)                                                             |
-| `dashboard(dashboard)`                     | The page at the panel's root (see [Widgets](widgets)); an empty dashboard is there by default |
-| `without_dashboard()`                      | No dashboard: the root opens the first resource                                               |
-| `page(page)`                               | A custom page at `/{path}/{slug}` (see [Resources](resources#custom-pages))                   |
-| `widgets(widgets)`                         | Widgets of the dashboard                                                                      |
-| `database_notifications()`                 | The notifications bell, refreshed every 30 seconds                                            |
-| `database_notifications_polling(interval)` | The bell with another interval (`"2m"`)                                                       |
-| `routes(route)`                            | Registers everything; call it last                                                            |
+| Method                                     | What it does                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `Panel::<U>::new(id)`                      | A panel with this id (its path too, unless `path()` is set)                                                   |
+| `path(path)`                               | The URL path (`admin` → `/admin`)                                                                             |
+| `brand(name)`                              | The name in the sidebar (default: `APP_NAME`)                                                                 |
+| `root_view(view)`                          | The root view of a first visit (default `app`; the installer writes `alfakit`)                                |
+| `login()`                                  | AlfaKit's own sign-in page at `/{path}/login` (the installer's default; see [Authentication](authentication)) |
+| `login_url(url)`                           | Where guests sign in, when the application has a sign-in page of its own                                      |
+| `resource(resource)`                       | Registers a [resource](resources)                                                                             |
+| `dashboard(dashboard)`                     | The page at the panel's root (see [Widgets](widgets)); an empty dashboard is there by default                 |
+| `without_dashboard()`                      | No dashboard: the root opens the first resource                                                               |
+| `page(page)`                               | A custom page at `/{path}/{slug}` (see [Resources](resources#custom-pages))                                   |
+| `widgets(widgets)`                         | Widgets of the dashboard                                                                                      |
+| `database_notifications()`                 | The notifications bell, refreshed every 30 seconds                                                            |
+| `database_notifications_polling(interval)` | The bell with another interval (`"2m"`)                                                                       |
+| `routes(route)`                            | Registers everything; call it last                                                                            |
 
 ## Navigation
 
@@ -109,7 +110,7 @@ pub fn routes(route: &mut Router) {
 }
 ```
 
-Panels share nothing at runtime: each route captures its own panel, and a context token issued by one panel is refused by another with a 403. `make:alfakit-panel team` writes `src/team/mod.rs`; the second panel reuses the first panel's sign-in page (`login_url("/admin/login")`) instead of writing another.
+Panels share nothing at runtime: each route captures its own panel, and a context token issued by one panel is refused by another with a 403. `make:alfakit-panel team` writes `src/team/mod.rs` with its own sign-in, password reset and profile pages (`/team/login`).
 
 ## The user type
 

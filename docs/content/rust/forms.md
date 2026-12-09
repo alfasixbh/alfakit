@@ -22,7 +22,7 @@ fn form(&self, _scope: &Scope) -> Form {
 }
 ```
 
-The full field set was merged into `main` on 9 December 2026. Import the fields with `use alfakit::forms::*;` (the prelude exports only the common ones). The `schema!` macro boxes each component.
+Import the fields with `use alfakit::forms::*;` (the prelude exports only the common ones). The `schema!` macro boxes each component.
 
 ## Field types
 

@@ -8,8 +8,6 @@ php: actions/overview
 
 An action is a button that runs a Go handler on the server, opens a URL, or opens a modal first (a confirmation or a form). The renderer posts it to the panel's action endpoint with the page's context token; authorisation, validation and the handler all run in Go. The PHP [Actions](../actions/overview) page explains the concepts in more depth.
 
-> The actions area was merged into the module's `main` branch on 2026-12-09. Commits of `main` before that merge have a smaller action API (for example `NewCreateAction(modelLabel, url)`), so pin a later commit. See [Feature parity](parity).
-
 ## A first action
 
 ```go

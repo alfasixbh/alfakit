@@ -15,7 +15,7 @@ The commands come from `alfakit::AlfakitServiceProvider`, registered in `src/app
 | `make:alfakit-resource <Name>`                            | A resource, registered on the panel        |
 | `make:alfakit-relation-manager <Resource> <relationship>` | A relation manager (you register it)       |
 | `make:alfakit-widget <Name>`                              | A stats widget (you register it)           |
-| `make:alfakit-page <Name>`                                | A custom page (you register it)            |
+| `make:alfakit-page <Name>`                                | A custom page, registered on the panel     |
 | `alfakit:doctor`                                          | Checks the setup                           |
 
 ## alfakit:install
@@ -32,7 +32,7 @@ laravel alfakit:install --panel=admin --brand="Acme"
 | `--force`        |            | Overwrite existing files (a panel module that already holds a panel is kept) |
 | `--no-npm`       |            | Don't run `npm install`                                                      |
 
-Writes the panel entry, stylesheet, root view and React sign-in page, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel module with its `HasPanelUser` implementation and sign-in routes, and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again changes nothing.
+Writes the panel entry, stylesheet and root view, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel module (with AlfaKit's own sign-in, password reset and profile pages, and the `HasPanelUser` implementation), and wires `src/lib.rs` and `src/routes/web.rs`. The full list is in [Installation](installation#4-run-the-installer). Running it again, with or without `--force`, changes nothing: a panel module that already holds a panel keeps its registered resources.
 
 ## make:alfakit-panel
 
@@ -40,7 +40,7 @@ Writes the panel entry, stylesheet, root view and React sign-in page, adds `@alf
 laravel make:alfakit-panel team --path=team --brand="Team"
 ```
 
-Options: `--path`, `--brand`, `--force`. The id must be lower-case letters, digits and underscores, and not one of the application's own modules (`app`, `config`, `http`, `models`, `routes`…). Writes `src/team/mod.rs` and wires it. An application has one sign-in page: the second panel signs in at the first panel's login URL, and the `HasPanelUser` implementation is written only once.
+Options: `--path`, `--brand`, `--force`. The id must be lower-case letters, digits and underscores, and not one of the application's own modules (`app`, `config`, `http`, `models`, `routes`…). Writes `src/team/mod.rs` and wires it into `src/lib.rs` and `src/routes/web.rs`. Each panel gets its own sign-in, password reset and profile pages (`/team/login`); the `HasPanelUser` implementation is written only once per application.
 
 ## make:alfakit-resource
 
@@ -66,11 +66,11 @@ Writes `src/admin/post.rs` with a `PostResource`, adds `mod post;` and `.resourc
 | boolean (`is_…`, `has_…`, `tinyint(1)`)      | `Toggle`, plus `cast(…, Cast::Boolean)`                                                      | `IconColumn::make(…).boolean()`, a `TernaryFilter`                   |
 | text, `body`/`content`, JSON                 | `Textarea`                                                                                   | text: `TextColumn` limited to 50 characters; JSON: hidden by default |
 | integer, decimal                             | `TextInput::make(…).numeric()`                                                               | `TextColumn::make(…).numeric()`                                      |
-| email, URL, password                         | `TextInput` with `email()`, `url()`, `password()`                                            |                                                                      |
+| email, URL                                   | `TextInput` with `email()`, `url()`                                                          |                                                                      |
 | date, date-time, time                        | `TextInput` with a format placeholder                                                        | `TextColumn` with `date()` / `date_time()`                           |
 | `deleted_at`                                 | `soft_deletes()` on the source                                                               | `TrashedFilter`, restore and force-delete bulk actions               |
 
-`created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug`, `code`. Until the full form field set is merged, dates, JSON, images and colours fall back to `TextInput` or `Textarea` (the PHP generator uses `DatePicker`, `KeyValue`, `FileUpload`, `ColorPicker`).
+Password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug`, `code`. The generator writes dates, JSON, images and colours as `TextInput` or `Textarea`, where the PHP generator uses `DatePicker`, `KeyValue`, `FileUpload` and `ColorPicker`; those fields are ported (see [Forms](forms)), so swap them in by hand.
 
 ## make:alfakit-relation-manager
 
@@ -94,7 +94,7 @@ Options: `--panel`, `--force`. Writes `src/admin/stats_overview.rs` with a `widg
 laravel make:alfakit-page Reports
 ```
 
-Options: `--panel`, `--force`. Writes `src/admin/reports.rs` with a `ReportsPage` implementing `alfakit::pages::Page`, but does not register it: add `mod reports;` to the panel module and `.page(reports::ReportsPage)` to the panel (see [Custom pages](resources#custom-pages)). The generated file's comment still says the pages API is being ported; it has been merged.
+Options: `--panel`, `--force`. Writes `src/admin/reports.rs` with a `ReportsPage` implementing `alfakit::pages::Page`, and registers it: `mod reports;` and `.page(reports::ReportsPage)` in the panel module. See [Custom pages](resources#custom-pages).
 
 ## alfakit:doctor
 
@@ -103,6 +103,6 @@ laravel alfakit:doctor
 laravel alfakit:doctor --strict
 ```
 
-Checks the frontend (npm packages installed, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), each panel (declared in `src/lib.rs`, routed, has a resource, its root view exists), a `HasPanelUser` implementation, a sign-in page, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings (no resource yet, frontend not built).
+Checks the frontend (npm packages installed, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), each panel (declared in `src/lib.rs`, routed, has a resource, has a sign-in page, its root view exists), a `HasPanelUser` implementation, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings (no resource yet, frontend not built).
 
 The PHP package has more commands (for example `make:alfakit-user`, `make:alfakit-theme`, `make:alfakit-exporter`, `alfakit:upgrade`, the frontend component generators); they are not ported. See the [PHP commands page](../advanced/commands).

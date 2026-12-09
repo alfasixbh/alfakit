@@ -6,15 +6,11 @@ php: panels/authentication
 
 # Authentication and languages in AlfaKit for Laravel Rust
 
-## The installer's sign-in page
+## Authentication pages
 
-By default the sign-in page belongs to your application. `alfakit:install` writes it: a React page (`resources/js/pages/Alfakit/Login.tsx`) and two routes in `src/admin/auth.rs`. The `show` handler carries `#[laravel::auth::page(login)]`, so guests of any page that needs a signed-in user are sent there; `store` validates the credentials, calls Laravel Rust's `Auth::attempt` (with "remember me") and opens the panel with a full page load. The panel points at it with `login_url("/admin/login")`, which is also where signing out lands.
+A panel serves its own authentication pages, ported from the PHP package, so your application needs no sign-in page of its own. `alfakit:install` turns on three of them in the panel it writes, `.login().password_reset().profile(update_profile)`, and writes `impl From<&User> for laravel::mail::Address` for the password reset email. Each panel made by `make:alfakit-panel` gets its own.
 
-You can replace it with any sign-in of your own: mark the page with `#[laravel::auth::page(login)]` and set `login_url()`. `alfakit:doctor` checks that such a page exists.
-
-## AlfaKit's authentication pages
-
-The crate also ports PHP's authentication pages as AlfaKit pages, so an application needs no sign-in page of its own. The installer does not use them yet: to switch, replace `login_url(...)` with `login()` on the panel and remove the generated `auth.rs` routes and `Login.tsx` page.
+The example below is the full set. In a panel written by the installer, `update_profile` and the `Address` implementation already exist: add `register` and `.registration(register)`.
 
 ```rust
 use alfakit::prelude::*;
@@ -67,7 +63,7 @@ Panel::<User>::new("admin")
 | `users_table("admins")`       |                                              | Where registration and the profile check that an email is unique (`users`)                                                  |
 | `revealable_passwords(false)` |                                              | No show/hide button on password fields                                                                                      |
 
-`login_url()` switches back to a sign-in page of your own. Multi-factor authentication and email verification pages are not ported.
+To use a sign-in page of your own instead, mark its handler with `#[laravel::auth::page(login)]` and replace `login()` with `login_url("/login")`; guests are sent there and signing out lands there. `alfakit:doctor` checks that each panel has `login()` or `login_url()`. Multi-factor authentication and email verification pages are not ported.
 
 ## Languages
 

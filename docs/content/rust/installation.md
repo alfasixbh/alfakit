@@ -1,6 +1,6 @@
 ---
 title: Installing AlfaKit for Laravel Rust
-description: 'Add the alfakit crate to a Laravel Rust application, run alfakit:install, migrate and sign in to your first panel.'
+description: 'Add the alfakit crate from crates.io to a Laravel Rust application, run alfakit:install, migrate and sign in to your first panel.'
 php: getting-started/installation
 ---
 
@@ -9,7 +9,7 @@ php: getting-started/installation
 ## Requirements
 
 - Rust 1.99 or newer (the crate uses edition 2024)
-- The Laravel installer with Laravel Rust support (`laravel new my-app --rust`) and Laravel Rust 0.2 (the crate requires `laravel-rust` 0.2, so keep your application on 0.2)
+- Laravel Rust 0.3 (`laravel-rust = "0.3"`) and the Laravel installer with Laravel Rust support (`laravel new my-app --rust`)
 - Node and npm, for the frontend build
 - SQLite, PostgreSQL or MySQL, as your application already uses
 
@@ -22,17 +22,20 @@ laravel new my-app --rust
 cd my-app
 ```
 
-## 2. Add the crate
+The starter uses PostgreSQL. To use SQLite instead, switch the `laravel-rust` feature in `Cargo.toml` from `database-postgres` to `database-sqlite` and point `.env` at a file:
 
-The crate is not on crates.io yet. Add it from GitHub in `Cargo.toml`:
-
-```toml
-[dependencies]
-laravel-rust = { version = "0.2", features = ["database-sqlite"] }
-alfakit = { git = "https://github.com/alfasixbh/alfakit-rust" }
+```ini
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://database/database.sqlite?mode=rwc
 ```
 
-The database driver is chosen on `laravel-rust`, as your application already does (`database-sqlite`, `database-postgres` or `database-mysql`); the crate picks it up from there. Its own `sqlite`, `postgres` and `mysql` features only forward to those and are needed only to build the crate on its own.
+## 2. Add the crate
+
+```bash
+cargo add alfakit --features sqlite      # or postgres, or mysql
+```
+
+The crate is on [crates.io](https://crates.io/crates/alfakit) as `alfakit = "0.1"`. Pick the feature that matches the database driver your application turns on in `laravel-rust` (`database-sqlite`, `database-postgres` or `database-mysql`); the crate's `sqlite`, `postgres` and `mysql` features forward to those.
 
 ## 3. Register the commands
 
@@ -46,7 +49,7 @@ Application::configure()
     // .with_migrations(…), .with_auth(…), .with_routing(…) as before
 ```
 
-This gives the application `alfakit:install`, `alfakit:doctor` and the `make:alfakit-*` generators.
+This gives the application `alfakit:install`, `alfakit:doctor` and the `make:alfakit-*` generators. Adding the crate and the provider are the only manual steps.
 
 ## 4. Run the installer
 
@@ -64,14 +67,12 @@ laravel alfakit:install
 
 It writes:
 
-| File                                   | What it is                                                                                                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `resources/js/alfakit/app.tsx`         | The panel's frontend entry: calls `createAlfakit()` and imports the stylesheet                            |
-| `resources/css/alfakit.css`            | Tailwind, `tw-animate-css` and `@alfakit/react/styles.css`, with `@source` lines for AlfaKit's components |
-| `resources/views/alfakit.html`         | The panel's root view                                                                                     |
-| `resources/js/pages/Alfakit/Login.tsx` | A sign-in page, a React page of your application                                                          |
-| `src/admin/mod.rs`                     | The panel, and `impl HasPanelUser for User`                                                               |
-| `src/admin/auth.rs`                    | `GET` and `POST /admin/login`                                                                             |
+| File                           | What it is                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `resources/js/alfakit/app.tsx` | The panel's frontend entry: calls `createAlfakit()` and imports the stylesheet                            |
+| `resources/css/alfakit.css`    | Tailwind, `tw-animate-css` and `@alfakit/react/styles.css`, with `@source` lines for AlfaKit's components |
+| `resources/views/alfakit.html` | The panel's root view                                                                                     |
+| `src/admin/mod.rs`             | The panel, with its sign-in, password reset and profile pages, and `impl HasPanelUser for User`           |
 
 and changes:
 
@@ -80,26 +81,28 @@ and changes:
 - `src/lib.rs`: `pub mod admin;`;
 - `src/routes/web.rs`: `crate::admin::routes(route);`, before the fallback route.
 
-Running it again changes nothing. The generated panel:
+Running it again, with or without `--force`, changes nothing and keeps the resources registered on the panel. The generated panel:
 
 ```rust
 pub fn routes(route: &mut Router) {
-    auth::routes(route);
-
     Panel::<User>::new("admin")
         .path("admin")
         .brand("My App")
         .root_view("alfakit")
-        .login_url("/admin/login")
+        .login()
+        .password_reset()
+        .profile(update_profile)
         .routes(route);
 }
 ```
 
+The sign-in, password reset and profile pages are AlfaKit's own (`/admin/login`, `/admin/password-reset/request`, `/admin/profile`); your application needs no sign-in page. `update_profile`, in the same file, saves a new name and email to the `users` table. See [Authentication](authentication).
+
 The root view, `resources/views/alfakit.html`, loads the panel's own entry (`vite("resources/js/alfakit/app.tsx")`) instead of your application's, so the panel and the rest of your Inertia application have separate frontends.
 
-The panel signs in `crate::models::User`. If your user model lives elsewhere, change the import in `src/admin/mod.rs` and `src/admin/auth.rs`; the type must implement `HasPanelUser` (see [Panels](panels#the-user-type)).
+The panel signs in `crate::models::User`. If your user model lives elsewhere, change the import in `src/admin/mod.rs`; the type must implement `HasPanelUser` (see [Panels](panels#the-user-type)).
 
-## 5. Migrate and create a user
+## 5. Migrate and seed
 
 ```bash
 laravel migrate
@@ -116,7 +119,7 @@ npm run build        # or npm run dev while you work
 laravel serve
 ```
 
-Open `/admin/login`. After signing in, `/admin` redirects to the first resource. See [Commands](generators) for `--generate` and the other generators.
+`--generate` reads the table's columns, so the `posts` table must exist (add its migration and run `laravel migrate` first). Open `/admin/login` and sign in. See [Commands](generators) for `--generate` and the other generators.
 
 ## 7. Check the setup
 
@@ -124,8 +127,12 @@ Open `/admin/login`. After signing in, `/admin` redirects to the first resource.
 laravel alfakit:doctor
 ```
 
-The doctor checks the npm packages, stylesheet, entry, root view and Vite input, that each panel is declared in `src/lib.rs` and routed in `src/routes`, that a user type implements `HasPanelUser`, that a sign-in page exists, and that the `users` table and each resource's table exist. It prints how to fix each failure. `--strict` also fails on warnings (no resource yet, frontend not built).
+The doctor checks the npm packages, stylesheet, entry, root view and Vite input, that each panel is declared in `src/lib.rs` and routed in `src/routes`, that a user type implements `HasPanelUser`, that each panel has a sign-in page, and that the database is reachable and the `users` table and each resource's table exist. It prints how to fix each failure. `--strict` also fails on warnings (no resource yet, frontend not built).
 
 ## Updating
 
-Run `cargo update -p alfakit` to move to the latest commit, or pin one with `rev = "<sha>"` in the Git dependency. The installer adds `@alfakit/react` at `^0.2.13`, the renderer version the port is tested against.
+```bash
+cargo update -p alfakit
+```
+
+moves to the newest `0.1.x` release. While the crate is `0.x`, a minor release (`0.2`) may change the API: read the [changelog](https://github.com/alfasixbh/alfakit-rust/blob/main/CHANGELOG.md) before you change the requirement in `Cargo.toml`. The installer adds `@alfakit/react` at `^0.2.13`, the renderer version the crate is tested against.

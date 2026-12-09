@@ -6,13 +6,13 @@ php: getting-started/introduction
 
 # AlfaKit for Laravel Go
 
-AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.2, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react` renderer draws them through Inertia. Both Laravel Go and the module are pre-release: expect breaking changes before 1.0.
+AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.3, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react` renderer draws them through Inertia. Version v0.1.0 is the first release, a beta: expect API changes between v0.x releases.
 
 ## Status
 
-- **Laravel Go is in beta.** The framework itself says releases before 1.0 may change APIs and configuration.
-- **The module is pre-release.** It has no tags yet and is not on the Go module proxy; see [Installation](installation) for how to add it today.
-- **Not everything is ported.** Panels, authentication pages, languages, layout components, infolists, widgets, relation managers, nested resources, actions, notifications, tables and 26 of the 27 form fields are on the main branch. [Feature parity](parity) lists what works and what does not, area by area.
+- **The module is a beta (v0.1.0).** Add it with `go get github.com/alfasixbh/alfakit-go@v0.1.0`; the API reference is on [pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go). While it is v0.x, a minor release may change the API.
+- **It targets Laravel Go 0.3**, itself pre-1.0: the framework says releases before 1.0 may change APIs and configuration.
+- **Not everything is ported.** Panels, authentication pages, languages, layout components, infolists, widgets, relation managers, nested resources, actions, notifications, tables, 26 of the 27 form fields and the generators (`alfakit:install`, `make:alfakit-*`, `alfakit:doctor`) are ported. [Feature parity](parity) lists what works and what does not, area by area.
 
 ## How it relates to the PHP package
 
@@ -66,12 +66,13 @@ Choose the Go port when:
 
 - your application is a Laravel Go application, or you want a single static binary for an internal tool;
 - the forms, tables and pages you need are in the [ported list](parity);
-- you can live with pre-release APIs and pin a commit.
+- you can live with a beta API that may change between v0.x releases.
 
-Choose the [PHP package](../getting-started/introduction) when you need what is not ported yet: tenancy, multi-factor authentication, plugins, realtime, PWA, import and export actions, the spreadsheet and saved table views, or the generators and setup wizard. The PHP package is also the one that is released and versioned.
+Choose the [PHP package](../getting-started/introduction) when you need what is not ported yet: tenancy, multi-factor authentication, plugins, realtime, PWA, import and export actions, the spreadsheet and saved table views, or the setup wizard and the PHP package's other commands. The PHP package is also the more mature one.
 
 ## Next steps
 
-- [Installation](installation): add the module to a Laravel Go application and wire up the first panel.
+- [Installation](installation): `go get` the module, run `alfakit:install`, create a user and sign in.
+- [Generators](generators): every command and its options.
 - [Panels](panels) and [Resources](resources): the building blocks.
 - [Feature parity](parity): what is ported, what differs and what is missing.

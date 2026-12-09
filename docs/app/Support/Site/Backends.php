@@ -9,7 +9,7 @@ namespace App\Support\Site;
  */
 class Backends
 {
-    /** The beta status shared by both ports, as of the date in the docs' parity pages. */
+    /** The release date of both ports' first versions (crate 0.1.0, module v0.1.0), as in the docs' parity pages. */
     public const STATUS_DATE = '2026-12-09';
 
     /**
@@ -26,7 +26,7 @@ class Backends
     }
 
     /**
-     * @return array{slug: string, name: string, language: string, framework: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}
+     * @return array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}
      */
     public static function get(string $slug): array
     {
@@ -57,7 +57,8 @@ class Backends
                     'url' => $url,
                     'codeRepository' => $backend['repository'],
                     'programmingLanguage' => ['@type' => 'ComputerLanguage', 'name' => $backend['language']],
-                    'runtimePlatform' => $backend['framework'].' 0.2',
+                    'runtimePlatform' => $backend['framework'].' '.$backend['frameworkVersion'],
+                    'softwareVersion' => $backend['version'],
                     'license' => 'https://opensource.org/licenses/MIT',
                     'isAccessibleForFree' => true,
                     'creativeWorkStatus' => 'Beta',
@@ -78,7 +79,7 @@ class Backends
     }
 
     /**
-     * @return array<string, array{slug: string, name: string, language: string, framework: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}>
+     * @return array<string, array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}>
      */
     public static function all(): array
     {
@@ -88,18 +89,20 @@ class Backends
                 'name' => 'Rust',
                 'language' => 'Rust',
                 'framework' => 'Laravel Rust',
+                'frameworkVersion' => '0.3',
+                'version' => '0.1.0',
                 'package' => 'alfakit',
                 'packageLabel' => 'The alfakit crate',
                 'repository' => 'https://github.com/alfasixbh/alfakit-rust',
                 'title' => 'AlfaKit for Laravel Rust: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React through Inertia.',
-                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate, a beta port of AlfaKit to Laravel Rust 0.2. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
+                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.1.0 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
                 'quickStart' => [
                     [
                         'title' => 'Add the crate',
-                        'text' => 'The crate is not on crates.io yet: add it from Git, next to Laravel Rust 0.2.',
-                        'language' => 'toml',
-                        'code' => "[dependencies]\nlaravel-rust = { version = \"0.2\", features = [\"database-sqlite\"] }\nalfakit = { git = \"https://github.com/alfasixbh/alfakit-rust\" }",
+                        'text' => 'Add alfakit 0.1 from crates.io to a Laravel Rust 0.3 application, with the feature of your database driver.',
+                        'language' => 'bash',
+                        'code' => "laravel new my-app --rust\ncd my-app\ncargo add alfakit --features sqlite   # or postgres, mysql",
                     ],
                     [
                         'title' => 'Register the commands',
@@ -109,9 +112,9 @@ class Backends
                     ],
                     [
                         'title' => 'Install, generate a resource and build',
-                        'text' => 'The installer writes the panel, its sign-in page and the React entry, and wires Vite and the routes.',
+                        'text' => 'The installer writes the panel with its sign-in, password reset and profile pages and the React entry, and wires Vite and the routes. The starter\'s seeder creates test@example.com / password.',
                         'language' => 'bash',
-                        'code' => "laravel alfakit:install\nlaravel migrate\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
+                        'code' => "laravel alfakit:install\nlaravel migrate && laravel db:seed\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
                     ],
                 ],
                 'ported' => [
@@ -133,15 +136,15 @@ class Backends
                 'faq' => [
                     [
                         'question' => 'Is there a Filament for Laravel Rust?',
-                        'answer' => 'Yes, in beta: AlfaKit for Laravel Rust (the alfakit crate) brings AlfaKit, a Filament-style admin panel builder, to Laravel Rust 0.2. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react renderer as the PHP package draws them with shadcn components through Inertia.',
+                        'answer' => 'Yes, in beta: AlfaKit for Laravel Rust (the alfakit crate) brings AlfaKit, a Filament-style admin panel builder, to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react renderer as the PHP package draws them with shadcn components through Inertia.',
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Rust?',
-                        'answer' => 'Add the alfakit crate from Git, register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'Run cargo add alfakit --features sqlite (or postgres, mysql), register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Rust ready for production?',
-                        'answer' => 'Not yet. Laravel Rust 0.2 is itself a beta, and the crate is a pre-release (0.1.0) that is not on crates.io yet. APIs can change, so pin a Git commit and read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The crate is a beta: 0.1.0, its first release, is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Rust crate relate to the PHP package?',
@@ -171,30 +174,32 @@ class Backends
                 'name' => 'Go',
                 'language' => 'Go',
                 'framework' => 'Laravel Go',
+                'frameworkVersion' => '0.3',
+                'version' => '0.1.0',
                 'package' => 'github.com/alfasixbh/alfakit-go',
                 'packageLabel' => 'The alfakit-go module',
                 'repository' => 'https://github.com/alfasixbh/alfakit-go',
                 'title' => 'AlfaKit for Laravel Go: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React through Inertia.',
-                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module, a beta port of AlfaKit to Laravel Go 0.2. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
+                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.1.0), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react renderer as the PHP package draws them through Inertia.',
                 'quickStart' => [
                     [
                         'title' => 'Add the module',
-                        'text' => 'The module has no tags yet and is not on the Go module proxy: take main, or use a replace directive to a local checkout.',
+                        'text' => 'Get v0.1.0 in a Laravel Go 0.3 application.',
                         'language' => 'bash',
-                        'code' => "laravel new example-app --go\ncd example-app\ngo get github.com/alfasixbh/alfakit-go@main",
+                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.1.0",
                     ],
                     [
-                        'title' => 'Declare a panel and its routes',
-                        'text' => 'A panel is typed by your user model, whose pointer implements alfakit.HasPanelUser.',
+                        'title' => 'Register the commands',
+                        'text' => 'The package adds alfakit:install, alfakit:doctor, make:alfakit-user and the other make:alfakit-* generators.',
                         'language' => 'go',
-                        'code' => "var Panel = alfakit.NewPanel[models.User](\"admin\").\n\tBrand(\"Acme\").\n\tLogin().\n\tResource(Posts{})\n\n// routes/web.go\nadmin.Panel.Routes(route)",
+                        'code' => "// bootstrap/app.go\nimport alfakit \"github.com/alfasixbh/alfakit-go\"\n\nreturn laravel.Options{\n\tPackages: []laravel.Package{alfakit.Package()},\n\t// Web, Migrations, … as before\n}",
                     ],
                     [
-                        'title' => 'Install the renderer and run',
-                        'text' => 'Start the frontend with createAlfakit from @alfakit/react, then build and serve.',
+                        'title' => 'Install, create a user and a resource',
+                        'text' => 'The installer writes the panel with its sign-in page, models/panel_user.go and the React entry, and wires Vite and the routes.',
                         'language' => 'bash',
-                        'code' => "npm install @alfakit/react tw-animate-css\nlaravel migrate\nnpm run build\ngo build -o app . && ./app serve   # then open /admin",
+                        'code' => "laravel alfakit:install\nlaravel migrate\nlaravel make:alfakit-user\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
                     ],
                 ],
                 'ported' => [
@@ -206,24 +211,25 @@ class Backends
                     'Widgets, one dashboard, relation managers and nested resources',
                     'Themes, navigation, global search, sign-in, registration, password reset, email verification, profile',
                     '13 language packs with right-to-left layouts',
+                    'Generators: alfakit:install, make:alfakit-*, make:alfakit-user and alfakit:doctor',
                 ],
                 'notYet' => [
-                    'Install and make generators: setup is manual',
                     'Multi-tenancy, multi-factor authentication and plugins',
                     'Import and export, impersonation, real-time updates, PWA',
+                    'Table tabs, saved views and the spreadsheet mode',
                 ],
                 'faq' => [
                     [
                         'question' => 'Is there a Filament for Laravel Go?',
-                        'answer' => 'Yes, in beta: AlfaKit for Laravel Go (the github.com/alfasixbh/alfakit-go module) brings AlfaKit, a Filament-style admin panel builder, to Laravel Go 0.2. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react renderer as the PHP package draws them with shadcn components through Inertia.',
+                        'answer' => 'Yes, in beta: AlfaKit for Laravel Go (the github.com/alfasixbh/alfakit-go module) brings AlfaKit, a Filament-style admin panel builder, to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react renderer as the PHP package draws them with shadcn components through Inertia.',
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Go?',
-                        'answer' => 'Add the github.com/alfasixbh/alfakit-go module, make your user model implement alfakit.HasPanelUser, declare a panel with alfakit.NewPanel[models.User]("admin"), add a resource and call Panel.Routes(route) in routes/web.go. Install @alfakit/react, start it with createAlfakit, run npm run build and open /admin.',
+                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.1.0, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Go ready for production?',
-                        'answer' => 'Not yet. Laravel Go 0.2 is itself a beta, and the module is a pre-release with no tags that is not on the Go module proxy yet. APIs can change, so pin a commit and read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The module is a beta: v0.1.0 is its first release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Go module relate to the PHP package?',
@@ -231,15 +237,15 @@ class Backends
                     ],
                     [
                         'question' => 'Which frontends does AlfaKit for Laravel Go support?',
-                        'answer' => 'React, with @alfakit/react started by createAlfakit. The Vue and Svelte renderers read the same JSON but have not been tested with the Go module.',
+                        'answer' => 'The installer sets up React with @alfakit/react. The Vue and Svelte renderers read the same JSON but have not been tested with the Go module.',
                     ],
                     [
                         'question' => 'Does AlfaKit for Laravel Go have generators?',
-                        'answer' => 'Not yet. There is no install or make command in the Go port; the docs give copy-paste skeletons for a panel and a resource, taken from the module\'s playground application.',
+                        'answer' => 'Yes. alfakit:install sets up the frontend and a panel, make:alfakit-resource --generate writes a resource from a table, make:alfakit-panel, make:alfakit-relation-manager, make:alfakit-page and make:alfakit-widget write the rest, make:alfakit-user creates a user who can sign in, and alfakit:doctor checks the setup. Run them with laravel <command> or ./app <command>.',
                     ],
                     [
                         'question' => 'What is not ported to Laravel Go yet?',
-                        'answer' => 'Multi-tenancy, multi-factor authentication, plugins, real-time updates, PWA, impersonation, import and export, saved views and the spreadsheet mode are not ported. Records come from a data source instead of Eloquent, and dates are formatted in English in every language.',
+                        'answer' => 'Multi-tenancy, multi-factor authentication, plugins, real-time updates, PWA, impersonation, import and export, table tabs, saved views and the spreadsheet mode are not ported. Records come from a data source instead of Eloquent, and dates are formatted in English in every language.',
                     ],
                 ],
                 'docs' => [

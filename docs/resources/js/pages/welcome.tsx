@@ -959,20 +959,20 @@ const BACKENDS = [
         code: 'composer require alfasix/alfakit',
     },
     {
-        eyebrow: 'Rust · Laravel Rust 0.2 · Beta',
+        eyebrow: 'Rust · Laravel Rust 0.3 · Beta',
         title: 'AlfaKit for Laravel Rust',
         text: 'The alfakit crate: panels, resources, tables, actions and widgets in Rust, with alfakit:install and make:alfakit-* generators.',
         href: '/rust',
         cta: 'AlfaKit for Laravel Rust',
-        code: 'laravel alfakit:install',
+        code: 'cargo add alfakit --features sqlite',
     },
     {
-        eyebrow: 'Go · Laravel Go 0.2 · Beta',
+        eyebrow: 'Go · Laravel Go 0.3 · Beta',
         title: 'AlfaKit for Laravel Go',
-        text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, drawn by the same React renderer.',
+        text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, with alfakit:install and make:alfakit-* generators.',
         href: '/go',
         cta: 'AlfaKit for Laravel Go',
-        code: 'go get github.com/alfasixbh/alfakit-go@main',
+        code: 'go get github.com/alfasixbh/alfakit-go@v0.1.0',
     },
 ]
 

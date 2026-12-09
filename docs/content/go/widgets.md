@@ -6,7 +6,7 @@ php: widgets/overview
 
 # Widgets and dashboards in AlfaKit for Laravel Go
 
-Widgets are cards of figures, charts or tables. They sit on the panel's dashboard and above or below a resource's list. The data is loaded in Go for each request, and lazy widgets load after the page. The PHP [Widgets](../widgets/overview) and [Dashboards](../widgets/dashboards) pages explain the concepts in more depth.
+Widgets are cards of figures, charts or tables. They sit on the panel's dashboard and above or below a resource's list. The data is loaded in Go for each request, and lazy widgets load after the page. The PHP [Widgets](../widgets/overview) and [Dashboards](../widgets/dashboards) pages explain the concepts in more depth. `make:alfakit-widget StatsOverview` writes a stats widget and puts it on the dashboard (see [Generators](generators)).
 
 Every widget has an id, given to its constructor. PHP derives the id from the class name; here you choose it, and it names the widget's lazy-load and polling target and its query string keys.
 

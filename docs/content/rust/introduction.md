@@ -1,18 +1,18 @@
 ---
 title: AlfaKit for Laravel Rust
-description: An early port of AlfaKit's server side to Laravel Rust, rendered by the same React frontend and JSON schema contract as the PHP package.
+description: AlfaKit for Laravel Rust, the alfakit crate (0.1.0, beta), ports AlfaKit's server side to Laravel Rust 0.3, rendered by the same React frontend and JSON schema contract as the PHP package.
 php: getting-started/introduction
 ---
 
 # AlfaKit for Laravel Rust
 
-AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, forms, tables, actions and widgets described in Rust and served by a [Laravel Rust](https://laravel.com/rust/docs) application. It sends the same JSON as the PHP package, so the unchanged `@alfakit/react` frontend renders it. It is a pre-release port of a framework that is itself in beta: use it to try AlfaKit on Laravel Rust, not yet for production panels.
+AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, forms, tables, actions and widgets described in Rust and served by a [Laravel Rust](https://laravel.com/rust/docs) application. It sends the same JSON as the PHP package, so the unchanged `@alfakit/react` frontend renders it. Version 0.1.0 is the first release, a beta of a port to a framework that is itself pre-1.0: try it, and check the [feature parity](parity) page before you rely on a feature.
 
 ## Status
 
-- **Laravel Rust 0.2 is a beta.** Its APIs can change between releases, and the crate follows them.
-- **The crate is a pre-release (`0.1.0`).** It is not on crates.io yet; you add it as a Git dependency (see [Installation](installation)).
-- **The port is incomplete.** Most areas are in, some are partial, and the full form field set was merged on 9 December 2026. The [feature parity](parity) page lists what is ported, what differs and what is missing.
+- **The crate is a beta (`0.1.0`).** It is on [crates.io](https://crates.io/crates/alfakit) as `alfakit = "0.1"` (`cargo add alfakit --features sqlite`), with API docs on [docs.rs](https://docs.rs/alfakit). While it is `0.x`, a minor release may change the API.
+- **It targets Laravel Rust 0.3**, itself pre-1.0. Its APIs can change between releases, and the crate follows them.
+- **The port is incomplete.** Most areas are ported, some are partial. The [feature parity](parity) page lists what is ported, what differs and what is missing.
 
 ## How it relates to the PHP package
 
@@ -20,7 +20,7 @@ The PHP package (`alfasix/alfakit`) is the reference. The crate ports its server
 
 |                          | PHP package                                           | Rust crate                                          |
 | ------------------------ | ----------------------------------------------------- | --------------------------------------------------- |
-| Server framework         | Laravel 13                                            | Laravel Rust 0.2                                    |
+| Server framework         | Laravel 13                                            | Laravel Rust 0.3                                    |
 | Panel definitions        | PHP classes, fluent methods                           | Rust traits and builders                            |
 | Frontend                 | `@alfakit/react`, `@alfakit/vue`, `@alfakit/svelte`   | `@alfakit/react` (the installer sets up React only) |
 | JSON sent to the browser | the schema contract                                   | the same schema contract                            |
@@ -69,13 +69,13 @@ Choose the Rust crate when:
 Choose the PHP package when:
 
 - you need a feature the port lacks (tenancy, plugins, import/export, undo, multi-factor authentication and the query builder are not ported);
-- you need Vue or Svelte set up for you, or production stability.
+- you need Vue or Svelte set up for you, or a 1.0 API.
 
 Both share the frontend, so a team can learn AlfaKit on one and use the other.
 
 ## Next steps
 
-- [Installation](installation): add the crate, run `alfakit:install`, sign in.
+- [Installation](installation): `cargo add alfakit`, run `alfakit:install`, sign in.
 - [Panels](panels), [Resources](resources), [Forms](forms), [Tables](tables), [Actions](actions).
 - [Commands](generators): every generator and its options.
 - [Feature parity](parity): what is ported and what is not.

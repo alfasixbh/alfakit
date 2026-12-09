@@ -1,141 +1,121 @@
 ---
 title: Generators in AlfaKit for Laravel Go
-description: AlfaKit for Laravel Go has no install or make commands yet; copy these panel and resource skeletons instead.
+description: 'Every AlfaKit for Laravel Go console command and its options, from alfakit:install and make:alfakit-resource to make:alfakit-user and alfakit:doctor.'
 php: advanced/commands
 ---
 
 # Generators in AlfaKit for Laravel Go
 
-The Go port has no generators yet. There is no `alfakit:install`, no `make:alfakit-resource` and no setup wizard: the PHP [commands](../advanced/commands) have no Go counterparts. Set up the panel by hand as described in [Installation](installation), then copy the skeletons below. They come from the module's playground application.
+The commands come from `alfakit.Package()`, listed in `bootstrap/app.go` (see [Installation](installation#3-register-the-commands)). Run them from the application's root with `laravel <command>`, or with `./app <command>` from a built binary. They write files from the module's templates and never overwrite an existing file unless you pass `--force`. Every Go file they write or change is gofmt-formatted and keeps the application compiling, and running a command again changes nothing.
 
-## A panel
+| Command                                                   | What it does                                              |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| `alfakit:install`                                         | The frontend and a panel with its sign-in page            |
+| `make:alfakit-panel <id>`                                 | Another panel, with its own sign-in page                  |
+| `make:alfakit-resource <Name>`                            | A resource, registered on the panel                       |
+| `make:alfakit-relation-manager <Resource> <relationship>` | A relation manager, added to the resource's `Relations()` |
+| `make:alfakit-page <Name>`                                | A custom page, registered on the panel                    |
+| `make:alfakit-widget <Name>`                              | A stats widget, on the panel's dashboard                  |
+| `make:alfakit-user`                                       | A user who can sign in                                    |
+| `alfakit:doctor`                                          | Checks the setup                                          |
 
-`admin/admin.go`:
+## alfakit:install
 
-```go
-// Package admin holds the application's AlfaKit panels.
-package admin
-
-import (
-	alfakit "github.com/alfasixbh/alfakit-go"
-
-	"app/models"
-)
-
-// Panel is the /admin panel.
-var Panel = alfakit.NewPanel[models.User]("admin").
-	Brand("Acme").
-	ErrorPage("Error").
-	Login().
-	Resource(Posts{})
+```bash
+laravel alfakit:install --panel=admin --brand="Acme"
 ```
 
-`models/panel_user.go`:
+| Option           | Default    |                                                        |
+| ---------------- | ---------- | ------------------------------------------------------ |
+| `--panel=<id>`   | `admin`    | The panel id and Go package (`admin/admin.go`)         |
+| `--path=<path>`  | the id     | The URL path                                           |
+| `--brand=<name>` | `APP_NAME` | The sidebar name                                       |
+| `--force`        |            | Overwrite existing files (a panel that exists is kept) |
+| `--no-npm`       |            | Don't run `npm install`                                |
 
-```go
-package models
+Writes the panel entry, stylesheet and root view, adds `@alfakit/react` and `tw-animate-css` to `package.json`, adds the entry to Vite's inputs, writes the panel (`admin/admin.go`) and `models/panel_user.go`, and calls the panel's `Routes` in `routes/web.go`. The full list is in [Installation](installation#4-run-the-installer).
 
-import alfakit "github.com/alfasixbh/alfakit-go"
+## make:alfakit-panel
 
-// PanelUser is how AlfaKit's panels show the user.
-func (u *User) PanelUser() alfakit.PanelUser {
-	return alfakit.PanelUser{Key: u.ID, Name: u.Name, Email: u.Email}
-}
+```bash
+laravel make:alfakit-panel team --path=team --brand="Team"
 ```
 
-In `routes/web.go`, inside `Web`:
+Options: `--path`, `--brand`, `--force`. The id must be lower-case letters and digits, starting with a letter, and not one of the application's own packages (`app`, `bootstrap`, `models`, `routes`, `resources`…). Writes `team/team.go` with its own sign-in page (`/team/login`) and registers its routes. A second panel that turns on password reset or email verification needs its own route names (see [Panels](panels#several-panels)).
 
-```go
-admin.Panel.Routes(route)
+## make:alfakit-resource
+
+```bash
+laravel make:alfakit-resource Post --generate --view
 ```
 
-## A resource
+| Option              | Default                                            |                                                                 |
+| ------------------- | -------------------------------------------------- | --------------------------------------------------------------- |
+| `--panel=<id>`      | `admin`                                            | The panel to register it on                                     |
+| `--table=<table>`   | the name in snake case, plural (`blog_posts`)      | The database table                                              |
+| `--generate`        |                                                    | Read the table's columns to write the form, table and infolist  |
+| `--view`            |                                                    | A view page with an infolist                                    |
+| `--soft-deletes`    | with `--generate`: when the table has `deleted_at` | Trashed filter and restore and force-delete bulk actions        |
+| `--nested=<Parent>` |                                                    | Nest it under a parent resource's records (`/posts/1/comments`) |
+| `--force`           |                                                    | Overwrite the file                                              |
 
-`admin/posts.go`, for a `posts` table with `title`, `body`, `status` and timestamps:
+Writes `admin/post_resource.go` with a `PostResource` and its `postSource`, and adds `Resource(PostResource{})` to the panel. With `--nested=Post` it also gets a `Parent()` and the parent's source gets a `HasMany` relationship. With `--generate` (run `laravel migrate` first; a missing table is an error), each column becomes:
 
-```go
-package admin
+| Column                                                      | Form                                                                                                     | Table                                                     | Infolist                        |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------- |
+| foreign key with a related table (`category_id`)            | `NewSelect("category_id").Relationship("category", "name").Searchable()`, plus `BelongsTo` on the source | `NewTextColumn("category.name")`                          | `NewTextEntry("category.name")` |
+| boolean (`boolean`, `tinyint(1)`, `is_…`, `has_…`, `can_…`) | `NewToggle`                                                                                              | `NewIconColumn(…).Boolean()`                              | `NewIconEntry(…).Boolean()`     |
+| text named `body`, `content` or `html`                      | `NewRichEditor`                                                                                          | not listed (see below)                                    | `NewTextEntry(…).HTML()`        |
+| other text, JSON                                            | `NewTextarea`                                                                                            | not listed (see below)                                    | text; JSON: `NewKeyValueEntry`  |
+| date, date-time, time                                       | `NewDatePicker`, `NewDateTimePicker`, `NewTimePicker`                                                    | `Date()`, `DateTime()`, `Time()`                          | `Date()`, `DateTime()`          |
+| integer, decimal                                            | `NewTextInput(…).Integer()` / `.Numeric()`                                                               | `Numeric().Sortable()`                                    | `Numeric()`                     |
+| email, URL (`…_url`, `website`, `link`)                     | `NewTextInput(…).Email()` / `.URL()`                                                                     | searchable, sortable text                                 | text                            |
+| colour (`…_color`)                                          | `NewColorPicker`                                                                                         | `NewColorColumn`                                          | `NewColorEntry`                 |
+| image (`…_image`, `avatar`, `photo`, `logo`, `thumbnail`)   | `NewTextInput` (the path)                                                                                | `NewImageColumn`                                          | `NewImageEntry`                 |
+| `deleted_at`                                                | `SoftDeletes()` on the source                                                                            | `NewTrashedFilter`, restore and force-delete bulk actions |                                 |
 
-import (
-	alfakit "github.com/alfasixbh/alfakit-go"
-)
+Keys, password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited; `created_at` and `updated_at` are hidden table columns by default. Long text and JSON stay out of the table, unless nothing else would show: then the first text column is listed with `Limit(50)`. The record title attribute is the first of `name`, `title`, `label`, `subject` and `email`. Without `--generate` the form, table and infolist hold commented examples to fill in.
 
-var posts = alfakit.NewTableSource("posts")
+## make:alfakit-relation-manager
 
-// Posts is the posts table, managed at /admin/posts.
-type Posts struct{}
-
-func (Posts) Slug() string                 { return "posts" }
-func (Posts) ModelLabel() string           { return "post" }
-func (Posts) NavigationIcon() string       { return "file-text" }
-func (Posts) RecordTitleAttribute() string { return "title" }
-func (Posts) Source() alfakit.DataSource   { return posts }
-
-func (Posts) Form(s *alfakit.Scope) *alfakit.Form {
-	return alfakit.NewForm(
-		alfakit.NewTextInput("title").Required().MaxLength(120),
-		alfakit.NewSelect("status").Required().Options(
-			alfakit.Option{Value: "draft", Label: "Draft"},
-			alfakit.Option{Value: "published", Label: "Published"},
-		),
-		alfakit.NewTextarea("body").Rows(6).ColumnSpanFull(),
-	)
-}
-
-func (Posts) Table(s *alfakit.Scope) *alfakit.Table {
-	return alfakit.NewTable(
-		alfakit.NewTextColumn("title").Sortable().Searchable(),
-		alfakit.NewTextColumn("status").Badge().Sortable(),
-		alfakit.NewTextColumn("updated_at").Sortable(),
-	)
-}
-
-// Infolist gives the resource a view page.
-func (Posts) Infolist(s *alfakit.Scope) *alfakit.Infolist {
-	return alfakit.NewInfolist(
-		alfakit.NewTextEntry("title"),
-		alfakit.NewTextEntry("status").Badge(),
-		alfakit.NewTextEntry("body").Prose().ColumnSpanFull(),
-	)
-}
+```bash
+laravel make:alfakit-relation-manager Post comments --table=comments --foreign-key=post_id
 ```
 
-Add it to the panel with `Resource(Posts{})`. Leave out `Infolist` if the resource needs no view page.
+Options: `--table` (default: the relationship in snake case), `--foreign-key` (default: `post_id` for `Post`), `--panel`, `--force`. Writes `admin/post_comments_relation_manager.go` with a `postCommentsRelationManager()` function, its form and table read from the related table, declares `HasMany("comments", alfakit.NewTableSource("comments"), "post_id")` on the resource's source and returns the manager from the resource's `Relations()`. If the resource already has a `Relations` method elsewhere, the command says to add the manager to it. The manager shows under the record's edit page.
 
-## The table's migration
+## make:alfakit-page
 
-The resource reads an ordinary table. A Laravel Go migration for it, registered in `database/migrations/migrations.go`:
-
-```go
-func createPostsTable(ctx context.Context) error {
-	return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
-		table.ID()
-		table.String("title")
-		table.Text("body").Nullable()
-		table.String("status")
-		table.Timestamps()
-	})
-}
+```bash
+laravel make:alfakit-page Reports
 ```
 
-```go
-var All = []db.Migration{
-	// …
-	{Name: "2026_12_08_000000_create_posts_table", Run: createPostsTable},
-}
+Options: `--panel`, `--force`. Writes `admin/reports_page.go` with a `ReportsPage` (slug `reports`, a section of content) and adds `Page(ReportsPage{})` to the panel. See [Panels](panels#pages-and-resources).
+
+## make:alfakit-widget
+
+```bash
+laravel make:alfakit-widget StatsOverview
 ```
 
-## A custom page
+Options: `--panel`, `--force`. Writes `admin/stats_overview_widget.go` with a `statsOverviewWidget()` function returning a `*alfakit.StatsOverviewWidget` (a count of users to start from) and puts it on the dashboard with `Dashboard(alfakit.NewDashboard().Widgets(statsOverviewWidget()))`. If the panel already sets its own dashboard, the command says to add the widget to its `Widgets(…)` instead. See [Widgets](widgets).
 
-```go
-// Reports is a custom page at /admin/reports.
-type Reports struct{}
+## make:alfakit-user
 
-func (Reports) Slug() string                  { return "reports" }
-func (Reports) Title(s *alfakit.Scope) string { return "Reports" }
-func (Reports) Content(s *alfakit.Scope) ([]alfakit.Map, error) {
-	return []alfakit.Map{alfakit.SchemaBlock(s, alfakit.NewSection("Summary"))}, nil
-}
+```bash
+laravel make:alfakit-user
+ALFAKIT_USER_PASSWORD=secret laravel make:alfakit-user --name="Ada Admin" --email=admin@example.com
 ```
 
-Add it with `Page(Reports{})`. See [Panels](panels#pages-and-resources).
+Options: `--name`, `--email`, `--password` (or the `ALFAKIT_USER_PASSWORD` environment variable); missing values are asked. Inserts a row into `users` with a hashed password, refuses an email that is already taken, and sets `email_verified_at` when the column exists, so the user can sign in to a panel with `EmailVerification()` too.
+
+## alfakit:doctor
+
+```bash
+laravel alfakit:doctor
+laravel alfakit:doctor --strict
+```
+
+Checks the frontend (npm packages installed, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), that `bootstrap/app.go` lists `alfakit.Package()`, each panel (routes registered, has a resource, page or dashboard, its root view exists), that `models.User` implements `PanelUser` and `auth.Authenticatable`, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings.
+
+The PHP package has more commands (for example `make:alfakit-theme`, `make:alfakit-exporter`, `alfakit:upgrade`, the setup wizard and the frontend component generators); they are not ported. See the [PHP commands page](../advanced/commands).

@@ -117,11 +117,10 @@ alfakit.NewTextEntry("ratio").Numeric(2)
 alfakit.NewTextEntry("published_at").Date()
 ```
 
-Number and money formats cover English, German, French, Dutch and Hindi (India); other languages fall back to English. Dates are formatted in English in every language.
+Number and money formats cover English, German, French, Dutch and Hindi (India); other languages fall back to English. Dates are formatted in English in every language. `Markdown()` renders GitHub-flavoured Markdown with raw HTML escaped, then sanitised.
 
 ## Not ported
 
-- `Markdown()` sends escaped paragraphs instead of rendered Markdown.
 - Currency names, file sizes, `toMinorUnits` and `Html::toText`.
 - `DeferLoading()` is accepted and ignored: children are always sent.
 - Fields inside a component's `Relationship(...)` are shown and validated but not saved.

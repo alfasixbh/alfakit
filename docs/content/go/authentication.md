@@ -6,7 +6,7 @@ php: panels/authentication
 
 # Authentication and languages in AlfaKit for Laravel Go
 
-A panel can serve its own authentication pages, so your application needs no sign-in page of its own. They are AlfaKit pages that post to the panel's action endpoint, and they use Laravel Go's session guard, password broker and mail. The PHP [Authentication](../panels/authentication) page explains the concepts in more depth.
+A panel can serve its own authentication pages, so your application needs no sign-in page of its own. They are AlfaKit pages that post to the panel's action endpoint, and they use Laravel Go's session guard, password broker and mail. The PHP [Authentication](../panels/authentication) page explains the concepts in more depth. The panel `alfakit:install` writes has `Login()`; add the other pages to it as below.
 
 ## Authentication pages
 
@@ -95,7 +95,7 @@ alfakit.NewPanel[models.User]("admin").
 
 ## Right to left
 
-The panel passes the language's direction to the root view as `.Data.dir`, and the renderers' layouts are written with logical CSS, so Arabic and Persian panels render right to left. Keep `dir="{{or .Data.dir "ltr"}}"` on the `<html>` element of your root view (see [Installation](installation#the-root-view)). See [Right to left](../localization/rtl).
+The panel passes the language's direction to the root view as `.Data.dir`, and the renderers' layouts are written with logical CSS, so Arabic and Persian panels render right to left. The root view `alfakit:install` writes has `dir="{{or .Data.dir "ltr"}}"` on the `<html>` element; keep it in a root view of your own (see [Installation](installation#4-run-the-installer)). See [Right to left](../localization/rtl).
 
 ## Translating your own strings
 

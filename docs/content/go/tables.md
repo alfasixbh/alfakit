@@ -8,8 +8,6 @@ php: tables/columns
 
 A resource's `Table(s)` returns `alfakit.NewTable(columns...)`. The table runs its search, sort, filters and pagination as SQL through the resource's [data source](resources#data-sources). The PHP [Columns](../tables/columns) and [Filters](../tables/filters) pages explain the options in more depth.
 
-> The tables area was merged into the module's `main` branch on 2026-12-09; commits before that merge have only text columns, search, sorting and pagination. See [Feature parity](parity).
-
 ```go
 var articles = alfakit.NewTableSource("articles").SoftDeletes().
 	BelongsTo("author", "users", "author_id", "name").

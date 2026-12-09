@@ -501,7 +501,7 @@ const AREAS: Area[] = [
             },
             {
                 title: 'AlfaKit for Laravel Go',
-                text: 'The alfakit-go module: panels, resources, tables, actions and widgets in Go.',
+                text: 'The alfakit-go module: panels, resources, tables, actions, widgets and generators in Go.',
                 href: '/go',
             },
             {

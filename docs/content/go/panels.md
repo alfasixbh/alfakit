@@ -6,7 +6,7 @@ php: panels/configuration
 
 # Panels in AlfaKit for Laravel Go
 
-A panel is one admin area with its own URL prefix, brand, navigation, look and set of resources. It is a value built once at boot with `alfakit.NewPanel[U]`, where `U` is your user model (see [Installation](installation#show-the-user-in-the-panel)). Every option returns the panel, so options chain:
+A panel is one admin area with its own URL prefix, brand, navigation, look and set of resources. It is a value built once at boot with `alfakit.NewPanel[U]`, where `U` is your user model (see [Installation](installation#the-user-type)). `alfakit:install` writes one in `admin/admin.go`, and `make:alfakit-panel` writes more (see [Generators](generators)). Every option returns the panel, so options chain:
 
 ```go
 var Panel = alfakit.NewPanel[models.User]("admin").
@@ -25,17 +25,17 @@ The PHP options are explained in more depth in [Panel configuration](../panels/c
 
 ## Identity and brand
 
-| Method                                                                | What it does                              |
-| --------------------------------------------------------------------- | ----------------------------------------- |
-| `Path("backoffice")`                                                  | URL prefix (default: the panel id)        |
-| `Brand("Acme")`, `BrandNameUsing(func(s *Scope) string)`              | Name in the sidebar and the browser title |
-| `BrandLogo(url)`, `DarkModeBrandLogo(url)`, `BrandLogoHeight("2rem")` | Logo images                               |
-| `Favicon(url)`                                                        | Favicon                                   |
-| `HomeURL(url)`                                                        | Where the brand links to                  |
-| `RootView("app")`                                                     | The root view template (default `app`)    |
-| `ErrorPage("Error")`                                                  | Inertia page for 403 and 404 responses    |
-| `Credit(false)`, `CreditURL(url)`                                     | The AlfaKit credit in the footer          |
-| `Slot("footer", html)`                                                | Trusted HTML at a named slot              |
+| Method                                                                | What it does                                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Path("backoffice")`                                                  | URL prefix (default: the panel id)                                     |
+| `Brand("Acme")`, `BrandNameUsing(func(s *Scope) string)`              | Name in the sidebar and the browser title                              |
+| `BrandLogo(url)`, `DarkModeBrandLogo(url)`, `BrandLogoHeight("2rem")` | Logo images                                                            |
+| `Favicon(url)`                                                        | Favicon                                                                |
+| `HomeURL(url)`                                                        | Where the brand links to                                               |
+| `RootView("alfakit")`                                                 | The root view template (default `app`; the installer writes `alfakit`) |
+| `ErrorPage("Error")`                                                  | Inertia page for 403 and 404 responses                                 |
+| `Credit(false)`, `CreditURL(url)`                                     | The AlfaKit credit in the footer                                       |
+| `Slot("footer", html)`                                                | Trusted HTML at a named slot                                           |
 
 ## Pages and resources
 

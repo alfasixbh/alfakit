@@ -6,7 +6,7 @@ php: resources/overview
 
 # Resources in AlfaKit for Laravel Go
 
-A resource is a kind of record managed from a panel: a list page (its table), create and edit pages (its form) and, when it has an infolist, a view page. In Go a resource is any type that implements `alfakit.Resource`. The concepts are the same as in PHP's [Resources](../resources/overview); only the shape differs.
+A resource is a kind of record managed from a panel: a list page (its table), create and edit pages (its form) and, when it has an infolist, a view page. In Go a resource is any type that implements `alfakit.Resource`. The concepts are the same as in PHP's [Resources](../resources/overview); only the shape differs. `make:alfakit-resource Post --generate` writes one from a database table and registers it on the panel (see [Generators](generators)).
 
 ## The Resource interface
 

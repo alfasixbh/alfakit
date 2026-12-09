@@ -6,7 +6,7 @@ php: resources/relation-managers
 
 # Relation managers and nested resources in AlfaKit for Laravel Go
 
-A relation manager is a table of a record's related records under its edit page, with its own create, edit, delete, attach and detach actions in modals. A nested resource gives those records full pages of their own under the parent: `/admin/posts/{post}/comments`. The PHP [Relation managers](../resources/relation-managers) and [Nested resources](../resources/nested-resources) pages explain the concepts in more depth.
+A relation manager is a table of a record's related records under its edit page, with its own create, edit, delete, attach and detach actions in modals. A nested resource gives those records full pages of their own under the parent: `/admin/posts/{post}/comments`. The PHP [Relation managers](../resources/relation-managers) and [Nested resources](../resources/nested-resources) pages explain the concepts in more depth. `make:alfakit-relation-manager Post comments` and `make:alfakit-resource Comment --nested=Post` write either one (see [Generators](generators)).
 
 ## Declare the relationships
 
