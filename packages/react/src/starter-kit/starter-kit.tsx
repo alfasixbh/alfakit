@@ -1,19 +1,20 @@
 import {
   ActionRunner,
-  STARTER_KIT_TOASTER_ID,
-  Translator,
   configureCharts,
   installStarterKitRuntime,
   registerRichEditorExtensions,
   resolveRequestErrorNotification,
+  setInertiaRouter,
+  STARTER_KIT_TOASTER_ID,
   starterKitBreadcrumbsFromProps,
   syncStarterKitPage,
+  Translator,
   usesStarterKitHostLayout,
   type AlfakitOptions,
   type AlfakitPageProps,
   type StarterKitBreadcrumb,
 } from '@alfakit/core'
-import { usePage } from '@inertiajs/react'
+import { router, usePage } from '@inertiajs/react'
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { setToasterId, showToast } from '../components/notifications/flash-toasts'
 import { DebugPanelSlot } from '../components/panel/debug-panel-slot'
@@ -235,6 +236,8 @@ export function AlfakitStarterKitRoot({
  * ```
  */
 export function createStarterKitPage(options: StarterKitPageOptions = {}) {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // Panel pages draw named icons: fetch `lucide-react/dynamic` with the page.
   preloadIcons()
   // `'js:name'` chart option callbacks, Chart.js plugins and rich editor extensions.

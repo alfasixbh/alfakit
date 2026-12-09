@@ -178,6 +178,7 @@ describe('starter kit header components', () => {
   })
 
   it('opens the palette with the key bindings pressed before it loaded and visits a result', async () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => {})
     render(AlfakitSearch)
 
     expect(document.querySelector('[data-slot="starter-kit-search"]')).not.toBeNull()
@@ -195,7 +196,7 @@ describe('starter kit header components', () => {
     await fireEvent.input(within(dialog).getByRole('combobox'), { target: { value: 'hello' } })
     await fireEvent.click(await screen.findByText('Hello world'))
 
-    expect(router.visit).toHaveBeenCalledWith('/admin/posts/1')
+    expect(visit).toHaveBeenCalledWith('/admin/posts/1')
   })
 
   it('shows the unread count straight away and the notifications once loaded', async () => {

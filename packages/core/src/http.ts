@@ -1,6 +1,6 @@
 import type { VisitOptions } from '@inertiajs/core'
-import { router } from '@inertiajs/core'
 import { debugRecorder } from './debug'
+import { router } from './inertia-router'
 import { resolvePartialProps } from './partial-props'
 import { invalidatePrefetchedPages, isMutatingRequest } from './prefetch'
 import { realtimeHeaders } from './realtime'

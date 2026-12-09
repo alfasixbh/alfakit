@@ -264,7 +264,7 @@ export class ActionRunner {
 
     // `postToUrl()`: a POST request to the URL (e.g. "lock session"), not a visit.
     if (action.url && action.postToUrl) {
-      const { router } = await import('@inertiajs/core')
+      const { router } = await import('./inertia-router')
       router.post(action.url)
 
       return
@@ -276,7 +276,7 @@ export class ActionRunner {
       } else if (action.openUrlInNewTab) {
         window.open(action.url, '_blank', 'noopener')
       } else {
-        const { router } = await import('@inertiajs/core')
+        const { router } = await import('./inertia-router')
         router.visit(action.url)
       }
 

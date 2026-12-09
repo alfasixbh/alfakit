@@ -1,5 +1,6 @@
 import {
   installStarterKitDocument,
+  setInertiaRouter,
   starterKitDirection,
   starterKitDocument,
   starterKitNavigation,
@@ -9,7 +10,7 @@ import {
   type StarterKitNavigationSchema,
   type StarterKitUserMenuItem,
 } from '@alfakit/core'
-import { usePage } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { computed, watch, type ComputedRef } from 'vue'
 
 // Its own module, away from `createStarterKitPage()`: the host's sidebar imports it on every
@@ -75,6 +76,8 @@ export function useAlfakitDirection(): ComputedRef<'ltr' | 'rtl'> {
 
 /** Keep `<html lang dir>` on the shared `alfakitDocument` (from the first page onwards). */
 export function useStarterKitDocument(page: { props: unknown } = usePage()): void {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   watch(
     () => {
       const document = starterKitDocument(page.props)

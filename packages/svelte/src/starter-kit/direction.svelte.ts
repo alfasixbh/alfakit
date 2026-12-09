@@ -1,11 +1,13 @@
-import { installStarterKitDocument, starterKitDirection } from '@alfakit/core'
-import { page } from '@inertiajs/svelte'
+import { installStarterKitDocument, setInertiaRouter, starterKitDirection } from '@alfakit/core'
+import { page, router } from '@inertiajs/svelte'
 
 /**
  * Keep `<html lang dir>` on the shared `alfakitDocument` (from the first page onwards): after
  * every visit and language switch. Call during component initialisation.
  */
 export function useStarterKitDocument(): void {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   try {
     $effect(() => {
       installStarterKitDocument(page.props)

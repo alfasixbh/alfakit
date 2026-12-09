@@ -2,11 +2,12 @@ import {
   ActionRunner,
   ComponentRegistry,
   FlashNotificationTracker,
-  Translator,
   installExpiredPageNotice,
   installPrefetchInvalidation,
   reloadOnExpiredPage,
   resolveRequestErrorNotification,
+  setInertiaRouter,
+  Translator,
   type NotificationSchema,
 } from '@alfakit/core'
 import { router } from '@inertiajs/react'
@@ -25,6 +26,8 @@ let browserReady = false
 
 /** Browser-wide listeners every panel app installs; once per page load. */
 export function ensureStandaloneRuntime(): void {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   if (isServer || browserReady) return
 
   browserReady = true

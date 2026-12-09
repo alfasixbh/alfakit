@@ -1,5 +1,6 @@
 import {
   installStarterKitDocument,
+  setInertiaRouter,
   starterKitDirection,
   starterKitDocument,
   starterKitNavigation,
@@ -9,7 +10,7 @@ import {
   type StarterKitNavigationSchema,
   type StarterKitUserMenuItem,
 } from '@alfakit/core'
-import { usePage } from '@inertiajs/react'
+import { router, usePage } from '@inertiajs/react'
 import { useEffect, useMemo } from 'react'
 
 export interface AlfakitNavigation {
@@ -71,6 +72,8 @@ export function useAlfakitDirection(): 'ltr' | 'rtl' {
 
 /** Keep `<html lang dir>` on the shared `alfakitDocument` (from the first page onwards). */
 export function useStarterKitDocument(props: unknown): void {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   const document = starterKitDocument(props)
   const tag = document?.tag
   const direction = document?.direction

@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/core'
+import { router } from './inertia-router'
 import { resolvePartialProps } from './partial-props'
 import { buildTableUrl, type TableQuery } from './table'
 import { invalidateTableTotals } from './table-totals'

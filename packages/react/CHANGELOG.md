@@ -1,5 +1,11 @@
 # @alfakit/react
 
+## Unreleased
+
+### Patch Changes
+
+- Pass the router of `@inertiajs/react` to `@alfakit/core`, so panels work when npm nests a different `@inertiajs/core` under the adapter than the one AlfaKit gets.
+
 ## 0.2.15
 
 ### Patch Changes

@@ -222,6 +222,7 @@ describe('starter kit header components', () => {
   })
 
   it('opens the palette with the key bindings pressed before it loaded and visits a result', async () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => {})
     render(<AlfakitSearch />)
 
     expect(document.querySelector('[data-slot="starter-kit-search"]')).not.toBeNull()
@@ -241,7 +242,7 @@ describe('starter kit header components', () => {
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'hello' } })
     fireEvent.click(await screen.findByText('Hello world'))
 
-    expect(router.visit).toHaveBeenCalledWith('/admin/posts/1')
+    expect(visit).toHaveBeenCalledWith('/admin/posts/1')
   })
 
   it('shows the unread count straight away and the notifications once loaded', async () => {
@@ -267,6 +268,7 @@ describe('starter kit header components', () => {
   })
 
   it('lists the tenants to choose from on host pages', async () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => {})
     setPageProps({
       alfakitNavigation: [
         {
@@ -294,7 +296,7 @@ describe('starter kit header components', () => {
 
     fireEvent.click(await screen.findByText('Globex'))
 
-    expect(router.visit).toHaveBeenCalledWith('/admin/2')
+    expect(visit).toHaveBeenCalledWith('/admin/2')
   })
 
   it('shows the team menu of a second starterKit() panel without a panel prop', async () => {

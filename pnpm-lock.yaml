@@ -156,7 +156,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.5)(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)'
       vite-plus:
         specifier: 1.4.0
-        version: 1.4.0(@types/node@22.20.5)(@vitest/ui@5.0.5)(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(jsdom@30.1.2)(playwright@1.63.0)(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)
+        version: 1.4.0(@types/node@22.20.5)(@vitest/ui@5.0.5(vitest@5.0.5))(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(jsdom@30.1.2)(playwright@1.63.0)(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)
       vue-tsc:
         specifier: ^2.2.4
         version: 2.2.12(typescript@5.9.3)
@@ -273,11 +273,10 @@ importers:
         version: 22.20.4
 
   packages/core:
-    dependencies:
+    devDependencies:
       '@inertiajs/core':
         specifier: ^3.8.0
         version: 3.8.0
-    devDependencies:
       tsdown:
         specifier: ^0.23.0
         version: 0.23.0(@volar/typescript@2.4.15(typescript@5.9.3))(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))
@@ -826,7 +825,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.5)(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)'
       vite-plus:
         specifier: 1.4.0
-        version: 1.4.0(@types/node@22.20.5)(@vitest/ui@5.0.5(vitest@5.0.5))(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(jsdom@30.1.2)(playwright@1.63.0)(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)
+        version: 1.4.0(@types/node@22.20.5)(@vitest/ui@5.0.5)(@volar/typescript@2.4.15(typescript@5.9.3))(jiti@2.7.0)(jsdom@30.1.2)(playwright@1.63.0)(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@5.9.3)(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)
     optionalDependencies:
       '@laravel/multiplex':
         specifier: ^0.4.1

@@ -1,10 +1,11 @@
 import {
   isAlfakitPage,
+  setInertiaRouter,
   starterKitWidgets,
   type StarterKitWidgets,
   type StarterKitWidgetsSchema,
 } from '@alfakit/core'
-import { usePage } from '@inertiajs/react'
+import { router, usePage } from '@inertiajs/react'
 import { lazy, Suspense } from 'react'
 import { lazyComponent } from '../lib/lazy'
 import { useStarterKitDocument } from './navigation'
@@ -96,6 +97,8 @@ function useWidgets(
 ): StarterKitWidgets | null {
   const props = usePage().props
 
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // The header is on every page of the app: it keeps `<html lang dir>` in step too.
   useStarterKitDocument(props)
 

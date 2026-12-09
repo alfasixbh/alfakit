@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/core'
+import { router } from './inertia-router'
 import type { ContentBlock, PageSchema, PolledComponents } from './schema/panel'
 import type { RelationManagerSchema } from './schema/table'
 import type { WidgetSchema } from './schema/widgets'

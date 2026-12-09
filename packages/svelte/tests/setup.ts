@@ -45,7 +45,22 @@ vi.mock('@inertiajs/svelte', async () => {
     usePage: () => page,
     Link,
     inertia: () => ({ destroy() {} }),
-    router: { on: () => () => {}, visit: vi.fn(), post: vi.fn(), reload: vi.fn() },
+    // The app's adapter and AlfaKit share one @inertiajs/core: the adapter's router is core's
+    // (the real one, or the test file's mock of it).
+    router: (await import('@inertiajs/core')).router,
+  }
+})
+
+// The real router cannot visit without a started app: tests assert on these spies instead.
+// Set up per test (a test file's `vi.restoreAllMocks()` removes them), and left alone when
+// the test file mocks `@inertiajs/core` (or a method of its router) or spies on them itself.
+beforeEach(async () => {
+  const { router } = await import('@inertiajs/core')
+
+  for (const method of ['visit', 'post', 'reload'] as const) {
+    if (typeof router[method] === 'function' && !vi.isMockFunction(router[method])) {
+      vi.spyOn(router, method).mockImplementation(() => {})
+    }
   }
 })
 

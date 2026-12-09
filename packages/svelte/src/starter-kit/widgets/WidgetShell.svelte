@@ -3,11 +3,12 @@
     isAlfakitPage,
     overlayPlacementDirection,
     resolveToastPosition,
+    setInertiaRouter,
     STARTER_KIT_TOASTER_ID,
     starterKitWidgetsPage,
     type PanelSchema,
   } from '@alfakit/core'
-  import { page as inertiaPage } from '@inertiajs/svelte'
+  import { page as inertiaPage, router } from '@inertiajs/svelte'
   import { Portal } from 'bits-ui'
   import type { Snippet } from 'svelte'
   import { setToasterId } from '../../components/notifications/toast'
@@ -23,6 +24,9 @@
    * panel page (`usePanel()`) and the panel's translations.
    */
   let { panel, children }: { panel: PanelSchema; children?: Snippet } = $props()
+
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
 
   const context = provideAlfakit(widgetsAlfakitContext())
   const page = starterKitWidgetsPage()

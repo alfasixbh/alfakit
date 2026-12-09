@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## Unreleased
+
+### Patch Changes
+
+- Visit through the app's Inertia adapter's router when a renderer passes it to `setInertiaRouter()`, so AlfaKit and the adapter share one router even when npm installs two copies of `@inertiajs/core`. `@inertiajs/core` is now a peer dependency (`^3.0.0`).
+
 ## 0.2.15
 
 ### Patch Changes

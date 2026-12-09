@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/core'
+import { router } from './inertia-router'
 import { lazyComponentCache } from './lazy'
 import type { LocalizationSchema } from './schema/panel'
 import { interpolate } from './utils/format'

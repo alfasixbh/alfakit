@@ -20,6 +20,7 @@ import {
   resolveRequestErrorNotification,
   resolveToastPosition,
   setIconAliases,
+  setInertiaRouter,
   setRequestErrorReporter,
   setRequestTimeout,
   whenIdle,
@@ -155,6 +156,8 @@ export type AlfakitRenderFunction = (
 export function bootAlfakit(
   options: CreateAlfakitOptions = {},
 ): Promise<void | AlfakitRenderFunction> {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // Auto-registered files sit between the built-ins and the explicit `components` / `pages`.
   const discovered = discoverComponents(options.discover)
   const registry = createDefaultRegistry()

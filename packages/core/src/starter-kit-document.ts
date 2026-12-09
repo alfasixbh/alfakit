@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/core'
 import { applyDocumentLocale } from './i18n'
+import { router } from './inertia-router'
 import type { StarterKitDocumentSchema } from './schema/panel'
 
 /**

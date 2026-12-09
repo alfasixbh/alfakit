@@ -1,9 +1,11 @@
 import {
   configureCharts,
   registerRichEditorExtensions,
+  setInertiaRouter,
   starterKitBreadcrumbsFromProps,
   usesStarterKitHostLayout,
 } from '@alfakit/core'
+import { router } from '@inertiajs/svelte'
 import AlfakitStarterKitRoot from './AlfakitStarterKitRoot.svelte'
 import type { StarterKitPageOptions } from './runtime'
 
@@ -32,6 +34,8 @@ export type { StarterKitPageOptions } from './runtime'
  * ```
  */
 export function createStarterKitLayout(options: StarterKitPageOptions = {}) {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // `'js:name'` chart option callbacks, Chart.js plugins and rich editor extensions.
   configureCharts(options)
   registerRichEditorExtensions(options.richEditorExtensions ?? {})

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- AlfaKit's panels broke when npm gave `@alfakit/core` a different `@inertiajs/core` than the app's Inertia adapter. Each adapter (`@inertiajs/react`, `@inertiajs/vue3`, `@inertiajs/svelte`) pins one exact `@inertiajs/core`, and `@alfakit/core` asked for `^3.8.0`, so an app on an older adapter (for example `@inertiajs/vue3@3.7.0`) got the newest core at the top level for AlfaKit and the pinned one nested under the adapter. AlfaKit's visits, polls, prefetches and locale switches then went through a router the page never started: sign-in failed with `Cannot read properties of undefined (reading 'version')`. The renderers now hand AlfaKit the adapter's own router (`setInertiaRouter()` from `@alfakit/core`, called by `createAlfakit()`, the standalone components and the starter kit's page and header components), and `@inertiajs/core` is a peer dependency of `@alfakit/core` (`^3.0.0`) instead of a dependency. The peer dependency alone is not enough: npm still installs the newest matching core at the top level and nests the adapter's pin, which is why the router comes from the adapter.
+
 ## [0.2.15] - 2026-12-09
 
 ### Upgrading from 0.2.14

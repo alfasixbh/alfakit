@@ -3,11 +3,12 @@ import {
   isAlfakitPage,
   overlayPlacementDirection,
   resolveToastPosition,
+  setInertiaRouter,
   STARTER_KIT_TOASTER_ID,
   starterKitWidgetsPage,
   type PanelSchema,
 } from '@alfakit/core'
-import { usePage } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { ConfigProvider } from 'reka-ui'
 import { computed, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
 import { setToasterId } from '../../components/notifications/flash-toasts'
@@ -23,6 +24,9 @@ import { widgetsAlfakitContext } from './use-widgets'
  * panel page (`usePanel()`), the panel's translations and reading direction.
  */
 const props = defineProps<{ panel: PanelSchema }>()
+
+// AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+setInertiaRouter(router)
 
 const context = widgetsAlfakitContext()
 const page = computed(() => starterKitWidgetsPage())

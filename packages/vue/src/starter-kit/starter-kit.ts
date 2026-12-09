@@ -1,9 +1,11 @@
 import {
   configureCharts,
   registerRichEditorExtensions,
+  setInertiaRouter,
   starterKitBreadcrumbsFromProps,
   usesStarterKitHostLayout,
 } from '@alfakit/core'
+import { router } from '@inertiajs/vue3'
 import { defineComponent, h, markRaw } from 'vue'
 import AlfakitPage from '../pages/AlfakitPage.vue'
 import AlfakitStarterKitRoot from './AlfakitStarterKitRoot.vue'
@@ -27,6 +29,8 @@ export type { StarterKitPageOptions } from './runtime'
  * ```
  */
 export function createStarterKitPage(options: StarterKitPageOptions = {}) {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // `'js:name'` chart option callbacks, Chart.js plugins and rich editor extensions.
   configureCharts(options)
   registerRichEditorExtensions(options.richEditorExtensions ?? {})

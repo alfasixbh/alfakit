@@ -234,6 +234,7 @@ describe('starter kit header components', () => {
   })
 
   it('opens the palette with the key bindings pressed before it loaded and visits a result', async () => {
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => {})
     const wrapper = mount(AlfakitSearch, { attachTo: document.body })
 
     expect(document.querySelector('[data-slot="starter-kit-search"]')).not.toBeNull()
@@ -263,7 +264,7 @@ describe('starter kit header components', () => {
     item.click()
     await flush()
 
-    expect(router.visit).toHaveBeenCalledWith('/admin/posts/1')
+    expect(visit).toHaveBeenCalledWith('/admin/posts/1')
     wrapper.unmount()
   })
 

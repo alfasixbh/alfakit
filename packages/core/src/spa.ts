@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/core'
+import { router } from './inertia-router'
 import type { PanelSchema } from './schema/panel'
 
 function escapeRegExp(value: string): string {

@@ -49,8 +49,7 @@ describe('table interactions', () => {
   })
 
   it('copies a cell without opening the row', async () => {
-    const visit = vi.mocked(router.visit)
-    visit.mockClear()
+    const visit = vi.spyOn(router, 'visit').mockImplementation(() => {})
     const writeText = vi.fn(async () => undefined)
     Object.assign(navigator, { clipboard: { writeText } })
 

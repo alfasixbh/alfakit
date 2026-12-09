@@ -1,6 +1,5 @@
 import {
   ActionRunner,
-  Translator,
   applyDocumentLocale,
   applyPanelTheme,
   configureCharts,
@@ -16,8 +15,10 @@ import {
   registerRichEditorExtensions,
   reloadOnExpiredPage,
   resolveRequestErrorNotification,
+  setInertiaRouter,
   setRequestErrorReporter,
   setRequestTimeout,
+  Translator,
   whenIdle,
   type AlfakitOptions,
   type AlfakitPageProps,
@@ -55,6 +56,8 @@ export type AlfakitRenderFunction = (
 export function bootAlfakit(
   options: CreateAlfakitOptions = {},
 ): Promise<void | AlfakitRenderFunction> {
+  // AlfaKit visits through the adapter's router: the copy of @inertiajs/core the app started.
+  setInertiaRouter(router)
   // Auto-registered files sit between the built-ins and the explicit `components` / `pages`.
   const discovered = discoverComponents(options.discover)
   const registry = createDefaultRegistry()
