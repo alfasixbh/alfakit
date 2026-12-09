@@ -35,7 +35,7 @@ TextInput::make('slug')
 - Actions in a slot run through the action endpoint like [field actions](field-actions): `$get` / `$set` work on the form and the refreshed form comes back. Hidden, unauthorised actions and the actions of hidden or disabled fields can't run. Put actions directly in the slot; an `Actions` component inside a slot is not resolvable.
 - `hint()`, `hintIcon()` and `hintActions()` keep working and render in the `afterLabel` area; `helperText()` renders above `belowContent()`.
 
-`extraFieldWrapperAttributes(['class' => 'gap-3'])` adds attributes to the element wrapping the label, control and error (`data-slot="field"`); they are merged with `extraAttributes()`, joining the classes. Pass `merge: true` to add to earlier calls instead of replacing them.
+`extraFieldWrapperAttributes(['class' => 'gap-3'])` adds attributes to the element wrapping the label, control and error (`data-slot="field"`); they are merged with `extraAttributes()`, joining the classes. Pass `merge: true` to add to earlier calls instead of replacing them: their `class` and `style` are joined, other attributes are replaced. This holds for every `extra*Attributes()` method (`extraAttributes()`, `extraInputAttributes()`, `extraEntryWrapperAttributes()`, `extraCellAttributes()`, `extraModalWindowAttributes()`…).
 
 [Builder](builder), [ToggleButtons, Slider and CodeEditor](choice-and-input-fields) and [ModalTableSelect](modal-table-select) have pages of their own.
 
