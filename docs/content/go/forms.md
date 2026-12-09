@@ -8,8 +8,6 @@ php: forms/fields
 
 A resource's `Form(s)` returns `alfakit.NewForm(components...)`, a list of fields and [layout components](infolists-and-layout). Each field is built with `alfakit.New<Field>(name)`, where `name` is the attribute it reads and writes. This page lists what is ported; the PHP [Fields](../forms/fields) page explains each option in more depth.
 
-> The full set of fields below is on the module's `port/forms` branch and has not been merged into `main` yet. `main` has `TextInput`, `Textarea`, `Select` and `Toggle` with a smaller set of shared options. See [Feature parity](parity).
-
 ```go
 func (Showcase) Form(s *alfakit.Scope) *alfakit.Form {
 	return alfakit.NewForm(

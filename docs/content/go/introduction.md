@@ -12,7 +12,7 @@ AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https:
 
 - **Laravel Go is in beta.** The framework itself says releases before 1.0 may change APIs and configuration.
 - **The module is pre-release.** It has no tags yet and is not on the Go module proxy; see [Installation](installation) for how to add it today.
-- **Not everything is ported.** Panels, authentication pages, languages, layout components, infolists, widgets, relation managers, nested resources, actions, notifications and tables are on the main branch. The full set of form fields is finished on its own branch and still being merged. [Feature parity](parity) lists what works and what does not, area by area.
+- **Not everything is ported.** Panels, authentication pages, languages, layout components, infolists, widgets, relation managers, nested resources, actions, notifications, tables and 26 of the 27 form fields are on the main branch. [Feature parity](parity) lists what works and what does not, area by area.
 
 ## How it relates to the PHP package
 

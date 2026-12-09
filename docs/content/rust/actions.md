@@ -33,7 +33,7 @@ Where actions go:
 
 - a resource page: `Resource::header_actions(page, scope)` returns `Vec<ActionItem>` (`Action::make(...).into()`);
 - a table: `record_actions()`, `header_actions()`, `bulk_actions()`, `empty_state_actions()` (see [Tables](tables#record-and-bulk-actions));
-- layout: `Section::header_actions()`, `footer_actions()`, the `SchemaActions` component, and an infolist entry's `prefix_action()`, `suffix_action()`, `hint_action()` (the same methods on form fields come with the full field set, still being merged).
+- layout: `Section::header_actions()`, `footer_actions()`, the `SchemaActions` component, and an infolist entry's `prefix_action()`, `suffix_action()`, `hint_action()` (form fields have the same methods).
 
 ## Handlers
 

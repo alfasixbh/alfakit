@@ -12,7 +12,7 @@ AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, fo
 
 - **Laravel Rust 0.2 is a beta.** Its APIs can change between releases, and the crate follows them.
 - **The crate is a pre-release (`0.1.0`).** It is not on crates.io yet; you add it as a Git dependency (see [Installation](installation)).
-- **The port is incomplete.** Most areas are in, some are partial, and the full form field set was still being merged on 9 December 2026. The [feature parity](parity) page lists what is ported, what differs and what is missing.
+- **The port is incomplete.** Most areas are in, some are partial, and the full form field set was merged on 9 December 2026. The [feature parity](parity) page lists what is ported, what differs and what is missing.
 
 ## How it relates to the PHP package
 

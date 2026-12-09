@@ -5,7 +5,7 @@ description: What AlfaKit for Laravel Go ports from the PHP package, what differ
 
 # Laravel Go feature parity with AlfaKit for PHP
 
-The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects the state on **2026-12-09**. On that date the module's `main` branch had panels, authentication, languages, layout, infolists, widgets, relation managers, nested resources, actions and tables. The full forms area was finished on its branch (`port/forms`) and still being merged.
+The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects the state on **2026-12-09**. On that date the module's `main` branch had panels, authentication, languages, layout, infolists, widgets, relation managers, nested resources, actions and tables, and later that day the full forms area.
 
 ## By area
 
@@ -16,7 +16,7 @@ The PHP package is the reference: the Go port aims to send the same JSON for the
 | [Authentication pages](authentication)     | Partial | Login, registration, password reset, email verification, profile; no multi-factor authentication                                 |
 | [Languages](authentication#languages)      | Partial | 13 shipped languages, switcher, right to left; number and money formats for 5 locales, dates in English                          |
 | [Resources](resources)                     | Ported  | List, create, edit and view pages, data sources, authorisation through `Can`                                                     |
-| [Form fields](forms)                       | Partial | 26 of 27 field types on `port/forms` (no `MorphToSelect`); `main` has `TextInput`, `Textarea`, `Select` and `Toggle`             |
+| [Form fields](forms)                       | Partial | 26 of 27 field types (no `MorphToSelect`)                                                                                        |
 | [Layout components](infolists-and-layout)  | Ported  | Section, Grid, Group, Fieldset, FusedGroup, Tabs, Wizard, Flex, Split, Callout, Text and the rest                                |
 | [Infolists](infolists-and-layout#entries)  | Ported  | All 8 entry types; Markdown is not rendered                                                                                      |
 | [Tables](tables)                           | Partial | 8 of 9 column types (no `ViewColumn`), filters, editable cells, bulk actions, groups, summaries, reordering, session persistence |
@@ -53,7 +53,7 @@ Differences in what the browser receives or how a feature behaves, for features 
 - **Redirects back** after an action follow the Referer only on the application's own host; otherwise they go to the panel root.
 - **URL sanitising** also decodes numeric character references without a semicolon, which is stricter than PHP.
 - **Tables:** summaries have no custom aggregates, query narrowing or formatting, and saving a cell or a new row order runs no database transaction.
-- **Uploads** (`port/forms`): chunked uploads are not ported.
+- **Uploads:** chunked uploads are not ported.
 - **Untranslated texts:** a select column's "The selected … is invalid." message is English in every language.
 
 ## Not ported yet

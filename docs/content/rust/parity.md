@@ -5,7 +5,7 @@ description: Which AlfaKit features the Laravel Rust crate has ported, which are
 
 # Laravel Rust feature parity with AlfaKit for PHP
 
-This page reflects the `alfakit` crate on 9 December 2026. The port is built area by area on branches and merged into `main`. By that morning, tables, actions, layout and infolists, widgets, relation managers, the generators, and panel configuration with authentication pages, languages and custom pages were merged. **Forms** (the full field set) was still being merged; rows marked "(branch)" describe that code.
+This page reflects the `alfakit` crate on 9 December 2026. The port is built area by area on branches and merged into `main`. By that morning, tables, actions, layout and infolists, widgets, relation managers, the generators, and panel configuration with authentication pages, languages and custom pages were merged, and **forms** (the full field set) followed later that day.
 
 The renderer is unchanged: the crate sends the same schema contract as the PHP package, checked against golden JSON fixtures exported from it, so `@alfakit/react` draws both.
 
@@ -29,7 +29,7 @@ The renderer is unchanged: the crate sends the same schema contract as the PHP p
 | Authentication                                  | Partial | Sign-in (with throttling), registration, password reset, profile; the installer still writes the application's own sign-in page |
 | Languages and RTL                               | Partial | 13 language packs, switcher, RTL, currency and timezone; tables, forms and actions still send English text                      |
 | Commands                                        | Partial | Install, panel, resource (with `--generate`), relation manager, widget, page, doctor; most PHP commands are missing             |
-| Form fields                                     | Partial | `main`: TextInput, Textarea, Select, Toggle. (branch): 25 field types                                                           |
+| Form fields                                     | Partial | 25 field types, including repeaters, builders, uploads and rich editors; no `ModalTableSelect` or `MorphToSelect`               |
 | Frontends                                       | Partial | The installer and doctor set up React; Vue and Svelte renderers are untested with the crate                                     |
 | Multi-factor authentication, email verification | Not yet |                                                                                                                                 |
 | Multi-tenancy                                   | Not yet |                                                                                                                                 |

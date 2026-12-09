@@ -36,7 +36,7 @@ The browser side is the published `@alfakit/react`, unchanged. To keep the ports
 
 ## What works today
 
-Both ports have panels with themes and navigation, AlfaKit's sign-in, registration, password reset and profile pages, 13 languages with right-to-left layouts, resources, tables with filters, bulk actions, groups and summaries, actions with modals and notifications, layout components, infolists, widgets and dashboards, relation managers and nested resources. The full set of form fields is finished and was still being merged when we wrote this.
+Both ports have panels with themes and navigation, AlfaKit's sign-in, registration, password reset and profile pages, 13 languages with right-to-left layouts, resources, tables with filters, bulk actions, groups and summaries, actions with modals and notifications, layout components, infolists, widgets and dashboards, relation managers and nested resources, and nearly all of the PHP package's form fields, from date pickers to repeaters, builders, uploads and rich editors.
 
 The Rust crate also ships generators: `laravel alfakit:install` sets up the panel and the React entry, `laravel make:alfakit-resource Post --generate` writes a resource from a table, and `laravel alfakit:doctor` checks the setup. The Go module has no generators yet; its docs give copy-paste skeletons instead.
 

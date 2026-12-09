@@ -116,6 +116,7 @@ class Backends
                 ],
                 'ported' => [
                     'Resources with list, create, edit, view and delete pages',
+                    'Forms: 25 field types, live fields, repeaters, builders, uploads and rich editors',
                     'Tables: 8 column types, filters, search, sorting, grouping, summaries, bulk actions',
                     'Actions, modals, prebuilt actions, toasts and database notifications',
                     'Layout components, infolists and the view page',
@@ -128,7 +129,6 @@ class Backends
                     'Multi-tenancy, plugins and clusters',
                     'Multi-factor authentication and email verification',
                     'Import and export, undo, real-time broadcasting',
-                    'The full form field set was still being merged on '.self::STATUS_DATE,
                 ],
                 'faq' => [
                     [
@@ -199,6 +199,7 @@ class Backends
                 ],
                 'ported' => [
                     'Resources with list, create, edit and view pages',
+                    'Forms: 26 of the 27 field types, live fields, repeaters, builders, uploads and rich editors',
                     'Tables: 8 column types, filters, editable cells, groups, summaries, bulk actions',
                     'Actions, modals, prebuilt actions, toasts and the database notifications bell',
                     'Layout components, all 8 infolist entry types and the view page',
@@ -210,7 +211,6 @@ class Backends
                     'Install and make generators: setup is manual',
                     'Multi-tenancy, multi-factor authentication and plugins',
                     'Import and export, impersonation, real-time updates, PWA',
-                    'The full form field set was still being merged on '.self::STATUS_DATE,
                 ],
                 'faq' => [
                     [

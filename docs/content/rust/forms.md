@@ -8,8 +8,6 @@ php: forms/fields
 
 A resource's `form()` returns a `Form`: fields and [layout components](infolists-and-layout) in a grid. Each field sends the same JSON as its PHP class, validates on the server with Laravel Rust's validator and saves through the resource's [data source](resources#records-and-data-sources).
 
-> The full set of fields below is on the crate's `port/forms` branch and has not been merged into `main` yet. `main` has `TextInput`, `Textarea`, `Select` and `Toggle`. See [Feature parity](parity).
-
 ```rust
 use alfakit::forms::*;
 use alfakit::prelude::*;
@@ -24,7 +22,7 @@ fn form(&self, _scope: &Scope) -> Form {
 }
 ```
 
-The full field set is on the `port/forms` branch, which was still being merged on 9 December 2026; `main` has `TextInput`, `Textarea`, `Select` and `Toggle`. Import the fields with `use alfakit::forms::*;` (the prelude exports only the common ones). The `schema!` macro boxes each component.
+The full field set was merged into `main` on 9 December 2026. Import the fields with `use alfakit::forms::*;` (the prelude exports only the common ones). The `schema!` macro boxes each component.
 
 ## Field types
 
