@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlfaSix\AlfakitAnalytics\Support;
 
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\AlfakitAnalytics\Models\DailyStat;
 use AlfaSix\AlfakitAnalytics\Models\Site;
 use Carbon\CarbonImmutable;
@@ -197,7 +198,7 @@ final class Stats
 
             $rolled = DailyStat::query()
                 ->where('site_id', $this->site->getKey())
-                ->where('dimension', 'like', str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $prefix).'%')
+                ->whereRaw('dimension like ? escape \''.SearchQuery::ESCAPE.'\'', [SearchQuery::escape($prefix).'%'])
                 ->whereIn('date', $this->rolledUpDates())
                 ->distinct()
                 ->pluck('dimension');

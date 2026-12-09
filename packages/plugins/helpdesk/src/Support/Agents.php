@@ -7,6 +7,7 @@ namespace AlfaSix\AlfakitHelpdesk\Support;
 use AlfaSix\Alfakit\AvatarProviders\InitialsAvatarProvider;
 use AlfaSix\Alfakit\Contracts\HasTenants;
 use AlfaSix\Alfakit\Support\ModelKey;
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\AlfakitHelpdesk\AlfakitHelpdesk;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,10 +82,11 @@ final class Agents
         $search = trim((string) $search);
 
         if ($search !== '') {
-            $like = '%'.mb_strtolower($search).'%';
+            // `%` and `_` typed by the user are text, not wildcards.
+            $like = '%'.SearchQuery::escape(mb_strtolower($search)).'%';
             $query->where(static function (Builder $query) use ($like): void {
                 foreach (['name', 'email'] as $column) {
-                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ?', [$like]);
+                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ? ESCAPE \''.SearchQuery::ESCAPE.'\'', [$like]);
                 }
             });
         }

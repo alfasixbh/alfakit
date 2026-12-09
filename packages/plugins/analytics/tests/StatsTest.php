@@ -300,3 +300,18 @@ it('aggregates and prunes from the scheduled command', function (): void {
 
     expect(collect($events)->contains(static fn ($event): bool => str_contains((string) $event->command, 'alfakit-analytics:aggregate')))->toBeTrue();
 });
+
+it('lists rolled-up property keys of events whose names contain LIKE wildcards', function (): void {
+    $site = analyticsTrafficSite();
+    hit($site, 'https://example.com/', 'sign_up', ip: '10.0.0.1', at: analyticsAt('2026-10-12 07:00:00'), properties: ['plan' => 'pro']);
+    hit($site, 'https://example.com/', 'signXup', ip: '10.0.0.2', at: analyticsAt('2026-10-12 07:05:00'), properties: ['coupon' => 'x']);
+    app(Aggregator::class)->aggregateRange($site, '2026-10-12', '2026-10-12');
+    Event::query()->delete();
+    Visit::query()->delete();
+
+    $stats = Stats::for($site, analyticsPeriod('2026-10-12', '2026-10-12'));
+
+    // `_` is text: `sign_up` neither misses its own keys nor picks up those of `signXup`.
+    expect($stats->usesRollups())->toBeTrue()
+        ->and($stats->propertyKeys('sign_up'))->toBe(['plan']);
+});

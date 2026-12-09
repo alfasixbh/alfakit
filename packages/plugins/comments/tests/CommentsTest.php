@@ -254,3 +254,13 @@ it('does not notify mentioned users who may not view the record', function (): v
 
     Event::assertDispatchedTimes(UserWasMentioned::class, 1);
 });
+
+it('searches mentionable users with % and _ as text, not wildcards', function (): void {
+    user('Ann_Lee');
+    user('AnnXLee');
+    user('Bob 100%');
+
+    expect(array_values(Mentionables::search('_')))->toBe(['Ann_Lee'])
+        ->and(array_values(Mentionables::search('%')))->toBe(['Bob 100%'])
+        ->and(array_values(Mentionables::search('n_l')))->toBe(['Ann_Lee']);
+});

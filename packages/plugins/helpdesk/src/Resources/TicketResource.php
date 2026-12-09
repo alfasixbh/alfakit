@@ -16,6 +16,7 @@ use AlfaSix\Alfakit\Schemas\Components\Section;
 use AlfaSix\Alfakit\Schemas\Components\Utilities\Get;
 use AlfaSix\Alfakit\Schemas\Schema;
 use AlfaSix\Alfakit\Support\ModelKey;
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\Alfakit\Tables\Columns\TextColumn;
 use AlfaSix\Alfakit\Tables\Filters\Filter;
 use AlfaSix\Alfakit\Tables\Filters\SelectFilter;
@@ -169,10 +170,11 @@ class TicketResource extends Resource
             return [];
         }
 
-        $like = '%'.mb_strtolower($search).'%';
+        // `%` and `_` typed by the user are text, not wildcards.
+        $like = '%'.SearchQuery::escape(mb_strtolower($search)).'%';
         $query->where(static function (Builder $query) use ($like): void {
             foreach (['name', 'email'] as $column) {
-                $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ?', [$like]);
+                $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ? ESCAPE \''.SearchQuery::ESCAPE.'\'', [$like]);
             }
         });
 

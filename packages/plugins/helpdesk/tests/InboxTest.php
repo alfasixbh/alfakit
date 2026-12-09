@@ -144,3 +144,21 @@ it('keeps customers out of the inbox and its actions', function (): void {
     test()->get('/helpdesk/helpdesk/inbox', ['X-Inertia' => 'true', 'X-Inertia-Version' => ''])->assertForbidden();
     expect(test()->inboxAction('helpdesk', $token, 'helpdeskTicket', $ticket->getKey())->status())->toBeIn([403, 419]);
 });
+
+it('searches tickets, agents and requesters with % and _ as text, not wildcards', function (): void {
+    $agent = agent('Dana_Agent');
+    agent('DanaXAgent');
+    $requester = customer('Casey 100%');
+    customer('Casey 1000');
+    ticket(['subject' => 'Error in a_b']);
+    ticket(['subject' => 'Error in axb']);
+    test()->actingAs($agent);
+    ['token' => $token] = inbox();
+
+    $list = static fn (string $search): array => collect(test()->inboxAction('helpdesk', $token, 'helpdeskList', payload: ['arguments' => ['helpdesk' => ['view' => 'all', 'search' => $search]]])->json('result.list.tickets'))->pluck('subject')->all();
+
+    expect($list('a_b'))->toBe(['Error in a_b'])
+        ->and(array_values(AlfaSix\AlfakitHelpdesk\Support\Agents::options('a_a')))->toBe(['Dana_Agent'])
+        ->and(array_values(AlfaSix\AlfakitHelpdesk\Resources\TicketResource::searchRequesters('0%')))->toHaveCount(1)
+        ->and(array_values(AlfaSix\AlfakitHelpdesk\Resources\TicketResource::searchRequesters('0%'))[0])->toContain($requester->name);
+});

@@ -7,6 +7,7 @@ namespace AlfaSix\AlfakitWorkflows\Support;
 use AlfaSix\Alfakit\Contracts\HasName;
 use AlfaSix\Alfakit\Contracts\HasTenants;
 use AlfaSix\Alfakit\Support\Html;
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\AlfakitWorkflows\WorkflowsPlugin;
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -200,14 +201,15 @@ final class Users
 
         if ($search !== '') {
             $columns = WorkflowsPlugin::get()->getUserSearchColumns();
-            $like = '%'.mb_strtolower($search).'%';
+            // `%` and `_` typed by the user are text, not wildcards.
+            $like = '%'.SearchQuery::escape(mb_strtolower($search)).'%';
             $table = $query->getModel()->getTable();
             $existing = \Illuminate\Support\Facades\Schema::connection($query->getModel()->getConnectionName())->getColumnListing($table);
             $columns = array_values(array_intersect($columns, $existing));
 
             $query->where(static function (Builder $query) use ($columns, $like): void {
                 foreach ($columns as $column) {
-                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ?', [$like]);
+                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ? ESCAPE \''.SearchQuery::ESCAPE.'\'', [$like]);
                 }
             });
         }

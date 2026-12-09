@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlfaSix\AlfakitHelpdesk\Support;
 
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\AlfakitHelpdesk\Actions\TicketActions;
 use AlfaSix\AlfakitHelpdesk\Enums\MessageKind;
 use AlfaSix\AlfakitHelpdesk\Enums\SlaState;
@@ -49,12 +50,13 @@ final class InboxPayload
         $tickets = Views::apply(clone $query, $view, $agent)->with(['assignee', 'requester', 'latestMessage']);
 
         if ($search !== '') {
-            $like = '%'.mb_strtolower($search).'%';
+            // `%` and `_` typed by the user are text, not wildcards.
+            $like = '%'.SearchQuery::escape(mb_strtolower($search)).'%';
             $grammar = $tickets->getQuery()->getGrammar();
 
             $tickets->where(static function (Builder $query) use ($like, $search, $grammar): void {
                 foreach (['subject', 'requester_name', 'requester_email'] as $column) {
-                    $query->orWhereRaw('LOWER('.$grammar->wrap($query->qualifyColumn($column)).') LIKE ?', [$like]);
+                    $query->orWhereRaw('LOWER('.$grammar->wrap($query->qualifyColumn($column)).') LIKE ? ESCAPE \''.SearchQuery::ESCAPE.'\'', [$like]);
                 }
 
                 if (ctype_digit(ltrim($search, '#'))) {

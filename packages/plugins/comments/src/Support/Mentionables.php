@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlfaSix\AlfakitComments\Support;
 
 use AlfaSix\Alfakit\Contracts\HasTenants;
+use AlfaSix\Alfakit\Support\SearchQuery;
 use AlfaSix\AlfakitComments\CommentsPlugin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -82,11 +83,12 @@ final class Mentionables
 
         if ($search !== '') {
             $columns = CommentsPlugin::get()->getMentionableSearchColumns();
-            $like = '%'.mb_strtolower($search).'%';
+            // `%` and `_` typed by the user are text, not wildcards.
+            $like = '%'.SearchQuery::escape(mb_strtolower($search)).'%';
 
             $query->where(static function (Builder $query) use ($columns, $like): void {
                 foreach ($columns as $column) {
-                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ?', [$like]);
+                    $query->orWhereRaw('LOWER('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column)).') LIKE ? ESCAPE \''.SearchQuery::ESCAPE.'\'', [$like]);
                 }
             });
         }

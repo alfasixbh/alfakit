@@ -475,3 +475,12 @@ it('stacks the pending approvers of the timeline on phones', function (): void {
     // are Flex components that only lay out in a row from `sm`.
     expect(substr_count($content, '"from":"sm"'))->toBeGreaterThanOrEqual(2);
 });
+
+it('searches users with % and _ as text, not wildcards', function (): void {
+    $this->user('Ann_Lee');
+    $this->user('AnnXLee');
+    $this->user('Max 100%');
+
+    expect(array_values(AlfaSix\AlfakitWorkflows\Support\Users::search('n_l', null)))->toBe(['Ann_Lee'])
+        ->and(array_values(AlfaSix\AlfakitWorkflows\Support\Users::search('0%', null)))->toBe(['Max 100%']);
+});
