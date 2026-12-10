@@ -139,7 +139,7 @@ npm run build        # or npm run dev while you work
 laravel serve
 ```
 
-`--generate` reads the table's columns, so the `posts` table must exist (add its migration and run `laravel migrate` first). Open `/admin/login` and sign in. See [Commands](generators) for `--generate` and the other generators.
+`--generate` reads the table's columns, so the `posts` table must exist (create it first: `laravel make:migration create_posts_table`, add the columns to the generated file, then run `laravel migrate`). Open `/admin/login` and sign in. See [Commands](generators) for `--generate` and the other generators.
 
 ## 7. Check the setup
 

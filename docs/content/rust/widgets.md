@@ -17,7 +17,7 @@ use alfakit::prelude::*;
 use laravel::db::{self, col};
 
 pub fn dashboard() -> Dashboard {
-    let stats = StatsOverviewWidget::make("post-stats").heading("Posts").columns(3).stats(|ctx| {
+    let stats = StatsOverviewWidget::make("post-stats").heading("Posts").columns(3).stats(|_ctx| {
         Box::pin(async move {
             let total = db::table("posts").count().await?;
             let featured = db::table("posts").filter(col("is_featured").eq(true)).count().await?;

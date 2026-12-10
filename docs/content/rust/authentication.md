@@ -57,7 +57,7 @@ Panel::<User>::new("admin")
 | `login()`                     | `/admin/login`                               | Five failed attempts a minute per panel and email, then a "too many attempts" error                                         |
 | `login_route_slug("sign-in")` | `/admin/sign-in`                             |                                                                                                                             |
 | `registration(create)`        | `/admin/register`                            | `create` stores the user from a validated `Registration` (name, email, plain `password` to hash); the new user is signed in |
-| `password_reset()`            | `/admin/password-reset/request` and `/reset` | Laravel Rust's password broker; the link email is queued. Needs `&User: Into<Address>`                                      |
+| `password_reset()`            | `/admin/password-reset/request` and `/reset` | Laravel Rust's password broker; the link email is queued (run `laravel queue:work`). Needs `&User: Into<Address>`           |
 | `password_reset_with(send)`   | the same                                     | Send the link yourself                                                                                                      |
 | `profile(update)`             | `/admin/profile`                             | Name and email go to `update`; password changes go through Laravel Rust's `Auth`                                            |
 | `users_table("admins")`       |                                              | Where registration and the profile check that an email is unique (`users`)                                                  |

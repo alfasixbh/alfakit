@@ -109,9 +109,9 @@ Each checks the matching [ability](resources#authorization). Import and export a
 The bell lists rows of Laravel's `notifications` table, so a PHP application sharing the database sees the same notifications. Create the table in a migration:
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     alfakit::notifications::database::create_table(tx).await
 }
 ```
