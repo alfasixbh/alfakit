@@ -1,5 +1,13 @@
 # @alfakit/react
 
+## 0.2.18
+
+### Patch Changes
+
+- FileUpload: a file of a type the field certainly refuses (for example HTML against `image/*`) is rejected in the browser and no longer takes a `maxFiles` place in a mixed batch.
+- Updated dependencies
+  - @alfakit/core@0.2.18
+
 ## 0.2.17
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.18
+
+### Patch Changes
+
+- `fileUploadAcceptsType()`: refuses a file in the browser only when the field accepts wildcard types alone and the file's type is in none of their families; anything else is left to the server.
+
 ## 0.2.17
 
 ### Patch Changes

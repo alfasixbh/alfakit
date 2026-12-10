@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-10
+
+### Upgrading from 0.2.17
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.18`, then rebuild your assets. Nothing in your code changes. Also update Laravel to 13.46.0 or later if your own code passes user input to `whereRelation()`, `wherePivot()` or `whereNot()` (see Security).
+
 ### Security
 
 - Laravel's advisory GHSA-4829-mfp9-g3rr (the two-argument `whereRelation()`, `wherePivot()` and `whereNot()` read a user value such as `"!="` as the operator, so the filter matched every row; fixed in Laravel 13.46.0): AlfaKit's own code calls none of these, so its panels are not affected, and the monorepo's apps now run Laravel 13.46.0. If your own code passes user input to them (in a resource's query, a filter's `query()` or a scope), update with `composer update laravel/framework -W`.
@@ -1857,7 +1863,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.18...HEAD
+[0.2.18]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...v0.2.18
 [0.2.17]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...v0.2.15
