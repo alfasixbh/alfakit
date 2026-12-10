@@ -103,10 +103,13 @@ Global search is on by default and searches resources that implement `GloballySe
 
 ## Several panels
 
-An application can have as many panels as it needs. Each has its own routes, context tokens, navigation and sign-in page; register each one's routes:
+An application can have as many panels as it needs. Each has its own routes, context tokens, navigation and sign-in page. `laravel make:alfakit-panel team` writes the second one in `team/team.go` as `team.Panel` and registers its routes; written by hand it looks like this:
 
 ```go
-var Team = alfakit.NewPanel[models.User]("team").
+// team/team.go
+package team
+
+var Panel = alfakit.NewPanel[models.User]("team").
 	Brand("Team").
 	Theme("alfakit").
 	Colors("primary", "#0f766e").
@@ -117,7 +120,7 @@ var Team = alfakit.NewPanel[models.User]("team").
 
 ```go
 admin.Panel.Routes(route)
-admin.Team.Routes(route)
+team.Panel.Routes(route)
 ```
 
 A token issued by one panel is refused by the others. If more than one panel enables password reset or email verification, give the others their own route names with `PasswordResetRouteName` and `EmailVerificationRouteName` (see [Authentication](authentication)).
