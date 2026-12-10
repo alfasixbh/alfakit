@@ -21,6 +21,7 @@ import {
   fieldMemory,
   FILE_UPLOADS_MEMORY,
   fileUploadAccept,
+  fileUploadAcceptsType,
   filesFromClipboard,
   fileUploadEntries,
   fileUploadPaths,
@@ -177,6 +178,22 @@ const upload = async (list: FileList | File[]) => {
   const queued: Promise<void>[] = []
 
   for (const [position, picked] of Array.from(list).entries()) {
+    // A file of a type the field doesn't accept (dropped, or picked with "All files") is
+    // shown as rejected and takes no place; the server checks the type again.
+    if (!fileUploadAcceptsType(picked, props.component)) {
+      uploading.value = [
+        ...uploading.value,
+        {
+          path: picked.name,
+          name: picked.name,
+          size: picked.size,
+          error: t('form.file_invalid_type', {}, 'This file type is not allowed.'),
+        },
+      ]
+      failed(picked.name)
+      continue
+    }
+
     if (room <= 0) {
       overLimit.value = true
       continue

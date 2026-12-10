@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Laravel's advisory GHSA-4829-mfp9-g3rr (the two-argument `whereRelation()`, `wherePivot()` and `whereNot()` read a user value such as `"!="` as the operator, so the filter matched every row; fixed in Laravel 13.46.0): AlfaKit's own code calls none of these, so its panels are not affected, and the monorepo's apps now run Laravel 13.46.0. If your own code passes user input to them (in a resource's query, a filter's `query()` or a scope), update with `composer update laravel/framework -W`.
 
+### Fixed
+
+- `FileUpload` with `maxFiles()` and `acceptedFileTypes()`: a file of a type the field doesn't accept, dropped or picked (with the picker's "All files") together with valid ones, took a place before the server refused it, so `x.html` picked with three images under `maxFiles(3)` kept only two of them and said "You can upload up to 3 files." while a place was free. The browser now checks each file against the accepted types (MIME types, wildcards such as `image/*`, `.ext` extensions and the extensions of `mimeTypeMap()`) before it counts: a file that fails is listed with "This file type is not allowed." (`ui.form.file_invalid_type`), isn't uploaded and takes no place. A file whose type the browser doesn't know (empty or `application/octet-stream`) is still left to the server, which stays the authority. A browser that reports a different name for a type than the server detects (Windows reports `.csv` as `application/vnd.ms-excel`) has the file refused in the browser too; accept its extension (`.csv`) or use `mimeTypeMap()`. The same in the React, Vue and Svelte renderers (`fileUploadAcceptsType()` in `@alfakit/core`).
+
 ## [0.2.17] - 2026-12-10
 
 ### Upgrading from 0.2.16

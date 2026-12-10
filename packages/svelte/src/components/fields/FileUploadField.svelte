@@ -22,6 +22,7 @@
     fieldMemory,
     FILE_UPLOADS_MEMORY,
     fileUploadAccept,
+    fileUploadAcceptsType,
     filesFromClipboard,
     fileManagerSize,
     fileUploadEntries,
@@ -161,6 +162,23 @@
     const queued: Promise<void>[] = []
 
     for (const picked of Array.from(list)) {
+      // A file of a type the field doesn't accept (dropped, or picked with "All files") is
+      // shown as rejected and takes no place; the server checks the type again.
+      if (!fileUploadAcceptsType(picked, component)) {
+        const rejected = `rejected:${++localId}:${picked.name}`
+        uploadingStore.set([
+          ...uploadingStore.get(),
+          {
+            path: rejected,
+            name: picked.name,
+            size: picked.size,
+            error: t('form.file_invalid_type', {}, 'This file type is not allowed.'),
+          },
+        ])
+        failed(rejected)
+        continue
+      }
+
       if (room <= 0) {
         overLimit = true
         continue

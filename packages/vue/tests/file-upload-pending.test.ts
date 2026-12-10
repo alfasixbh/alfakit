@@ -230,6 +230,33 @@ describe('FileUpload with maxFiles', () => {
     expect(limitMessage()).toBeNull()
   })
 
+  it.each([
+    ['first', ['page.html', 'a.png', 'b.png', 'c.png']],
+    ['in the middle', ['a.png', 'b.png', 'page.html', 'c.png']],
+    ['last', ['a.png', 'b.png', 'c.png', 'page.html']],
+  ])(
+    'leaves a file of a type the field does not accept out of the count (%s in a batch)',
+    async (_order, names) => {
+      const fetchMock = stubUploads()
+      const typed = (name: string) =>
+        new File(['x'], name, { type: name.endsWith('.html') ? 'text/html' : 'image/png' })
+      const { store, pick } = mount({
+        ...limited,
+        acceptedFileTypes: ['image/*'],
+      } as FileUploadSchema)
+
+      pick(...names.map(typed))
+
+      await vi.waitFor(() =>
+        expect(store.getValue('gallery')).toEqual(['tmp:a.png', 'tmp:b.png', 'tmp:c.png']),
+      )
+      // The html file never left the browser, and it says why.
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+      expect(document.body.textContent).toContain('This file type is not allowed.')
+      expect(limitMessage()).toBeNull()
+    },
+  )
+
   it('says so when picked files go past the limit, until a file is removed', async () => {
     const fetchMock = stubUploads()
     const { store, pick } = mount(limited)

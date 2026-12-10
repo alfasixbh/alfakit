@@ -10,6 +10,7 @@ import {
   fileManagerSize,
   filesFromClipboard,
   fileUploadAccept,
+  fileUploadAcceptsType,
   fileUploadEntries,
   fileUploadPaths,
   fileUploadRoom,
@@ -138,6 +139,22 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
     const queued: Promise<void>[] = []
 
     for (const [position, picked] of Array.from(list).entries()) {
+      // A file of a type the field doesn't accept (dropped, or picked with "All files") is
+      // shown as rejected and takes no place; the server checks the type again.
+      if (!fileUploadAcceptsType(picked, component)) {
+        setUploading((state) => [
+          ...state,
+          {
+            path: picked.name,
+            name: picked.name,
+            size: picked.size,
+            error: t('form.file_invalid_type', {}, 'This file type is not allowed.'),
+          },
+        ])
+        failed(picked.name)
+        continue
+      }
+
       if (room <= 0) {
         setOverLimit(true)
         continue

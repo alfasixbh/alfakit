@@ -884,6 +884,41 @@ export function fileUploadRoom(
   return Math.max(0, maxFiles - files - uploading.filter((entry) => !entry.error).length)
 }
 
+/**
+ * Whether a picked file may be of an accepted type (`acceptedFileTypes()`: MIME types,
+ * wildcards such as `image/*`, and `.ext` extensions, plus the extensions `mimeTypeMap()`
+ * maps to an accepted type). Checked before a file takes a place under `maxFiles()`; the
+ * server, which detects the type from the content, stays the authority. A file whose type
+ * the browser doesn't know (empty, or `application/octet-stream`) is left to the server.
+ */
+export function fileUploadAcceptsType(
+  file: Pick<File, 'name' | 'type'>,
+  schema: Pick<FileUploadSchema, 'acceptedFileTypes' | 'mimeTypeMap'>,
+): boolean {
+  const accepted = (fileUploadAccept(schema) ?? '')
+    .split(',')
+    .map((type) => type.trim().toLowerCase())
+    .filter((type) => type !== '')
+
+  if (accepted.length === 0) return true
+
+  const mime = file.type.trim().toLowerCase()
+  const dot = file.name.lastIndexOf('.')
+  const extension = dot > 0 ? file.name.slice(dot).toLowerCase() : ''
+  const known = mime !== '' && mime !== 'application/octet-stream'
+
+  const matches = accepted.some((type) => {
+    if (type.startsWith('.')) return extension !== '' && type === extension
+    if (!known) return false
+    if (type === '*/*') return true
+    if (type.endsWith('/*')) return mime.startsWith(type.slice(0, -1))
+
+    return type === mime
+  })
+
+  return matches || !known
+}
+
 /** The picker's `accept`: the accepted types plus the extensions of `mimeTypeMap()`. */
 export function fileUploadAccept(
   schema: Pick<FileUploadSchema, 'acceptedFileTypes' | 'mimeTypeMap'>,
