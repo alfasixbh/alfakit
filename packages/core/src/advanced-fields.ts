@@ -885,38 +885,31 @@ export function fileUploadRoom(
 }
 
 /**
- * Whether a picked file may be of an accepted type (`acceptedFileTypes()`: MIME types,
- * wildcards such as `image/*`, and `.ext` extensions, plus the extensions `mimeTypeMap()`
- * maps to an accepted type). Checked before a file takes a place under `maxFiles()`; the
- * server, which detects the type from the content, stays the authority. A file whose type
- * the browser doesn't know (empty, or `application/octet-stream`) is left to the server.
+ * False only when a picked file is certainly of a type `acceptedFileTypes()` refuses, so it
+ * is shown as rejected before it takes a place under `maxFiles()`. The server, which
+ * detects the type from the content, stays the authority, and the browser never refuses a
+ * file the server would take: only a list of wildcards (`image/*`, `video/*`) is checked
+ * here, against the type family the browser reports. A list with an exact MIME type
+ * (browsers name some types differently: Windows reports `.csv` as
+ * `application/vnd.ms-excel`) or an extension (the server compares the extension of the
+ * detected type: `photo.jpeg` passes `.jpg`) is left to the server, and so is a file whose
+ * type the browser doesn't know (empty, or `application/octet-stream`).
  */
 export function fileUploadAcceptsType(
-  file: Pick<File, 'name' | 'type'>,
-  schema: Pick<FileUploadSchema, 'acceptedFileTypes' | 'mimeTypeMap'>,
+  file: Pick<File, 'type'>,
+  schema: Pick<FileUploadSchema, 'acceptedFileTypes'>,
 ): boolean {
-  const accepted = (fileUploadAccept(schema) ?? '')
-    .split(',')
+  const accepted = (schema.acceptedFileTypes ?? [])
     .map((type) => type.trim().toLowerCase())
     .filter((type) => type !== '')
-
-  if (accepted.length === 0) return true
-
   const mime = file.type.trim().toLowerCase()
-  const dot = file.name.lastIndexOf('.')
-  const extension = dot > 0 ? file.name.slice(dot).toLowerCase() : ''
-  const known = mime !== '' && mime !== 'application/octet-stream'
 
-  const matches = accepted.some((type) => {
-    if (type.startsWith('.')) return extension !== '' && type === extension
-    if (!known) return false
-    if (type === '*/*') return true
-    if (type.endsWith('/*')) return mime.startsWith(type.slice(0, -1))
+  if (accepted.length === 0 || mime === '' || mime === 'application/octet-stream') return true
 
-    return type === mime
-  })
+  // An exact type, an extension or `*/*`: the server decides.
+  if (accepted.some((type) => type === '*/*' || !type.endsWith('/*'))) return true
 
-  return matches || !known
+  return accepted.some((type) => mime.startsWith(type.slice(0, -1)))
 }
 
 /** The picker's `accept`: the accepted types plus the extensions of `mimeTypeMap()`. */

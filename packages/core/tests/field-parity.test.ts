@@ -57,47 +57,39 @@ describe('file upload helpers', () => {
     expect(fileUploadRoom(Infinity, 5, [{}])).toBe(Infinity)
   })
 
-  it('checks a picked file against the accepted types before it takes a place', () => {
+  it('refuses a picked file in the browser only when it is certainly of a refused type', () => {
     const file = (name: string, type = '') => ({ name, type })
-    const images = { acceptedFileTypes: ['image/*'] }
+    const accepts = (picked: { name: string; type: string }, acceptedFileTypes?: string[]) =>
+      fileUploadAcceptsType(picked, { acceptedFileTypes })
 
-    // No list: everything goes to the server.
-    expect(fileUploadAcceptsType(file('x.html', 'text/html'), {})).toBe(true)
-    expect(fileUploadAcceptsType(file('x.html', 'text/html'), { acceptedFileTypes: [] })).toBe(true)
+    // A list of wildcards: the browser's type family decides.
+    expect(accepts(file('x.html', 'text/html'), ['image/*'])).toBe(false)
+    expect(accepts(file('a.pdf', 'application/pdf'), ['image/*', 'video/*'])).toBe(false)
+    expect(accepts(file('a.png', 'image/png'), ['image/*'])).toBe(true)
+    expect(accepts(file('a.mp4', 'video/mp4'), [' Image/* ', 'VIDEO/*'])).toBe(true)
 
-    // Wildcards and exact MIME types.
-    expect(fileUploadAcceptsType(file('a.png', 'image/png'), images)).toBe(true)
-    expect(fileUploadAcceptsType(file('x.html', 'text/html'), images)).toBe(false)
-    expect(fileUploadAcceptsType(file('a.pdf', 'application/pdf'), images)).toBe(false)
+    // No list, or a type the browser doesn't know: the server decides.
+    expect(accepts(file('x.html', 'text/html'))).toBe(true)
+    expect(accepts(file('x.html', 'text/html'), [])).toBe(true)
+    expect(accepts(file('photo.heic'), ['image/*'])).toBe(true)
+    expect(accepts(file('photo.heic', 'application/octet-stream'), ['image/*'])).toBe(true)
+
+    // An exact type: browsers name some types differently from the server's detection.
+    expect(accepts(file('data.csv', 'application/vnd.ms-excel'), ['text/csv'])).toBe(true)
+    expect(accepts(file('a.zip', 'application/x-zip-compressed'), ['application/zip'])).toBe(true)
+    expect(accepts(file('x.html', 'text/html'), ['image/*', 'application/pdf'])).toBe(true)
+    expect(accepts(file('x.html', 'text/html'), ['*/*'])).toBe(true)
+
+    // An extension: the server compares the extension of the detected type.
+    expect(accepts(file('photo.jpeg', 'image/jpeg'), ['.jpg'])).toBe(true)
+    expect(accepts(file('x.html', 'text/html'), ['image/*', '.pdf'])).toBe(true)
+
+    // `mimeTypeMap()` types are exact entries, so the server decides.
     expect(
-      fileUploadAcceptsType(file('a.pdf', 'application/pdf'), {
-        acceptedFileTypes: [' Application/PDF ', 'image/png'],
+      fileUploadAcceptsType(file('model.skp', 'application/x-sketchup'), {
+        acceptedFileTypes: ['application/vnd.sketchup.skp'],
       }),
     ).toBe(true)
-    expect(
-      fileUploadAcceptsType(file('a.jpg', 'image/jpeg'), { acceptedFileTypes: ['image/png'] }),
-    ).toBe(false)
-    expect(fileUploadAcceptsType(file('x.html', 'text/html'), { acceptedFileTypes: ['*/*'] })).toBe(
-      true,
-    )
-
-    // Extensions, case-insensitively, whatever type the browser reports.
-    const csv = { acceptedFileTypes: ['.CSV'] }
-    expect(fileUploadAcceptsType(file('Data.Csv', 'application/vnd.ms-excel'), csv)).toBe(true)
-    expect(fileUploadAcceptsType(file('data.txt', 'text/plain'), csv)).toBe(false)
-    expect(fileUploadAcceptsType(file('csv', 'text/plain'), csv)).toBe(false)
-
-    // `mimeTypeMap()` extensions count as their mapped type.
-    const sketchup = {
-      acceptedFileTypes: ['application/vnd.sketchup.skp'],
-      mimeTypeMap: { skp: 'application/vnd.sketchup.skp' },
-    }
-    expect(fileUploadAcceptsType(file('model.SKP'), sketchup)).toBe(true)
-    expect(fileUploadAcceptsType(file('model.skp', 'application/x-sketchup'), sketchup)).toBe(true)
-
-    // A type the browser doesn't know is left to the server, which detects it.
-    expect(fileUploadAcceptsType(file('photo.heic'), images)).toBe(true)
-    expect(fileUploadAcceptsType(file('photo.heic', 'application/octet-stream'), images)).toBe(true)
   })
 
   it('turns panel aspect ratios into CSS', () => {
