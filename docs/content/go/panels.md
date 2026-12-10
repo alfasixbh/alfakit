@@ -95,7 +95,7 @@ alfakit.NewPanel[models.User]("team").
 
 ## Search and shortcuts
 
-Global search is on by default and searches resources that implement `GloballySearchableAttributes()`. `GlobalSearch(false)` turns it off; `GlobalSearchKeyBindings`, `GlobalSearchDebounce` and `GlobalSearchInSidebar` change it. `CommandPalette(bool)`, `RecentRecords(n)` and `KeyboardShortcuts(enabled, customizable)` configure the command palette and shortcuts. Commands of your own in the command palette are not ported.
+Global search is on by default and searches resources that implement `GloballySearchableAttributes()`. `GlobalSearch(false)` turns it off; `GlobalSearchKeyBindings`, `GlobalSearchDebounce` and `GlobalSearchInSidebar` change it. `CommandPalette(bool)`, `RecentRecords(n)` and `KeyboardShortcuts(enabled, customizable)` configure the command palette and shortcuts; the palette lists the records each user last opened on a view or edit page (5 by default, kept 30 days in the application's cache). Commands of your own in the command palette are not ported.
 
 ## Languages and formatting
 

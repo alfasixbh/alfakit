@@ -65,7 +65,7 @@ Differences in what the browser receives or how a feature behaves, for features 
 
 ## Not ported yet
 
-- **Panels:** tenancy, plugins, panel domains, PWA, realtime, impersonation, the debug panel and dev tools, guest-accessible pages, starter-kit and portal panels, page-scoped slots and render hooks other than the footer credit, SPA prefetch, the navigation builder, deferred navigation badges, actions in the user menu, custom command palette commands and recent records.
+- **Panels:** tenancy, plugins, panel domains, PWA, realtime, impersonation, the debug panel and dev tools, guest-accessible pages, starter-kit and portal panels, page-scoped slots and render hooks other than the footer credit, SPA prefetch, the navigation builder, deferred navigation badges, actions in the user menu, custom command palette commands, and a resource's opt-out of recent records.
 - **Authentication:** multi-factor authentication (Laravel Go has no one-time codes yet), invitation-only registration.
 - **Forms:** `MorphToSelect`, Select's create and edit option forms, many-to-many `Select` and `CheckboxList`, RichEditor custom blocks, mentions and plugins, ModalTableSelect's picker table.
 - **Tables:** `ViewColumn`, column groups, content layouts (split, stack, grid), tabs, saved views, simple, cursor and load-more pagination, deferred totals, the spreadsheet, `records()` tables, aggregate columns, enum states, remote select-column options.
