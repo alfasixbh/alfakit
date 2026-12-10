@@ -20,7 +20,7 @@
 
 ---
 
-> **Status: beta.** AlfaKit 0.1 is a public beta and open source under the [MIT License](LICENSE.md). Public APIs may still change before 1.0, so pin your versions and read the [changelog](CHANGELOG.md) before you update.
+> **Status: beta.** AlfaKit 0.2 is a public beta and open source under the [MIT License](LICENSE.md). Public APIs may still change before 1.0, so pin your versions and read the [changelog](CHANGELOG.md) before you update.
 
 AlfaKit lets you build complete admin panels — resources with forms and tables, actions with modals, dashboards with widgets, notifications, multi-tenancy and authentication — **entirely in PHP**, and render them with the JavaScript framework your Laravel app already uses: **React, Vue or Svelte**, through Inertia.js and shadcn-style components.
 

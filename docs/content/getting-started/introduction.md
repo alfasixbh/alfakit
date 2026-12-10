@@ -7,7 +7,7 @@ description: What AlfaKit is, how it works and when to use it.
 
 AlfaKit is an admin panel builder for Laravel. You describe **panels**, **resources** (CRUD for an Eloquent model), **forms**, **tables**, **actions**, **widgets** and **pages** with a fluent PHP API, and AlfaKit renders them with the JavaScript framework your application already uses — React, Vue or Svelte — through [Inertia.js](https://inertiajs.com) and shadcn-style components.
 
-> **Beta:** AlfaKit 0.1 is a public beta. Public APIs may still change before 1.0, so pin your versions (see [Installation](installation#versions-during-the-beta)) and read the [changelog](/changelog) before you update. AlfaKit is open source under the MIT License.
+> **Beta:** AlfaKit 0.2 is a public beta. Public APIs may still change before 1.0, so pin your versions (see [Installation](installation#versions-during-the-beta)) and read the [changelog](/changelog) before you update. AlfaKit is open source under the MIT License.
 
 ```php
 Select::make('status')
