@@ -5,32 +5,32 @@ description: What AlfaKit for Laravel Go ports from the PHP package, what differ
 
 # Laravel Go feature parity with AlfaKit for PHP
 
-The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.2.0** (9 December 2026), for Laravel Go 0.3, and is kept in step with the module's `PORTING.md`.
+The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.2.0** (9 December 2026), for Laravel Go 0.3, with the translation changes on its main branch for v0.2.1, and is kept in step with the module's `PORTING.md`.
 
 ## By area
 
-| Area                                       | Status  | Notes                                                                                                                                       |
-| ------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Panel configuration](panels)              | Ported  | Brand, navigation, user menu, themes, colours, fonts, design options, global search, command palette, shortcuts, several panels             |
-| [Custom pages](panels#pages-and-resources) | Ported  | Title, heading, layout, width, access, header actions, navigation                                                                           |
-| [Authentication pages](authentication)     | Partial | Login, registration, password reset, email verification, profile; no multi-factor authentication                                            |
-| [Languages](authentication#languages)      | Partial | 13 shipped languages, switcher, right to left; number and money formats for 5 locales, dates in English                                     |
-| [Resources](resources)                     | Ported  | List, create, edit and view pages, data sources, authorisation through `Can`                                                                |
-| [Form fields](forms)                       | Partial | 26 of 27 field types (no `MorphToSelect`)                                                                                                   |
-| [Layout components](infolists-and-layout)  | Ported  | Section, Grid, Group, Fieldset, FusedGroup, Tabs, Wizard, Flex, Split, Callout, Text and the rest                                           |
-| [Infolists](infolists-and-layout#entries)  | Ported  | All 8 entry types                                                                                                                           |
-| [Tables](tables)                           | Partial | 8 of 9 column types (no `ViewColumn`), filters, editable cells, bulk actions, groups, summaries, reordering, session persistence            |
-| [Actions](actions)                         | Partial | Modals, forms, confirmation, groups, prebuilt and bulk actions, password confirmation, rate limits, downloads                               |
-| [Notifications](actions#notifications)     | Partial | Toasts and the database bell; no broadcast notifications                                                                                    |
-| [Widgets and dashboard](widgets)           | Partial | Stats, chart, table and custom widgets, dashboard filters; one dashboard per panel, no realtime                                             |
-| [Relation managers](relation-managers)     | Partial | Has-many and many-to-many managers, nested resources; no relation groups                                                                    |
-| [Generators](generators)                   | Ported  | Install, panel, resource (with `--generate`), relation manager, page, widget, user, doctor; the PHP package's other commands are not ported |
-| Renderers                                  | Ported  | React, Vue and Svelte (`alfakit:install --renderer`), each tested with the playground's browser walkthroughs and a fresh application        |
-| Databases                                  | Ported  | SQLite, PostgreSQL, MySQL and MariaDB                                                                                                       |
-| Tenancy, MFA, plugins                      | Not yet |                                                                                                                                             |
-| Realtime, PWA, impersonation               | Not yet |                                                                                                                                             |
-| Import, export, spreadsheet, saved views   | Not yet |                                                                                                                                             |
-| Components outside panels (standalone)     | Not yet |                                                                                                                                             |
+| Area                                       | Status  | Notes                                                                                                                                              |
+| ------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Panel configuration](panels)              | Ported  | Brand, navigation, user menu, themes, colours, fonts, design options, global search, command palette, shortcuts, several panels                    |
+| [Custom pages](panels#pages-and-resources) | Ported  | Title, heading, layout, width, access, header actions, navigation                                                                                  |
+| [Authentication pages](authentication)     | Partial | Login, registration, password reset, email verification, profile; no multi-factor authentication                                                   |
+| [Languages](authentication#languages)      | Partial | 13 shipped languages, switcher, right to left, translated validation messages and labels; number and money formats for 5 locales, dates in English |
+| [Resources](resources)                     | Ported  | List, create, edit and view pages, data sources, authorisation through `Can`                                                                       |
+| [Form fields](forms)                       | Partial | 26 of 27 field types (no `MorphToSelect`)                                                                                                          |
+| [Layout components](infolists-and-layout)  | Ported  | Section, Grid, Group, Fieldset, FusedGroup, Tabs, Wizard, Flex, Split, Callout, Text and the rest                                                  |
+| [Infolists](infolists-and-layout#entries)  | Ported  | All 8 entry types                                                                                                                                  |
+| [Tables](tables)                           | Partial | 8 of 9 column types (no `ViewColumn`), filters, editable cells, bulk actions, groups, summaries, reordering, session persistence                   |
+| [Actions](actions)                         | Partial | Modals, forms, confirmation, groups, prebuilt and bulk actions, password confirmation, rate limits, downloads                                      |
+| [Notifications](actions#notifications)     | Partial | Toasts and the database bell; no broadcast notifications                                                                                           |
+| [Widgets and dashboard](widgets)           | Partial | Stats, chart, table and custom widgets, dashboard filters; one dashboard per panel, no realtime                                                    |
+| [Relation managers](relation-managers)     | Partial | Has-many and many-to-many managers, nested resources; no relation groups                                                                           |
+| [Generators](generators)                   | Ported  | Install, panel, resource (with `--generate`), relation manager, page, widget, user, doctor; the PHP package's other commands are not ported        |
+| Renderers                                  | Ported  | React, Vue and Svelte (`alfakit:install --renderer`), each tested with the playground's browser walkthroughs and a fresh application               |
+| Databases                                  | Ported  | SQLite, PostgreSQL, MySQL and MariaDB                                                                                                              |
+| Tenancy, MFA, plugins                      | Not yet |                                                                                                                                                    |
+| Realtime, PWA, impersonation               | Not yet |                                                                                                                                                    |
+| Import, export, spreadsheet, saved views   | Not yet |                                                                                                                                                    |
+| Components outside panels (standalone)     | Not yet |                                                                                                                                                    |
 
 The playground builds a React, a Vue and a Svelte entry, and CI runs every browser walkthrough against each.
 
@@ -47,7 +47,6 @@ Differences in what the browser receives or how a feature behaves, for features 
 - **View page:** no relation managers, sub-navigation or presence, and no infolist relationship aggregates.
 - **Relationship selects** load every option, on the page and again when validating a submit.
 - **Schema endpoints** (live fields and searchable select options) serve the create and edit forms of top-level resources, action modal forms, field actions' modal forms, the filters form of a resource's or relation manager's table and the dashboard's filters form; not nested resources' forms or lists, nor table widgets' filters.
-- **Validation messages** for list items name the parent field (`The selected tags is invalid.`), where PHP names the item path.
 - **Widgets** have ids you give (`NewStatsOverviewWidget("post-stats")`); PHP derives them from the class.
 - **Relation managers** are identified as `relationManager:<relationship>`; PHP uses the class. A nested resource's parent breadcrumb opens the parent's edit page, where PHP opens its view page.
 - **Auth routes:** password reset and email verification links use the global route names `password.reset` and `verification.verify`; a second panel that enables them needs its own names. Only the login URL segment is configurable.
@@ -57,7 +56,9 @@ Differences in what the browser receives or how a feature behaves, for features 
 - **URL sanitising** also decodes numeric character references without a semicolon, which is stricter than PHP.
 - **Tables:** summaries have no custom aggregates, query narrowing or formatting, and saving a cell or a new row order runs no database transaction.
 - **Uploads:** a form's uploaded files and inserted editor images are moved into place only after the record is written; when the write fails they stay temporary and the record's old files are kept. Chunked uploads, attachment providers and private attachment URLs are not ported.
-- **Untranslated texts:** Laravel's own validation messages (`required`, `in`, `max`…) come from Laravel Go's validator and are English in every language, as is a select column's "The selected … is invalid." and Select's language and currency option names.
+- **Validation messages** follow the request's language, from the Laravel Lang lines the module embeds, and name the field by its label. Rules Laravel Lang has no line for (`after_today`, `before_today`, `today_or_after`, `today_or_before`, `allowed_keys`, `required_keys`) and failures with a message of their own keep Laravel Go's or AlfaKit's text; the `attributes` and `custom` lines are not used. A multiple select's items are named by the parent field (`The selected tags is invalid.`), where PHP names the item path.
+- **Translated labels:** `TranslateLabel()` exists where PHP has it (fields, entries, layout components and builder blocks), not on columns, filters or actions. There is no `configureUsing()` to turn it on for every field, it takes no `false`, and a tab's slug is made from the untranslated label (PHP slugs the translated one).
+- **Untranslated texts:** Select's language and currency option names are English.
 - **Users:** panel users implement Laravel Go 0.3's `auth.Authenticatable` (and `auth.MustVerifyEmail` for email verification); the panel builds and checks verification links itself.
 - **Form pages:** the submit action has no confirmation modal option, and there is no "Create & create another" action.
 - **Action forms:** fields the browser did not send take the action's own record's values (none for a create action). An action posted with an empty form state reads as an empty form.

@@ -52,7 +52,7 @@ Eight column types are ported:
 
 Every column takes `label()`, `sortable()`, `searchable()`, `toggleable()`, `toggled_hidden_by_default()`, `hidden()`, `visible_when()`, `alignment()` (or `align_end()`), `width()`, `url()` / `url_using()`, `tooltip()`, `default()`, `get_state_using()` and `summarize()`.
 
-`TextColumn` formats with `date()`, `date_time()`, `time()`, `since()`, `date_format("d/m/Y")`, `timezone()`, `money("EUR")`, `numeric()`, `decimal_places(2)`, `prefix()`, `suffix()`, `markdown()`, `html()`, `bulleted()`, `list_with_line_breaks()` and `format_state_using()`. Dates, numbers and money follow the request's formatting (locale, currency and timezone; English and UTC by default), or the column's own `locale()` and `timezone()`.
+`TextColumn` formats with `date()`, `date_time()`, `time()`, `since()`, `date_format("d/m/Y")`, `timezone()`, `money("EUR")`, `numeric()`, `decimal_places(2)`, `prefix()`, `suffix()`, `markdown()`, `html()`, `bulleted()`, `list_with_line_breaks()` and `format_state_using()`. Dates, numbers and money follow the request's language and the panel's `currency()` and `timezone()`, or the column's own `locale()`, `money("EUR")` and `timezone()`; `money("")` is the panel's currency.
 
 Editable columns save through the source on change; `rule(|| …)` validates, `disabled_when()` locks rows, and `update_state_using()` saves another way. Saving needs the `Update` ability (see [authorization](resources#authorization)).
 

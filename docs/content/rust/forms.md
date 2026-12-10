@@ -39,13 +39,13 @@ Import the fields with `use alfakit::forms::*;` (the prelude exports only the co
 | `Radio`            | `Radio::make("kind").options([("article", "Article")]).inline()`     | `boolean()`, `descriptions()`                                                                                                        |
 | `ToggleButtons`    | `ToggleButtons::make("priority").options([("low", "Low")]).inline()` | `multiple()`, `colors()`, `icons()`, `grouped()`                                                                                     |
 | `Hidden`           | `Hidden::make("token").default("showcase")`                          |                                                                                                                                      |
-| `DatePicker`       | `DatePicker::make("published_on")`                                   | `format()`, `display_format()`, `min_date()`, `max_date()`, `native()`, `timezone()`                                                 |
+| `DatePicker`       | `DatePicker::make("published_on")`                                   | `format()`, `display_format()`, `min_date()`, `max_date()`, `native()`, `timezone()` (default: the panel's)                          |
 | `DateTimePicker`   | `DateTimePicker::make("published_at").seconds(false)`                | the `DatePicker` options with a time                                                                                                 |
 | `TimePicker`       | `TimePicker::make("starts_at")`                                      | `hours_step()`, `minutes_step()`                                                                                                     |
 | `ColorPicker`      | `ColorPicker::make("color").rgb()`                                   | `hex()`, `rgba()`, `hsl()`                                                                                                           |
 | `OneTimeCodeInput` | `OneTimeCodeInput::make("code").length(4)`                           | `submit_on_completion()`                                                                                                             |
 | `CodeEditor`       | `CodeEditor::make("snippet").language("json")`                       | `line_numbers(false)`, `wrap()`, `max_length()`                                                                                      |
-| `MoneyInput`       | `MoneyInput::make("amount").currency("EUR")`                         | `minor_units()` stores integer cents                                                                                                 |
+| `MoneyInput`       | `MoneyInput::make("amount").currency("EUR")`                         | `minor_units()` stores integer cents; the currency defaults to USD, not the panel's                                                  |
 | `Slider`           | `Slider::make("rating").range(0, 100).step(10)`                      | `multiple()`, `tooltips(true)`, `pips()`                                                                                             |
 | `TagsInput`        | `TagsInput::make("keywords").suggestions(["alpha", "beta"])`         | `separator(",")` stores a string, `reorderable()`                                                                                    |
 | `KeyValue`         | `KeyValue::make("meta").key_label("Name")`                           | `value_label()`, `editable_keys(false)`                                                                                              |
@@ -80,7 +80,7 @@ use laravel::validation::Rule;
 TextInput::make("website").url().rule(|| Rule::starts_with(["https://"]))
 ```
 
-Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. `unique()` is not ported: use `named_rule()` with a database rule. See the [PHP validation page](../forms/validation).
+Messages are Laravel's in the request's language and name the field by its label (see [Validation messages](authentication#validation-messages)). Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. `unique()` is not ported: use `named_rule()` with a database rule. See the [PHP validation page](../forms/validation).
 
 ## Reactivity
 

@@ -93,7 +93,7 @@ async fn titles_are_required(_app: Application) {
 }
 ```
 
-Messages are Laravel's English validation messages. The installer declares the panel module as `pub mod admin;`, but `make:alfakit-resource` adds each resource as a private `mod post;`: change it to `pub mod post;` so a test in `tests/` can reach the resource.
+Messages are Laravel's validation messages in the scope's language: `Scope::new` is English, and `.with_translator(Translator::new("ar"))` (`alfakit::i18n::Translator`) gives Arabic. The installer declares the panel module as `pub mod admin;`, but `make:alfakit-resource` adds each resource as a private `mod post;`: change it to `pub mod post;` so a test in `tests/` can reach the resource.
 
 ## In the browser
 

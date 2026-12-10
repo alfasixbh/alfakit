@@ -109,8 +109,8 @@ A resource whose `infolist()` returns `Some` gets a view page at `/{panel}/{slug
 
 ## Formatting
 
-`TextEntry` formats with `date(None)`, `date_time(None)`, `time(None)` (or a PHP date format such as `Some("d/m/Y")`), `iso_date(None)`, `since()`, `money(Some("EUR"))`, `numeric(Some(2))`, `limit(50)`, `words(10)`, `prefix()`, `suffix()`, `html(true)` (sanitised), `bulleted()`, `list_with_line_breaks()`, `boolean()`, `badge()`, `copyable()` and `format_state_using(|item| ...)`. Values follow the request's formatting (locale, currency, timezone).
+`TextEntry` formats with `date(None)`, `date_time(None)`, `time(None)` (or a PHP date format such as `Some("d/m/Y")`), `iso_date(None)`, `since()`, `money(Some("EUR"))`, `numeric(Some(2))`, `limit(50)`, `words(10)`, `prefix()`, `suffix()`, `html(true)` (sanitised), `bulleted()`, `list_with_line_breaks()`, `boolean()`, `badge()`, `copyable()` and `format_state_using(|item| ...)`. Values follow the request's language and the panel's `currency()` and `timezone()`, unless the entry sets its own; dates use the language's month and day names (see [Languages](authentication#translations)).
 
-Differences from PHP: dates are formatted in English only, `markdown()` is not rendered yet (the HTML flag is sent, the text is not converted), `translateLabel()` is not ported, and relationship aggregates (`counts()`, `sum()`) must come from the data source as attributes. Note the signatures differ from `TextColumn`'s: entries take an `Option` (`date_time(None)`, `money(None)`), columns do not (`date_time()`, `money("EUR")`).
+Differences from PHP: `markdown()` is not rendered yet (the HTML flag is sent, the text is not converted), `translateLabel()` is not ported, and relationship aggregates (`counts()`, `sum()`) must come from the data source as attributes. Note the signatures differ from `TextColumn`'s: entries take an `Option` (`date_time(None)`, `money(None)`), columns do not (`date_time()`, `money("EUR")`).
 
 The [PHP infolists page](../infolists/overview) and [form layout page](../forms/layout) cover each component in more depth.

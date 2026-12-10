@@ -79,14 +79,14 @@ Panel::<User>::new("admin")
     .routes(route);
 ```
 
-| Method                                         | What it does                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------- |
-| `locales([...])`                               | Language codes, or `Locale::new("ar").label("Arabic")` for a custom label |
-| `default_locale(code)`                         | The language until the user or the browser picks one                      |
-| `locale_switcher(false)`                       | No switcher (default: on with more than one language)                     |
-| `language_switcher(position)`                  | `SwitcherPosition::UserMenu` (default), `Topbar`, `Both` or `Hidden`      |
-| `detect_browser_locale(false)`                 | Don't pick from `Accept-Language`                                         |
-| `currency("EUR")`, `timezone("Europe/Berlin")` | How money and dates are shown                                             |
+| Method                                         | What it does                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `locales([...])`                               | Language codes, or `Locale::new("ar").label("Arabic")` for a custom label             |
+| `default_locale(code)`                         | The language until the user or the browser picks one                                  |
+| `locale_switcher(false)`                       | No switcher (default: on with more than one language)                                 |
+| `language_switcher(position)`                  | `SwitcherPosition::UserMenu` (default), `Topbar`, `Both` or `Hidden`                  |
+| `detect_browser_locale(false)`                 | Don't pick from `Accept-Language`                                                     |
+| `currency("EUR")`, `timezone("Europe/Berlin")` | The default currency and timezone of money and date columns, entries and date pickers |
 
 The user's choice is kept in the session. Each language's label, direction and first day of the week come from the crate's language data; `Locale::rtl(true)` and `first_day_of_week()` override them.
 
@@ -96,6 +96,16 @@ A right-to-left language (Arabic, Persian) sets the page direction; the renderer
 
 ### Translations
 
-The crate bundles AlfaKit's strings, converted from the PHP package's language files, in 13 languages: Arabic, German, English, Spanish, Persian, French, Italian, Japanese, Dutch, Brazilian Portuguese, Russian, Turkish and Simplified Chinese. A missing line falls back to English, then to the key. The panel's own text (navigation, user menu, page chrome) and the authentication pages are translated; text sent by tables, forms, actions and infolists is still English (each module keeps it in one place for translation later), and dates are formatted in English. Your own labels are plain strings: translate them in your code. `scope.t("auth.login.title")` returns one of AlfaKit's own strings in the request's language.
+The crate bundles AlfaKit's strings, converted from the PHP package's language files, in 13 languages: Arabic, German, English, Spanish, Persian, French, Italian, Japanese, Dutch, Brazilian Portuguese, Russian, Turkish and Simplified Chinese. A missing line falls back to English, then to the key. Everything AlfaKit sends is in the request's language: the panel, the authentication pages, tables, actions, filters, summaries and notifications, and the text forms and infolists send (Yes/No options, "and N more", key-value labels, add buttons, upload and other field messages). Plural lines follow each language's plural rules (six forms in Arabic, three in Russian).
+
+Dates are written as Carbon writes them in these 13 languages: month and day names, meridiems, ordinals, `L…` formats, native digits in Persian and relative times (`منذ 3 أيام`), for `date()`, `date_time()`, `iso_date()`, `since()` and their tooltips on table columns and infolist entries. Another language's dates are English. Numbers and money follow the request's language for English, German, French, Dutch and Hindi (India); other languages, Arabic included, use English digits and separators, and table summaries are formatted in English.
+
+Your own labels are plain strings: translate them in your code. `scope.t("auth.login.title")` returns one of AlfaKit's own strings in the request's language.
+
+### Validation messages
+
+Laravel's validation messages are in the request's language, from the Laravel Lang lines (the ones `php artisan lang:add` publishes for PHP) that the crate embeds for every shipped language but English. Forms (pages, modals, wizard steps), editable table cells, tags items, the authentication pages and the language switcher use them, and a message names the field by its label: "حقل العنوان مطلوب.". The authentication pages label their fields as PHP's pages do, so English says "The email address field is required.".
+
+To validate in a language yourself, pass the scope's translator to `alfakit::validation::validate_in(&scope.translator, &data, rules)`; `validate` is English. Rules Laravel Lang has no line for (`after_today`, `before_today`, `today_or_after`, `today_or_before`, `allowed_keys`, `required_keys`, password strength) and rules with a message of their own keep Laravel Rust's or AlfaKit's text. Laravel's password reset "invalid token" message is English.
 
 See the [PHP authentication page](../panels/authentication) and [localization overview](../localization/overview) for the concepts.
