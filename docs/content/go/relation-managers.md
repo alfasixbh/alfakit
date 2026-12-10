@@ -15,11 +15,11 @@ Relation managers read and write through relationships declared on the parent's 
 ```go
 var posts = alfakit.NewTableSource("posts").
 	BelongsTo("author", "users", "author_id", "name").
-	HasMany("comments", alfakit.NewTableSource("comments"), "post_id").
+	HasMany("comments", alfakit.NewTableSource("comments"), "post_id", "body").
 	BelongsToMany("tags", alfakit.NewTableSource("tags"), "post_tag", "post_id", "tag_id", "name", "note")
 ```
 
-- `HasMany(name, related, foreignKey)`: `comments.post_id` points at the post.
+- `HasMany(name, related, foreignKey, titleColumn...)`: `comments.post_id` points at the post. The optional title column labels the records `NewAssociateAction` offers.
 - `BelongsToMany(name, related, pivotTable, foreignPivotKey, relatedPivotKey, titleColumn, pivotColumns...)`: posts and tags are linked through `post_tag`, which also has a `note` column.
 
 Every record a manager touches is read through the parent, so a record that belongs to another parent is not found.
