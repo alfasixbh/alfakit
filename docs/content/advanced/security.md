@@ -53,7 +53,8 @@ Sort, search, filters, grouping and pagination come from the query string and ar
 ## Uploads
 
 - Temporary files are named with a ULID and an extension derived from the detected MIME type, never from the client's file name. Keys that don't match that format are rejected, so a value can't point outside the temporary directory.
-- Detected types in `alfakit.uploads.blocked_mime_types` (HTML, SVG, JavaScript, PHP, executables, XML by default) are refused, because browsers would run them when served from your domain.
+- Detected types in `alfakit.uploads.blocked_mime_types` (HTML, SVG, JavaScript, PHP, executables, XML by default: `UploadPolicy::DEFAULT_BLOCKED_MIME_TYPES`) are refused, because browsers would run them when served from your domain. A list of your own replaces the default one. When the key is missing (a `config/alfakit.php` published before it existed) the default list still applies; only an explicit empty array turns the check off. `alfakit:doctor` warns in both cases.
+- Temporary uploads are stored on `alfakit.uploads.temporary_disk` (`local` by default, also when the key is missing), never on a public disk unless you choose one.
 - Each upload belongs to the user (or guest session) who made it; nobody else can attach or delete it.
 - `acceptedFileTypes()`, `image()`, `minSize()` and `maxSize()` are enforced on the server when the form is submitted.
 - A FileUpload only accepts stored paths it was filled with (or that the record holds), so a user can't point a record at someone else's file.

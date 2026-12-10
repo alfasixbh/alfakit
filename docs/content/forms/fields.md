@@ -415,7 +415,7 @@ FileUpload::make('cover')
 
 Images are cropped and resized in the browser before they are uploaded, without asking the user (use `imageEditor()` to let them choose). `imageCropAspectRatio()` crops the centre of the image to that ratio. `imageResizeMode()` takes `'force'` (exactly the target size, stretching if needed), `'cover'` (fill the target size, cropping the overflow) or `'contain'` (fit inside the target size); it needs a target width and/or height. Filament's names are aliases; `automaticallyCropImagesToAspectRatio()` without an argument uses the first `imageAspectRatio()`. Resizing happens in the browser, so validate dimensions with `imageDimensions()` if they matter.
 
-Type and size rules are checked on the server when the form is submitted, the stored extension comes from the detected MIME type, and dangerous types (HTML, SVG, scripts, executables; `alfakit.uploads.blocked_mime_types`) are refused at upload. Only the user who uploaded a temporary file can attach it. See [Security](/docs/advanced/security#uploads).
+Type and size rules are checked on the server when the form is submitted, the stored extension comes from the detected MIME type, and dangerous types (HTML, SVG, scripts, executables; `alfakit.uploads.blocked_mime_types`, which defaults to `UploadPolicy::DEFAULT_BLOCKED_MIME_TYPES` even when a published config lacks it) are refused at upload. Only the user who uploaded a temporary file can attach it. See [Security](/docs/advanced/security#uploads).
 
 ## Repeater
 

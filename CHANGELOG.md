@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Upgrading from 0.2.16
+
+- If you published `config/alfakit.php` before `uploads.blocked_mime_types` existed, its `uploads` group has no such key. The default list of refused upload types now applies anyway, so nothing breaks and nothing has to change; to make it visible in the file, add `'blocked_mime_types' => \AlfaSix\Alfakit\Support\UploadPolicy::DEFAULT_BLOCKED_MIME_TYPES,` to the `uploads` group (or a list of your own, which replaces the default). `php artisan alfakit:doctor` warns about the missing key and `php artisan alfakit:upgrade` points it out. If you set `'blocked_mime_types' => []` on purpose, that still turns the check off; the doctor warns about it.
+- `uploads.temporary_disk`: when it is missing, `null` or empty, temporary uploads now go to the `local` disk instead of the app's default disk. Packaged configs have always set it (`ALFAKIT_TEMPORARY_DISK`, default `local`), so only a hand-trimmed config is affected; if yours relied on the default disk (S3 shared by several servers, say), set `temporary_disk` explicitly.
+
+### Security
+
+- Uploads: a published `config/alfakit.php` whose `uploads` group lacks `blocked_mime_types` made the upload endpoint accept every detected type, so HTML, SVG, JavaScript and PHP files could be uploaded and served from the app's own domain. Laravel's `mergeConfigFrom()` merges top-level keys only, so the app's `uploads` array replaced the package's whole group, and the endpoint fell back to an empty list. A missing (or `null`) key now means the default list (`UploadPolicy::DEFAULT_BLOCKED_MIME_TYPES`, read through `UploadPolicy::blockedMimeTypes()`, also what the package config uses); only an explicit array replaces it, and only an explicit empty array turns the check off. `alfakit:doctor` has a new "Uploads › Blocked types" check that warns when the key is missing or the list is empty, and `alfakit:upgrade` notes a missing key.
+- Uploads: without `uploads.temporary_disk` the temporary upload disk fell back to the app's default filesystem disk, which may be public, while files there are not validated yet. It now falls back to `local`, the package default (`TemporaryUpload::diskName()`, also used by the media-library plugin). The other security-relevant nested keys were checked (`uploads.max_size_kb`, `uploads.chunk_size`, `standalone.guest_uploads`, `standalone.guard`): their fallbacks equal the package defaults, so an older published config does not weaken them.
+
 ### Fixed
 
 - `FileUpload` with `maxFiles()`: a file rejected for its size, or by the server (for example for its type), stayed in the list with its error and still counted toward the limit, so after one rejected file a field with `maxFiles(3)` took only two more. Rejected files no longer count, and a rejected file in a batch leaves its place to the next one. Files picked, dropped or pasted past the limit were dropped without a word; the field now says "You can upload up to :count files." under its files (`data-slot="file-upload-limit"`, new translation key `ui.form.max_files` in every language pack) until the next pick or removal. The same in the React, Vue and Svelte renderers (`fileUploadRoom()` in `@alfakit/core`).
