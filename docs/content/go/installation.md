@@ -1,6 +1,6 @@
 ---
 title: Install AlfaKit for Laravel Go
-description: 'Add the AlfaKit Go module (v0.2.0) to a Laravel Go application, run alfakit:install, create a user and serve your first admin panel.'
+description: 'Add the AlfaKit Go module (v0.2.1) to a Laravel Go application, run alfakit:install, create a user and serve your first admin panel.'
 php: getting-started/installation
 ---
 
@@ -35,7 +35,7 @@ SQLite, PostgreSQL, MySQL and MariaDB work; CI runs the module's tests on Postgr
 ## 2. Add the module
 
 ```bash
-go get github.com/alfasixbh/alfakit-go@v0.2.0
+go get github.com/alfasixbh/alfakit-go@v0.2.1
 ```
 
 The package name is `alfakit`; import it under that name:
