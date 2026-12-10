@@ -28,6 +28,8 @@ The starter uses PostgreSQL. To use SQLite instead, change the driver in `bootst
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
+Then run `go mod tidy` so `go.mod` lists the SQLite driver's packages; until then every `go build` and `laravel` command stops with "updates to go.mod needed".
+
 ### Databases
 
 SQLite, PostgreSQL, MySQL and MariaDB work; CI runs the module's tests on PostgreSQL 17, MySQL 8 and MariaDB 11, and the browser walkthroughs on SQLite, PostgreSQL 17 and MySQL 8. Register the driver your `DATABASE_URL` names in `bootstrap/app.go`: `sqlite.Driver`, `postgres.Driver` or `mysql.Driver`, which also opens `mariadb://` URLs. Table search ignores case on every database. SQLite stores JSON as text, so `make:alfakit-resource --generate` sees a JSON column only on the other databases (a `KeyValue` there, a `Textarea` on SQLite).
@@ -57,7 +59,7 @@ return laravel.Options{
 }
 ```
 
-This gives the application `alfakit:install`, `alfakit:doctor`, `make:alfakit-user` and the other `make:alfakit-*` generators (`laravel list alfakit` and `laravel list make` show them). Run them with `laravel <command>`, or build the binary (`go build -o app .`) and run `./app <command>`. Adding the module and the package are the only manual steps.
+This gives the application `alfakit:install`, `alfakit:doctor`, `make:alfakit-user` and the other `make:alfakit-*` generators (`laravel list` shows them). Run them with `laravel <command>`, or build the binary (`go build -o app .`) and run `./app <command>`. Adding the module and the package are the only manual steps.
 
 ## 4. Run the installer
 
@@ -111,7 +113,7 @@ Laravel Go's starter kit is React's (`laravel new --go` has no Vue or Svelte kit
 laravel alfakit:install --renderer=vue       # or --renderer=svelte
 ```
 
-For Vue it adds `@alfakit/vue`, `vue`, `@inertiajs/vue3` and `@vitejs/plugin-vue` (with `vue()` in `vite.config.ts`); for Svelte `@alfakit/svelte`, `svelte`, `@inertiajs/svelte` and `@sveltejs/vite-plugin-svelte` (with `svelte()`, and a `svelte.config.js` that preprocesses TypeScript). The panel's entry is `resources/js/alfakit/app.ts`; the panels use `resources/js/pages/Error.vue` (or `.svelte`) as their error page when there is one. Without `--renderer` the installer keeps the renderer already installed, else picks it from `package.json` (`@inertiajs/vue3`, `@inertiajs/svelte`, else React). Switching an installed panel to another renderer needs `--force`; `alfakit:doctor` checks the chosen renderer's setup.
+For Vue it adds `@alfakit/vue`, `vue`, `@inertiajs/vue3` and `@vitejs/plugin-vue` (with `vue()` in `vite.config.ts`); for Svelte `@alfakit/svelte`, `svelte`, `@inertiajs/svelte` and `@sveltejs/vite-plugin-svelte` (with `svelte()`, and a `svelte.config.js` that preprocesses TypeScript). The panel's entry is `resources/js/alfakit/app.ts`; the panels use `resources/js/pages/Error.vue` (or `.svelte`) as their error page when there is one. Without `--renderer` the installer keeps the renderer already installed, else picks it from `package.json` (`@inertiajs/vue3`, `@inertiajs/svelte`, else React). Switching an installed panel to another renderer needs `--force`; the installer then names the old renderer's entry (such as `resources/js/alfakit/app.tsx`) for you to delete with its Vite input; `alfakit:doctor` checks the chosen renderer's setup.
 
 ## The user type
 
@@ -149,7 +151,7 @@ npm run build        # or npm run dev while you work
 laravel serve
 ```
 
-`--generate` reads the table's columns, so the `posts` table must exist (add its migration and run `laravel migrate` first). Open `/admin/login` and sign in with the user you created. See [Generators](generators) for `--generate` and the other commands.
+`--generate` reads the table's columns, so the `posts` table must exist (create it first: `laravel make:migration create_posts_table`, add the columns to the generated file, then run `laravel migrate`). Open `/admin/login` and sign in with the user you created. See [Generators](generators) for `--generate` and the other commands.
 
 ## 7. Check the setup
 

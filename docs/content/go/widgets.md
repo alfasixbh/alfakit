@@ -24,6 +24,11 @@ Every widget has `Sort(n)`, `Lazy(false)` (widgets are lazy by default), `Column
 ## Stats
 
 ```go
+import (
+	alfakit "github.com/alfasixbh/alfakit-go"
+	"go.laravel.com/db"
+)
+
 func postStats() *alfakit.StatsOverviewWidget {
 	return alfakit.NewStatsOverviewWidget("post-stats").Heading("Posts").PollingInterval("30s").Columns(3).
 		Stats(func(ctx *alfakit.WidgetContext) ([]*alfakit.Stat, error) {
@@ -87,7 +92,10 @@ func Dashboard() *alfakit.Dashboard {
 }
 
 func statusFilter(*alfakit.Scope) *alfakit.Form {
-	return alfakit.NewForm(alfakit.NewSelect("status").Options(statuses...))
+	return alfakit.NewForm(alfakit.NewSelect("status").Options(
+		alfakit.Option{Value: "draft", Label: "Draft"},
+		alfakit.Option{Value: "published", Label: "Published"},
+	))
 }
 
 var Panel = alfakit.NewPanel[models.User]("admin").Dashboard(Dashboard())

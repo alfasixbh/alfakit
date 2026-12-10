@@ -33,10 +33,13 @@ On `ActionCall`, `Notify(notification)` adds a toast, `Redirect(url)` sends the 
 
 ```go
 func (Posts) HeaderActions(page string, s *alfakit.Scope) []alfakit.ActionItem {
-	if page != "list" {
+	switch page {
+	case "edit", "view":
 		return []alfakit.ActionItem{alfakit.NewDeleteAction()}
+	case "list":
+		return []alfakit.ActionItem{alfakit.NewCreateAction()}
 	}
-	return []alfakit.ActionItem{alfakit.NewCreateAction()}
+	return nil
 }
 ```
 

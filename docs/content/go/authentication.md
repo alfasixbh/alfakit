@@ -35,6 +35,17 @@ Guests who open any other panel page are sent to the sign-in page, and come back
 Registration and the profile page call your code to write the user, so the panel works with any user model:
 
 ```go
+import (
+	"context"
+
+	alfakit "github.com/alfasixbh/alfakit-go"
+	"go.laravel.com/auth"
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/hash"
+	"go.laravel.com/model"
+)
+
 // register stores a new account from the registration page.
 func register(ctx context.Context, data alfakit.Registration) (alfakit.HasPanelUser, error) {
 	hashed, err := hash.Make(ctx, data.Password)
@@ -112,6 +123,8 @@ AlfaKit's language files are JSON (`lang/<code>.json` in the module), converted 
 ### Your application's strings
 
 Go has no app-wide translator, so hand your own strings to the panel. `alfakit.MustLoadTranslations(fsys, "lang")` reads Laravel-style files from an `fs.FS`: `lang/<locale>.json` for JSON strings (`{"Published at": "Publié le"}`) and `lang/<locale>/<group>.json` for a group of keyed lines (`lang/ar/posts.json` with `{"fields": {"title": "العنوان"}}` is the key `posts.fields.title`):
+
+`//go:embed` only reaches files in its own package's folder or below, so keep the files beside the Go file that embeds them; in a panel in `admin/admin.go` that is `admin/lang/ar.json` and `admin/lang/ar/posts.json`:
 
 ```go
 //go:embed lang
