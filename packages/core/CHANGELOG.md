@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.17
+
+### Patch Changes
+
+- Add `fileUploadRoom()`, which counts only files still uploading without an error toward `maxFiles`.
+
 ## 0.2.16
 
 ### Patch Changes

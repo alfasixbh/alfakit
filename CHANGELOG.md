@@ -6,8 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-12-10
+
 ### Upgrading from 0.2.16
 
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.17`, then rebuild your assets. Run `php artisan alfakit:doctor`: it now checks the upload block list.
 - If you published `config/alfakit.php` before `uploads.blocked_mime_types` existed, its `uploads` group has no such key. The default list of refused upload types now applies anyway, so nothing breaks and nothing has to change; to make it visible in the file, add `'blocked_mime_types' => \AlfaSix\Alfakit\Support\UploadPolicy::DEFAULT_BLOCKED_MIME_TYPES,` to the `uploads` group (or a list of your own, which replaces the default). `php artisan alfakit:doctor` warns about the missing key and `php artisan alfakit:upgrade` points it out. If you set `'blocked_mime_types' => []` on purpose, that still turns the check off; the doctor warns about it.
 - `uploads.temporary_disk`: when it is missing, `null` or empty, temporary uploads now go to the `local` disk instead of the app's default disk. Packaged configs have always set it (`ALFAKIT_TEMPORARY_DISK`, default `local`), so only a hand-trimmed config is affected; if yours relied on the default disk (S3 shared by several servers, say), set `temporary_disk` explicitly.
 
@@ -1846,7 +1849,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...HEAD
+[0.2.17]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/alfasixbh/alfakit/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/alfasixbh/alfakit/compare/v0.2.13...v0.2.14

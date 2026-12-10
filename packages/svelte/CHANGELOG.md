@@ -1,5 +1,13 @@
 # @alfakit/svelte
 
+## 0.2.17
+
+### Patch Changes
+
+- FileUpload: rejected files no longer count toward `maxFiles`, and files picked past the limit show "You can upload up to :count files."
+- Updated dependencies
+  - @alfakit/core@0.2.17
+
 ## 0.2.16
 
 ### Patch Changes
