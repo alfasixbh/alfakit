@@ -5,7 +5,7 @@ description: Which AlfaKit features the Laravel Rust crate has ported, which are
 
 # Laravel Rust feature parity with AlfaKit for PHP
 
-This page reflects the `alfakit` crate **0.2.1** (10 December 2026), for Laravel Rust 0.3, and is kept in step with the crate's `PORTING.md`.
+This page reflects the `alfakit` crate **0.2.2** (10 December 2026), for Laravel Rust 0.3, and is kept in step with the crate's `PORTING.md`.
 
 The renderer is unchanged: the crate sends the same schema contract as the PHP package, checked against golden JSON fixtures exported from it, so `@alfakit/react`, `@alfakit/vue` and `@alfakit/svelte` draw both.
 

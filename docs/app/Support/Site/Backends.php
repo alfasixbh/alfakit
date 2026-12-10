@@ -9,7 +9,7 @@ namespace App\Support\Site;
  */
 class Backends
 {
-    /** The release date of both ports' current versions (crate 0.2.1, module v0.2.2), as in the docs' parity pages. */
+    /** The release date of both ports' current versions (crate 0.2.2, module v0.2.2), as in the docs' parity pages. */
     public const STATUS_DATE = '2026-12-10';
 
     /**
@@ -90,13 +90,13 @@ class Backends
                 'language' => 'Rust',
                 'framework' => 'Laravel Rust',
                 'frameworkVersion' => '0.3',
-                'version' => '0.2.1',
+                'version' => '0.2.2',
                 'package' => 'alfakit',
                 'packageLabel' => 'The alfakit crate',
                 'repository' => 'https://github.com/alfasixbh/alfakit-rust',
                 'title' => 'AlfaKit for Laravel Rust: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React, Vue or Svelte through Inertia.',
-                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.1 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.2 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
                 'quickStart' => [
                     [
                         'title' => 'Add the crate',
@@ -145,7 +145,7 @@ class Backends
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Rust ready for production?',
-                        'answer' => 'Not yet. The crate is a beta: 0.2.1 is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The crate is a beta: 0.2.2 is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Rust crate relate to the PHP package?',
