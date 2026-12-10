@@ -20,3 +20,11 @@ overrides:
   # Security fixes for dev tooling (GHSA-85c8-ppgw-ccpr and friends, GHSA-pqg4-j6r4-53mv).
   tinypool: ^2.1.2
   shell-quote: ^1.11.0
+  # Dev tooling advisories (Dependabot): eslint's cross-spawn (GHSA-ghv9-86vm-4v8m and friends),
+  # minimatch ReDoS (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) via eslint, vue-tsc and js-beautify,
+  # glob (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g) via js-beautify,
+  # ws (GHSA-37g9-w4hg-h9qr) via @vitest/browser and ink.
+  cross-spawn@<7.1.1: ^7.1.1
+  minimatch@<11.0.8: ^11.0.8
+  glob@<14.0.6: ^14.0.6
+  ws@<8.23.0: ^8.23.0
