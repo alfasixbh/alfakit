@@ -9,7 +9,7 @@ namespace App\Support\Site;
  */
 class Backends
 {
-    /** The release date of both ports' current versions (crate 0.2.1, module v0.2.1), as in the docs' parity pages. */
+    /** The release date of both ports' current versions (crate 0.2.1, module v0.2.2), as in the docs' parity pages. */
     public const STATUS_DATE = '2026-12-10';
 
     /**
@@ -176,19 +176,19 @@ class Backends
                 'language' => 'Go',
                 'framework' => 'Laravel Go',
                 'frameworkVersion' => '0.3',
-                'version' => '0.2.1',
+                'version' => '0.2.2',
                 'package' => 'github.com/alfasixbh/alfakit-go',
                 'packageLabel' => 'The alfakit-go module',
                 'repository' => 'https://github.com/alfasixbh/alfakit-go',
                 'title' => 'AlfaKit for Laravel Go: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React, Vue or Svelte through Inertia.',
-                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.1), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.2), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
                 'quickStart' => [
                     [
                         'title' => 'Add the module',
-                        'text' => 'Get v0.2.1 in a Laravel Go 0.3 application.',
+                        'text' => 'Get v0.2.2 in a Laravel Go 0.3 application.',
                         'language' => 'bash',
-                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.1",
+                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.2",
                     ],
                     [
                         'title' => 'Register the commands',
@@ -227,11 +227,11 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Go?',
-                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.2.1, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.2.2, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Go ready for production?',
-                        'answer' => 'Not yet. The module is a beta: v0.2.1 is its current release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The module is a beta: v0.2.2 is its current release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Go module relate to the PHP package?',

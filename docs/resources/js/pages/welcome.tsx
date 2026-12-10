@@ -972,7 +972,7 @@ const BACKENDS = [
         text: 'The github.com/alfasixbh/alfakit-go module: panels, resources, tables, actions and widgets in Go, with alfakit:install and make:alfakit-* generators.',
         href: '/go',
         cta: 'AlfaKit for Laravel Go',
-        code: 'go get github.com/alfasixbh/alfakit-go@v0.2.1',
+        code: 'go get github.com/alfasixbh/alfakit-go@v0.2.2',
     },
 ]
 

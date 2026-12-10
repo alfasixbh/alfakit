@@ -5,7 +5,7 @@ description: What AlfaKit for Laravel Go ports from the PHP package, what differ
 
 # Laravel Go feature parity with AlfaKit for PHP
 
-The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.2.1** (10 December 2026), for Laravel Go 0.3, and is kept in step with the module's `PORTING.md`.
+The PHP package is the reference: the Go port aims to send the same JSON for the same configuration, and its tests compare the two with golden fixtures generated from PHP. This page reflects **v0.2.2** (10 December 2026), for Laravel Go 0.3, and is kept in step with the module's `PORTING.md`.
 
 ## By area
 
