@@ -65,14 +65,14 @@ func (Posts) Relations() []*alfakit.RelationManager {
 
 A manager's table uses the [prebuilt actions](actions#prebuilt-actions), which read the relationship from their context:
 
-| Constructor                                             | Relationship | What it does                                                                            |
-| ------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `NewCreateAction()`                                     | Both         | Creates a related record from the manager's form, with the parent's key set             |
-| `NewEditAction()`                                       | Both         | Edits a related record in a modal                                                       |
-| `NewDeleteAction()`                                     | Both         | Deletes the related record after a confirmation                                         |
-| `NewAssociateAction(multiple)`, `NewDissociateAction()` | Has-many     | Links or unlinks an existing record                                                     |
-| `NewAttachAction(multiple, pivot...)`                   | Many-to-many | Picks records that are not linked yet and links them; `pivot` fields fill pivot columns |
-| `NewDetachAction()`                                     | Many-to-many | Unlinks the record after a confirmation; the record stays                               |
+| Constructor                                             | Relationship | What it does                                                                                          |
+| ------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| `NewCreateAction()`                                     | Both         | Creates a related record from the manager's form, with the parent's key set                           |
+| `NewEditAction()`                                       | Both         | Edits a related record in a modal                                                                     |
+| `NewDeleteAction()`                                     | Both         | Deletes the related record after a confirmation                                                       |
+| `NewAssociateAction(multiple)`, `NewDissociateAction()` | Has-many     | Links or unlinks an existing record; unlinking sets the foreign key to `NULL`, so it must be nullable |
+| `NewAttachAction(multiple, pivot...)`                   | Many-to-many | Picks records that are not linked yet and links them; `pivot` fields fill pivot columns               |
+| `NewDetachAction()`                                     | Many-to-many | Unlinks the record after a confirmation; the record stays                                             |
 
 Attaching a record that is already attached is refused, because the select only offers records that are not linked yet. `NewDetachBulkAction()` and `NewDissociateBulkAction()` work on a selection.
 

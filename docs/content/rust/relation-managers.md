@@ -84,7 +84,7 @@ The `relations` helpers return the prebuilt actions set up for a manager:
 | `relations::attach_action()`          | `AttachAction`  | belongs-to-many: picks a record not attached yet |
 | `relations::detach_action()`          | `DetachAction`  | belongs-to-many: unlinks, the record stays       |
 
-You can also use the prebuilt actions directly: `AttachAction::multiple()`, `AttachAction::with_pivot_form(false, || schema![TextInput::make("note")])` (the select followed by pivot fields), `DetachBulkAction::make()`, and for has-many `AssociateAction::make()`, `DissociateAction::make()` and `DissociateBulkAction::make()`. Saving a manager needs the parent resource's `Update` ability.
+You can also use the prebuilt actions directly: `AttachAction::multiple()`, `AttachAction::with_pivot_form(false, || schema![TextInput::make("note")])` (the select followed by pivot fields), `DetachBulkAction::make()`, and for has-many `AssociateAction::make()`, `DissociateAction::make()` and `DissociateBulkAction::make()`. Dissociating sets the foreign key to `NULL`, so the column must be nullable. Saving a manager needs the parent resource's `Update` ability.
 
 `make:alfakit-relation-manager Post comments` writes a manager from the related table's columns (see [Commands](generators)).
 
