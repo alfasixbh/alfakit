@@ -1,16 +1,16 @@
 ---
 title: AlfaKit for Laravel Rust
-description: AlfaKit for Laravel Rust, the alfakit crate (0.2.2, beta), ports AlfaKit's server side to Laravel Rust 0.3, rendered by the same React, Vue or Svelte frontend and JSON schema contract as the PHP package.
+description: AlfaKit for Laravel Rust, the alfakit crate (0.2.3, beta), ports AlfaKit's server side to Laravel Rust 0.3, rendered by the same React, Vue or Svelte frontend and JSON schema contract as the PHP package.
 php: getting-started/introduction
 ---
 
 # AlfaKit for Laravel Rust
 
-AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, forms, tables, actions and widgets described in Rust and served by a [Laravel Rust](https://laravel.com/rust/docs) application. It sends the same JSON as the PHP package, so the unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` frontend renders it. Version 0.2.2 is a beta of a port to a framework that is itself pre-1.0: try it, and check the [feature parity](parity) page before you rely on a feature.
+AlfaKit for Laravel Rust is the `alfakit` crate: AlfaKit's panels, resources, forms, tables, actions and widgets described in Rust and served by a [Laravel Rust](https://laravel.com/rust/docs) application. It sends the same JSON as the PHP package, so the unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` frontend renders it. Version 0.2.3 is a beta of a port to a framework that is itself pre-1.0: try it, and check the [feature parity](parity) page before you rely on a feature.
 
 ## Status
 
-- **The crate is a beta (`0.2.2`).** It is on [crates.io](https://crates.io/crates/alfakit) as `alfakit = "0.2"` (`cargo add alfakit`), with API docs on [docs.rs](https://docs.rs/alfakit). While it is `0.x`, a minor release may change the API.
+- **The crate is a beta (`0.2.3`).** It is on [crates.io](https://crates.io/crates/alfakit) as `alfakit = "0.2"` (`cargo add alfakit`), with API docs on [docs.rs](https://docs.rs/alfakit). While it is `0.x`, a minor release may change the API.
 - **React, Vue or Svelte.** `alfakit:install --renderer=react|vue|svelte` sets up `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte`; every browser test runs against each in CI.
 - **SQLite, PostgreSQL, MySQL and MariaDB.** CI runs the crate's database tests on PostgreSQL 17, MySQL 8 and MariaDB 11. MariaDB needs a `mariadb://` URL (see [Installation](installation#databases)).
 - **It targets Laravel Rust 0.3**, itself pre-1.0. Its APIs can change between releases, and the crate follows them.

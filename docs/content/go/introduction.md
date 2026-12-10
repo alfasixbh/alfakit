@@ -1,16 +1,16 @@
 ---
 title: AlfaKit for Laravel Go
-description: AlfaKit for Laravel Go (v0.2.2, beta) builds admin panels in Go and renders them with the same React, Vue or Svelte frontend as the PHP package.
+description: AlfaKit for Laravel Go (v0.2.3, beta) builds admin panels in Go and renders them with the same React, Vue or Svelte frontend as the PHP package.
 php: getting-started/introduction
 ---
 
 # AlfaKit for Laravel Go
 
-AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.3, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` renderer draws them through Inertia. Version v0.2.2 is a beta: expect API changes between v0.x releases.
+AlfaKit for Laravel Go is a port of AlfaKit's server side to [Laravel Go](https://laravel.com) 0.3, as the Go module `github.com/alfasixbh/alfakit-go`. You describe panels, resources, forms, tables, actions and widgets in Go, and the unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` renderer draws them through Inertia. Version v0.2.3 is a beta: expect API changes between v0.x releases.
 
 ## Status
 
-- **The module is a beta (v0.2.2).** Add it with `go get github.com/alfasixbh/alfakit-go@v0.2.2`; the API reference is on [pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go). While it is v0.x, a minor release may change the API.
+- **The module is a beta (v0.2.3).** Add it with `go get github.com/alfasixbh/alfakit-go@v0.2.3`; the API reference is on [pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go). While it is v0.x, a minor release may change the API.
 - **React, Vue or Svelte.** `alfakit:install --renderer=react|vue|svelte` sets up the renderer; the playground's browser walkthroughs and a fresh application run against each in CI.
 - **SQLite, PostgreSQL, MySQL and MariaDB.** CI runs the module's tests on PostgreSQL 17, MySQL 8 and MariaDB 11 as well as SQLite (see [Installation](installation#databases)).
 - **It targets Laravel Go 0.3**, itself pre-1.0: the framework says releases before 1.0 may change APIs and configuration.
