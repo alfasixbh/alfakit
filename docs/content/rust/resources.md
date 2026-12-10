@@ -152,7 +152,7 @@ impl Resource for CommentResource {
 }
 ```
 
-Register both resources on the panel. A nested resource has no top-level pages and no navigation item. `make:alfakit-resource Comment --nested=Post` generates one.
+Register both resources on the panel. A nested resource has no top-level pages and no navigation item. From 0.2.2, its records are read through its own `source()` kept to the parent record, so its relationships and casts work; a custom `DataSource` used this way must honour `Constraint::Equals` in `list`. `make:alfakit-resource Comment --nested=Post` generates one.
 
 ## Authorization
 
