@@ -52,7 +52,10 @@ fn relations(&self) -> Vec<RelationManager> {
             .table(|_| {
                 Table::new()
                     .columns(columns![TextColumn::make("name"), TextColumn::make("note")])
-                    .header_actions(vec![relations::attach_action(), relations::create_action("tag")])
+                    .header_actions(vec![
+                        AttachAction::with_pivot_form(false, || schema![TextInput::make("note")]),
+                        relations::create_action("tag"),
+                    ])
                     .record_actions(vec![relations::detach_action()])
             }),
     ]

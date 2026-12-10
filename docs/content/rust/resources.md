@@ -110,9 +110,9 @@ use alfakit::pages;
 use alfakit::prelude::*;
 use serde_json::Value;
 
-pub struct Reports;
+pub struct ReportsPage;
 
-impl Page for Reports {
+impl Page for ReportsPage {
     fn slug(&self) -> &str {
         "reports"
     }
@@ -137,7 +137,7 @@ impl Page for Reports {
 }
 ```
 
-The page is served at `/admin/reports`. `heading()`, `subheading()`, `navigation_group()`, `navigation_sort()`, `navigation_badge()` and `can_access()` are optional. `make:alfakit-page Reports` writes a starting point (see [Commands](generators#makealfakit-page)).
+Register it on the panel with `.page(reports::ReportsPage)`; it is served at `/admin/reports`. `heading()`, `subheading()`, `navigation_group()`, `navigation_sort()`, `navigation_badge()` and `can_access()` are optional. `make:alfakit-page Reports` writes the same starting point in a new `src/admin/reports.rs`, so use it instead of writing the file by hand, not after (see [Commands](generators#makealfakit-page)).
 
 ## Nested resources
 
@@ -159,7 +159,6 @@ Register both resources on the panel. A nested resource has no top-level pages a
 Every resource is open to every signed-in user of the panel until you override `can`. It receives an `Ability` and the scope, and returns a future:
 
 ```rust
-use alfakit::source::BoxFuture;
 
 impl Resource for PostResource {
     fn can(&self, ability: Ability, scope: &Scope) -> BoxFuture<'_, bool> {

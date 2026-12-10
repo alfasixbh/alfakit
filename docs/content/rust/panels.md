@@ -89,7 +89,7 @@ Panel::<User>::new("team")
 ```
 
 - **Themes:** `theme()` takes a built-in theme: `neutral` (default), `alfakit`, `minimal`, `soft`, `corporate` or `filament`. The CSS ships with the renderer; the server only names it.
-- **Design:** `design(dimension, value)`, `layout()` (`sidebar`, `topbar`, `rail`), `sidebar_variant()`, `density()`, `radius()`, `font()` and `heading_font()` with a `FontProvider` (`Bunny`, `Google`, `Local`, `None`).
+- **Design:** `design(dimension, value)`, `layout("topbar")` (`sidebar`, `topbar`, `rail`), `sidebar_variant("floating")`, `density("compact")`, `radius("0.75rem")` (a CSS length), and `font("Inter", FontProvider::Bunny, None)` and `heading_font(…)` with a `FontProvider` (`Bunny`, `Google`, `Local`, `None`; `Local` takes the stylesheet URL as the third argument).
 - **Colours and modes:** `colors([(name, css_colour)])`, `dark_mode(enabled, forced)`, `default_theme_mode("dark")`, `theme_switcher(false)`.
 - **Branding:** `brand_logo()`, `dark_mode_brand_logo()`, `brand_logo_height()`, `favicon()`.
 - **Layout:** `top_navigation(true)`, `sidebar_collapsible_on_desktop(true)`, `sidebar_width("18rem")`, `max_content_width("7xl")`, `breadcrumbs(false)`, `toast_position(ToastPosition::BottomEnd)`.

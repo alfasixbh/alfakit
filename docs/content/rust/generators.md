@@ -89,7 +89,7 @@ Not generated, unlike PHP: `unique()` rules, enum selects (Laravel Rust has no m
 laravel make:alfakit-relation-manager Post comments --table=comments --foreign-key=post_id
 ```
 
-Options: `--table` (default: the relationship), `--foreign-key` (default: `post_id` for `Post`), `--panel`, `--force`. Writes `src/admin/post_comments.rs` with a `manager()` function, its form and table read from the related table when it exists. Then, as the command prints: add `mod post_comments;` to the panel module, declare `.has_many("comments", TableSource::new("comments"), "post_id")` on the resource's source, and return `vec![super::post_comments::manager()]` from `fn relations`.
+Options: `--table` (default: the relationship), `--foreign-key` (default: `post_id` for `Post`), `--panel`, `--force`. Writes a has-many manager (for belongs-to-many, write it by hand as in [Relation managers](relation-managers)) in `src/admin/post_comments.rs` with a `manager()` function, its form and table read from the related table when it exists. Then, as the command prints: add `mod post_comments;` to the panel module, declare `.has_many("comments", TableSource::new("comments"), "post_id")` on the resource's source, and return `vec![super::post_comments::manager()]` from `fn relations`.
 
 ## make:alfakit-widget
 

@@ -49,7 +49,7 @@ app.get("/admin/posts/999/edit").acting_as(&user).await.assert_not_found();
 
 ## Saving records
 
-Forms and actions post to `/_alfakit/actions` with the page's sealed context `token`, which is tied to the user. Read the token from the page, then post the form's data:
+Forms and actions post to the panel's `/admin/_alfakit/actions` with the page's sealed context `token`, which is tied to the user. Read the token from the page, then post the form's data:
 
 ```rust
 #[laravel::test]
@@ -60,7 +60,7 @@ async fn admins_create_posts(app: Application) -> laravel::Result<()> {
     let page = response.assert_inertia();
     let token = page.prop("page.token").cloned().unwrap_or_default();
 
-    app.post("/_alfakit/actions")
+    app.post("/admin/_alfakit/actions")
         .acting_as(&user)
         .json(json!({ "token": token, "action": "create", "data": { "title": "Hello", "status": "draft" } }))
         .await;
