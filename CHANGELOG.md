@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Security
+
+- Laravel's advisory GHSA-4829-mfp9-g3rr (the two-argument `whereRelation()`, `wherePivot()` and `whereNot()` read a user value such as `"!="` as the operator, so the filter matched every row; fixed in Laravel 13.46.0): AlfaKit's own code calls none of these, so its panels are not affected, and the monorepo's apps now run Laravel 13.46.0. If your own code passes user input to them (in a resource's query, a filter's `query()` or a scope), update with `composer update laravel/framework -W`.
+
 ## [0.2.17] - 2026-12-10
 
 ### Upgrading from 0.2.16
