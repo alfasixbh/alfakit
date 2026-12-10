@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `FileUpload` with `maxFiles()`: a file rejected for its size, or by the server (for example for its type), stayed in the list with its error and still counted toward the limit, so after one rejected file a field with `maxFiles(3)` took only two more. Rejected files no longer count, and a rejected file in a batch leaves its place to the next one. Files picked, dropped or pasted past the limit were dropped without a word; the field now says "You can upload up to :count files." under its files (`data-slot="file-upload-limit"`, new translation key `ui.form.max_files` in every language pack) until the next pick or removal. The same in the React, Vue and Svelte renderers (`fileUploadRoom()` in `@alfakit/core`).
+
 ## [0.2.16] - 2026-12-09
 
 ### Upgrading from 0.2.15

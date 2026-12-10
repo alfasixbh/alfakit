@@ -190,6 +190,7 @@ return [
         'file_too_small' => 'Diese Datei ist zu klein.',
         'upload_not_saved' => 'Eine Datei wurde nicht hochgeladen. Entfernen Sie sie oder laden Sie sie vor dem Speichern erneut hoch.',
         'min_files' => 'Mindestens :count Datei|Mindestens :count Dateien',
+        'max_files' => 'Sie können bis zu :count Datei hochladen.|Sie können bis zu :count Dateien hochladen.',
         'clone' => 'Duplizieren',
         'remove_row' => 'Zeile entfernen',
         'pick_color' => 'Farbe wählen',

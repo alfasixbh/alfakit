@@ -190,6 +190,7 @@ return [
         'file_too_small' => 'Dit bestand is te klein.',
         'upload_not_saved' => 'Een bestand is niet geüpload. Verwijder het of upload het opnieuw voordat je opslaat.',
         'min_files' => 'Minstens :count bestand|Minstens :count bestanden',
+        'max_files' => 'Je kunt maximaal :count bestand uploaden.|Je kunt maximaal :count bestanden uploaden.',
         'clone' => 'Dupliceren',
         'remove_row' => 'Rij verwijderen',
         'pick_color' => 'Kies een kleur',

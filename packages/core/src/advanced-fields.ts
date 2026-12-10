@@ -871,6 +871,19 @@ export function fileUploadEntries<T extends UploadedFile>(
   })
 }
 
+/**
+ * How many more files the field takes: `maxFiles` less its files and the uploads that are
+ * queued or running. Entries with an error (rejected for size, or by the server for type)
+ * are never saved, so they don't use up a place.
+ */
+export function fileUploadRoom(
+  maxFiles: number,
+  files: number,
+  uploading: readonly { error?: string }[],
+): number {
+  return Math.max(0, maxFiles - files - uploading.filter((entry) => !entry.error).length)
+}
+
 /** The picker's `accept`: the accepted types plus the extensions of `mimeTypeMap()`. */
 export function fileUploadAccept(
   schema: Pick<FileUploadSchema, 'acceptedFileTypes' | 'mimeTypeMap'>,

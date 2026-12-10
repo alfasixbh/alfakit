@@ -190,6 +190,7 @@ return [
         'file_too_small' => 'Bu dosya çok küçük.',
         'upload_not_saved' => 'Bir dosya yüklenmedi. Kaydetmeden önce kaldırın veya yeniden yükleyin.',
         'min_files' => 'En az :count dosya',
+        'max_files' => 'En fazla :count dosya yükleyebilirsiniz.',
         'clone' => 'Çoğalt',
         'remove_row' => 'Satırı kaldır',
         'pick_color' => 'Renk seçin',

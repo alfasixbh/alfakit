@@ -24,6 +24,7 @@ import {
   filesFromClipboard,
   fileUploadEntries,
   fileUploadPaths,
+  fileUploadRoom,
   fileManagerSize,
   insertUploadedFile,
   moveRepeaterItem,
@@ -140,7 +141,11 @@ const files = computed<LocalFile[]>(() =>
 const maxFiles = computed(() =>
   props.component.multiple ? (props.component.maxFiles ?? Infinity) : 1,
 )
-const canAddMore = computed(() => files.value.length + uploading.value.length < maxFiles.value)
+const canAddMore = computed(
+  () => fileUploadRoom(maxFiles.value, files.value.length, uploading.value) > 0,
+)
+// Files past `maxFiles()` were left out of the last pick, drop or paste.
+const overLimit = ref(false)
 const circle = computed(() => props.component.panelLayout === 'circle' || props.component.avatar)
 const integrated = computed(() => props.component.panelLayout === 'integrated' && !circle.value)
 const removeAtStart = computed(() => props.component.positions?.removeButton === 'start')
@@ -156,9 +161,14 @@ const upload = async (list: FileList | File[]) => {
     return
   }
 
-  const accepted = Array.from(list).slice(
-    0,
-    Math.max(0, maxFiles.value - files.value.length - uploading.value.length),
+  overLimit.value = false
+  // `maxFiles()`: a file takes a place once it passes the size checks, so a rejected one
+  // leaves room for the next; files past the limit are left out and the field says so.
+  let room = fileUploadRoom(
+    maxFiles.value,
+    fileUploadPaths(store.getValue<string | string[] | null>(props.component.statePath, null))
+      .length,
+    uploadingStore.get(),
   )
 
   // `maxParallelUploads()`: files are prepared (edited, resized) one by one and then
@@ -166,7 +176,12 @@ const upload = async (list: FileList | File[]) => {
   const limit = concurrencyLimiter(props.component.maxParallelUploads ?? 1)
   const queued: Promise<void>[] = []
 
-  for (const [position, picked] of accepted.entries()) {
+  for (const [position, picked] of Array.from(list).entries()) {
+    if (room <= 0) {
+      overLimit.value = true
+      continue
+    }
+
     let original = picked
     const edit = Boolean(props.component.imageEditor && canEditImage(picked))
 
@@ -183,6 +198,7 @@ const upload = async (list: FileList | File[]) => {
 
     if (!file) continue
 
+    room--
     const local = pendingFile(file, position)
     uploading.value = [...uploading.value, local]
 
@@ -384,6 +400,8 @@ const discard = (path: string) => {
 }
 
 const removeEntry = (file: LocalFile) => {
+  overLimit.value = false
+
   if (file.error || file.progress !== undefined) {
     releasePreview(file.preview)
     store.forgetFailedUpload(file.path)
@@ -628,6 +646,21 @@ function cssLength(value: number | string): string {
           </div>
         </li>
       </ul>
+      <p
+        v-if="overLimit"
+        data-slot="file-upload-limit"
+        role="alert"
+        class="text-destructive text-sm"
+      >
+        {{
+          choice(
+            'form.max_files',
+            maxFiles,
+            {},
+            'You can upload up to :count file.|You can upload up to :count files.',
+          )
+        }}
+      </p>
       <div
         v-if="canAddMore && !disabled"
         role="button"

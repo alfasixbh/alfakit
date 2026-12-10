@@ -190,6 +190,7 @@ return [
         'file_too_small' => '文件过小。',
         'upload_not_saved' => '有文件未上传成功。请在保存前将其移除或重新上传。',
         'min_files' => '至少 :count 个文件',
+        'max_files' => '最多可上传 :count 个文件。',
         'clone' => '复制',
         'remove_row' => '删除行',
         'pick_color' => '选择颜色',

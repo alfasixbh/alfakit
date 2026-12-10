@@ -190,6 +190,7 @@ return [
         'file_too_small' => 'ファイルサイズが小さすぎます。',
         'upload_not_saved' => 'アップロードされていないファイルがあります。保存する前に削除するか、もう一度アップロードしてください。',
         'min_files' => ':count 個以上のファイル',
+        'max_files' => 'アップロードできるファイルは :count 個までです。',
         'clone' => '複製',
         'remove_row' => '行を削除',
         'pick_color' => '色を選択',

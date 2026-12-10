@@ -3,6 +3,7 @@ import {
   concurrencyLimiter,
   cssAspectRatio,
   fileUploadAccept,
+  fileUploadRoom,
   insertUploadedFile,
   sliderBehavior,
   sliderBlocksTap,
@@ -45,6 +46,14 @@ describe('file upload helpers', () => {
     expect(insertUploadedFile(['a', 'b'], 'c', {}, 3)).toEqual(['a', 'b', 'c'])
     expect(insertUploadedFile(['a', 'b'], 'c', {}, 2)).toEqual(['b', 'c'])
     expect(insertUploadedFile(['a', 'b'], 'c', { appendFiles: false }, 2)).toEqual(['c', 'a'])
+  })
+
+  it('leaves rejected files out of the room left under maxFiles', () => {
+    expect(fileUploadRoom(3, 0, [])).toBe(3)
+    expect(fileUploadRoom(3, 1, [{ error: 'This file is too large.' }])).toBe(2)
+    expect(fileUploadRoom(3, 1, [{}, { error: 'The file must be an image.' }])).toBe(1)
+    expect(fileUploadRoom(3, 2, [{}, {}])).toBe(0)
+    expect(fileUploadRoom(Infinity, 5, [{}])).toBe(Infinity)
   })
 
   it('turns panel aspect ratios into CSS', () => {

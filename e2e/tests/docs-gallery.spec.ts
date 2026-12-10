@@ -231,6 +231,64 @@ test.describe('gallery: forms (docs: forms/fields, forms/layout)', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(emails.locator('[aria-invalid="true"]').first()).toBeVisible()
   })
+
+  test('a file upload keeps to maxFiles, and a refused file takes no place', async ({ page }) => {
+    await open(page)
+
+    const field = page
+      .locator('[data-slot="field"]')
+      .filter({ has: page.getByText('Attachments', { exact: true }) })
+      .first()
+    const input = field.locator('input[type="file"]')
+    const limit = field.locator('[data-slot="file-upload-limit"]')
+    const token = Date.now().toString(36)
+    const text = (name: string) => ({
+      name: `${token}-${name}`,
+      mimeType: 'text/plain',
+      buffer: Buffer.from(name),
+    })
+    const remove = (name: string) =>
+      field.getByRole('button', { name: `Remove ${token}-${name}`, exact: true })
+
+    // The server refuses a file (as it does a blocked type): it stays listed with its error.
+    // The refusal is answered here, so the spec doesn't depend on the app's upload config.
+    await page.route('**/uploads', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({
+            status: 422,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              message: 'The file type is not allowed.',
+              errors: { file: ['The file type is not allowed.'] },
+            }),
+          })
+        : route.fallback(),
+    )
+    await input.setInputFiles({
+      name: `${token}-page.html`,
+      mimeType: 'text/html',
+      buffer: Buffer.from('<!DOCTYPE html><html><body><p>page</p></body></html>'),
+    })
+    await expect(field.getByText('The file type is not allowed.')).toBeVisible()
+    await expect(remove('page.html')).toBeVisible()
+    await page.unroute('**/uploads')
+
+    // maxFiles(3): the refused file doesn't count, so three of four picked files upload and
+    // the field says why the fourth was left out.
+    await input.setInputFiles([text('a.txt'), text('b.txt'), text('c.txt'), text('d.txt')])
+    await expect(limit).toHaveText('You can upload up to 3 files.')
+    await expect(limit).toHaveAttribute('role', 'alert')
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) {
+      await expect(field.getByRole('button', { name: `Move ${token}-${name} up` })).toBeVisible()
+    }
+    await expect(remove('d.txt')).toHaveCount(0)
+    await expect(field.getByText('Drop files here or click to browse')).toHaveCount(0)
+
+    // Removing a file clears the message and makes room for another.
+    await remove('a.txt').click()
+    await expect(limit).toHaveCount(0)
+    await expect(field.getByText('Drop files here or click to browse')).toBeVisible()
+  })
 })
 
 test.describe('gallery: infolist entries (docs: infolists)', () => {

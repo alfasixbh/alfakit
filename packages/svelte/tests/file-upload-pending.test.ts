@@ -121,3 +121,111 @@ describe('FileUpload while uploading', () => {
     expect(submitted).toEqual([null])
   })
 })
+
+describe('FileUpload with maxFiles', () => {
+  const limited = {
+    ...component,
+    key: 'gallery',
+    name: 'gallery',
+    statePath: 'gallery',
+    label: 'Gallery',
+    multiple: true,
+    maxFiles: 3,
+  } as unknown as FileUploadSchema
+
+  /** The upload endpoint: `.html` files fail validation, others come back as `tmp:<name>`. */
+  const stubUploads = () => {
+    const fetchMock = vi.fn((_url: unknown, init?: RequestInit) => {
+      const file = (init?.body as FormData).get('file') as File
+      const rejected = file.name.endsWith('.html')
+      const body = rejected
+        ? { message: 'Invalid', errors: { file: ['The file field must be an image.'] } }
+        : { key: `tmp:${file.name}`, name: file.name, size: file.size }
+
+      return Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status: rejected ? 422 : 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    return fetchMock
+  }
+
+  const mount = (schema: FileUploadSchema) => {
+    const store = new FormStore(
+      { components: [schema as SchemaComponent], state: { gallery: [] } },
+      { token: 't', component: 'form' },
+    )
+    const { container } = render(Wrapper, {
+      props: { component: FileUploadHarness, props: { store, component: schema } },
+    })
+    const pick = (...files: File[]) =>
+      fireEvent.change(container.querySelector<HTMLInputElement>('input[type="file"]')!, {
+        target: { files },
+      })
+
+    return { store, container, pick }
+  }
+
+  const file = (name: string, size = 1) => new File(['x'.repeat(size)], name)
+  const limitMessage = (container: HTMLElement) =>
+    container.querySelector('[data-slot="file-upload-limit"]')
+
+  it('leaves a file the server rejected out of the count', async () => {
+    const fetchMock = stubUploads()
+    const { store, container, pick } = mount(limited)
+
+    await pick(file('page.html'))
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain('The file field must be an image.'),
+    )
+
+    await pick(file('a.png'), file('b.png'), file('c.png'))
+
+    await vi.waitFor(() =>
+      expect(store.getValue('gallery')).toEqual(['tmp:a.png', 'tmp:b.png', 'tmp:c.png']),
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(limitMessage(container)).toBeNull()
+  })
+
+  it('leaves a file that is too large out of the count', async () => {
+    const fetchMock = stubUploads()
+    const { store, container, pick } = mount({ ...limited, maxSize: 0.005 } as FileUploadSchema)
+
+    await pick(file('large.png', 100), file('a.png'), file('b.png'), file('c.png'))
+
+    await vi.waitFor(() =>
+      expect(store.getValue('gallery')).toEqual(['tmp:a.png', 'tmp:b.png', 'tmp:c.png']),
+    )
+    expect(container.textContent).toContain('This file is too large.')
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(limitMessage(container)).toBeNull()
+  })
+
+  it('says so when picked files go past the limit, until a file is removed', async () => {
+    const fetchMock = stubUploads()
+    const { store, container, pick } = mount(limited)
+
+    await pick(file('a.png'), file('b.png'), file('c.png'), file('d.png'))
+
+    await vi.waitFor(() =>
+      expect(store.getValue('gallery')).toEqual(['tmp:a.png', 'tmp:b.png', 'tmp:c.png']),
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    await vi.waitFor(() =>
+      expect(limitMessage(container)?.textContent?.trim()).toBe('You can upload up to 3 files.'),
+    )
+    expect(limitMessage(container)?.getAttribute('role')).toBe('alert')
+
+    await fireEvent.click(
+      container.querySelector<HTMLButtonElement>('button[aria-label="Remove a.png"]')!,
+    )
+
+    await vi.waitFor(() => expect(limitMessage(container)).toBeNull())
+    expect(store.getValue('gallery')).toEqual(['tmp:b.png', 'tmp:c.png'])
+  })
+})

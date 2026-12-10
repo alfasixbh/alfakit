@@ -26,6 +26,7 @@
     fileManagerSize,
     fileUploadEntries,
     fileUploadPaths,
+    fileUploadRoom,
     insertUploadedFile,
     moveRepeaterItem,
     requestJson,
@@ -127,7 +128,9 @@
   const files = $derived<LocalFile[]>(fileUploadEntries(paths, component.files, uploaded))
   const maxFiles = $derived(component.multiple ? (component.maxFiles ?? Infinity) : 1)
   const listed = $derived([...files, ...uploading])
-  const canAddMore = $derived(files.length + uploading.length < maxFiles)
+  const canAddMore = $derived(fileUploadRoom(maxFiles, files.length, uploading) > 0)
+  // Files past `maxFiles()` were left out of the last pick, drop or paste.
+  let overLimit = $state(false)
   const circle = $derived(component.panelLayout === 'circle' || component.avatar)
   const integrated = $derived(component.panelLayout === 'integrated' && !circle)
   const removeAtStart = $derived(component.positions?.removeButton === 'start')
@@ -143,9 +146,13 @@
       return
     }
 
-    const accepted = Array.from(list).slice(
-      0,
-      Math.max(0, maxFiles - files.length - uploading.length),
+    overLimit = false
+    // `maxFiles()`: a file takes a place once it passes the size checks, so a rejected one
+    // leaves room for the next; files past the limit are left out and the field says so.
+    let room = fileUploadRoom(
+      maxFiles,
+      fileUploadPaths(store.getValue<string | string[] | null>(component.statePath, null)).length,
+      uploadingStore.get(),
     )
 
     // `maxParallelUploads()`: files are prepared (edited, resized) one by one and then
@@ -153,7 +160,12 @@
     const limit = concurrencyLimiter(component.maxParallelUploads ?? 1)
     const queued: Promise<void>[] = []
 
-    for (const picked of accepted) {
+    for (const picked of Array.from(list)) {
+      if (room <= 0) {
+        overLimit = true
+        continue
+      }
+
       let original = picked
       const edit = Boolean(component.imageEditor && canEditImage(picked))
 
@@ -170,6 +182,7 @@
 
       if (!file) continue
 
+      room--
       const local = pendingFile(file)
       uploadingStore.set([...uploadingStore.get(), local])
 
@@ -451,6 +464,8 @@
       class={cn(circle && 'rounded-full shadow')}
       aria-label={t('file_upload.remove', { name: file.name }, 'Remove :name')}
       onclick={() => {
+        overLimit = false
+
         if (file.error || file.progress !== undefined) {
           releasePreview(file.preview)
           store.forgetFailedUpload(file.path)
@@ -592,6 +607,16 @@
           </li>
         {/each}
       </ul>
+    {/if}
+    {#if overLimit}
+      <p data-slot="file-upload-limit" role="alert" class="text-destructive text-sm">
+        {choice(
+          'form.max_files',
+          maxFiles,
+          {},
+          'You can upload up to :count file.|You can upload up to :count files.',
+        )}
+      </p>
     {/if}
     {#if canAddMore && !locked}
       <div

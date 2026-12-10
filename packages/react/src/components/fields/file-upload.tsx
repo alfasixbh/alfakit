@@ -12,6 +12,7 @@ import {
   fileUploadAccept,
   fileUploadEntries,
   fileUploadPaths,
+  fileUploadRoom,
   insertUploadedFile,
   moveRepeaterItem,
   panelUploadOptions,
@@ -83,6 +84,8 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
   const [brokenPreviews, setBrokenPreviews] = useState<ReadonlySet<string>>(() => new Set())
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragPath, setDragPath] = useState<string | null>(null)
+  // Files past `maxFiles()` were left out of the last pick, drop or paste.
+  const [overLimit, setOverLimit] = useState(false)
   // The image open in the editor (`imageEditor()`), one at a time.
   const [editing, setEditing] = useState<ImageEditRequest | null>(null)
   const editImage = (file: File) =>
@@ -109,7 +112,7 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
   const paths = fileUploadPaths(value)
   const files: LocalFile[] = fileUploadEntries(paths, component.files, uploaded)
   const maxFiles = component.multiple ? (component.maxFiles ?? Infinity) : 1
-  const canAddMore = files.length + uploading.length < maxFiles
+  const canAddMore = fileUploadRoom(maxFiles, files.length, uploading) > 0
 
   const commit = (next: string[]) => setValue(component.multiple ? next : (next[0] ?? null))
 
@@ -120,9 +123,13 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
       return
     }
 
-    const accepted = Array.from(list).slice(
-      0,
-      Math.max(0, maxFiles - files.length - uploading.length),
+    setOverLimit(false)
+    // `maxFiles()`: a file takes a place once it passes the size checks, so a rejected one
+    // leaves room for the next; files past the limit are left out and the field says so.
+    let room = fileUploadRoom(
+      maxFiles,
+      fileUploadPaths(store.getValue<string | string[] | null>(component.statePath, null)).length,
+      uploadingStore.get(),
     )
 
     // `maxParallelUploads()`: files are prepared (edited, resized) one by one and then
@@ -130,7 +137,12 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
     const limit = concurrencyLimiter(component.maxParallelUploads ?? 1)
     const queued: Promise<void>[] = []
 
-    for (const [position, picked] of accepted.entries()) {
+    for (const [position, picked] of Array.from(list).entries()) {
+      if (room <= 0) {
+        setOverLimit(true)
+        continue
+      }
+
       let original = picked
       const edit = Boolean(component.imageEditor && canEditImage(picked))
 
@@ -147,6 +159,7 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
 
       if (!file) continue
 
+      room--
       const local = pendingFile(file, position)
       setUploading((state) => [...state, local])
 
@@ -392,6 +405,8 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
         className={cn(circle && 'rounded-full shadow')}
         aria-label={t('file_upload.remove', { name: file.name }, 'Remove :name')}
         onClick={() => {
+          setOverLimit(false)
+
           if (file.error || file.progress !== undefined) {
             releasePreview(file.preview)
             store.forgetFailedUpload(file.path)
@@ -570,6 +585,16 @@ export function FileUploadField({ component }: { component: FileUploadSchema }) 
               </li>
             ))}
           </ul>
+        )}
+        {overLimit && (
+          <p data-slot="file-upload-limit" role="alert" className="text-destructive text-sm">
+            {choice(
+              'form.max_files',
+              maxFiles,
+              {},
+              'You can upload up to :count file.|You can upload up to :count files.',
+            )}
+          </p>
         )}
         {canAddMore && !locked && (
           <div

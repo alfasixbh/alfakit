@@ -190,6 +190,7 @@ return [
         'file_too_small' => 'Este arquivo é muito pequeno.',
         'upload_not_saved' => 'Um arquivo não foi enviado. Remova-o ou envie-o novamente antes de salvar.',
         'min_files' => 'Pelo menos :count arquivo|Pelo menos :count arquivos',
+        'max_files' => 'Você pode enviar até :count arquivo.|Você pode enviar até :count arquivos.',
         'clone' => 'Duplicar',
         'remove_row' => 'Remover linha',
         'pick_color' => 'Escolher uma cor',
