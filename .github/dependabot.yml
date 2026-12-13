@@ -21,6 +21,10 @@ updates:
       # 4.2 adds whitespace inside inline Svelte elements, which changes rendered text.
       - dependency-name: prettier-plugin-svelte
         versions: ['>=4.2.0']
+      # 2.12 breaks right-to-left dropdown submenus (they re-render under the pointer) and
+      # opens popovers late; the Vue end-to-end suite fails on both.
+      - dependency-name: reka-ui
+        versions: ['>=2.12.0']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

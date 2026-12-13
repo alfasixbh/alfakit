@@ -131,11 +131,11 @@ describe('select column messages', () => {
     const wrapper = mountCell()
 
     await wrapper.find('[role="combobox"][aria-label="Status"]').trigger('click')
+    await nextTick()
 
-    // reka-ui mounts the popover content a few ticks after the click.
-    const input = await vi.waitUntil(() =>
-      document.body.querySelector<HTMLInputElement>('input[placeholder="Find a status"]'),
-    )
+    const input = document.body.querySelector<HTMLInputElement>(
+      'input[placeholder="Find a status"]',
+    )!
     input.value = 'zzz'
     input.dispatchEvent(new Event('input'))
     await nextTick()

@@ -323,9 +323,9 @@ describe('select column combobox', () => {
     expect(trigger.find('b').text()).toBe('Ada')
 
     await trigger.trigger('click')
-    // reka-ui mounts the popover content a few ticks after the click.
-    await vi.waitFor(() => expect(option('Grace')).toBeDefined())
+    await nextTick()
     expect(option('Alan')).toBeUndefined()
+    expect(option('Grace')).toBeDefined()
 
     const input = document.body.querySelector<HTMLInputElement>(
       'input[placeholder="Type to search…"]',
