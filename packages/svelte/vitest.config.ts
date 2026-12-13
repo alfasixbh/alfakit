@@ -17,5 +17,11 @@ export default defineConfig({
     setupFiles: ['tests/setup.ts'],
     globalSetup: ['tests/ssr-global-setup.ts'],
     include: ['tests/**/*.test.ts'],
+    // Since Vitest 5.1 these Svelte libraries are no longer inlined by default, so Node would get their .svelte files.
+    server: {
+      deps: {
+        inline: [/svelte/, 'bits-ui'],
+      },
+    },
   },
 })

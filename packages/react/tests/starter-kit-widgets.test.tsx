@@ -107,7 +107,7 @@ const toasters = () => document.querySelectorAll('section[aria-label^="Notificat
 const bellLoaded = () =>
   waitFor(() =>
     expect(
-      screen.getByRole('button', { name: 'Notifications' }).getAttribute('aria-haspopup'),
+      screen.getByRole('button', { name: /^Notifications\b/ }).getAttribute('aria-haspopup'),
     ).toBe('dialog'),
   )
 
@@ -248,7 +248,7 @@ describe('starter kit header components', () => {
   it('shows the unread count straight away and the notifications once loaded', async () => {
     render(<AlfakitNotifications />)
 
-    const bell = screen.getByRole('button', { name: 'Notifications' })
+    const bell = screen.getByRole('button', { name: /^Notifications\b/ })
     expect(within(bell).getByText('2')).toBeInTheDocument()
 
     // The loaded menu keeps the count from the shared prop.
@@ -257,12 +257,12 @@ describe('starter kit header components', () => {
     )
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Notifications' }).getAttribute('aria-haspopup'),
+        screen.getByRole('button', { name: /^Notifications\b/ }).getAttribute('aria-haspopup'),
       ).toBe('dialog'),
     )
     expect(screen.getByText('2')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Notifications\b/ }))
 
     expect(await screen.findByText('Order shipped')).toBeInTheDocument()
   })

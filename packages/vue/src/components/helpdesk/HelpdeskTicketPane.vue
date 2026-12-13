@@ -79,8 +79,7 @@ const fileSize = (bytes: number | null | undefined) =>
         <h2 class="truncate text-base font-semibold">
           <span class="text-muted-foreground me-1.5 font-normal tabular-nums">{{
             props.ticket.reference
-          }}</span
-          >{{ props.ticket.subject }}
+          }}</span>{{ props.ticket.subject }}
         </h2>
         <p class="text-muted-foreground truncate text-xs">
           {{ props.ticket.requester.name

@@ -10,6 +10,21 @@ updates:
     schedule: { interval: weekly }
     groups:
       npm: { patterns: ['*'] }
+    ignore:
+      # TypeScript 7 drops the JS compiler API that typescript-eslint, vue-tsc and
+      # svelte-package still need.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # @fullcalendar/core 7 ships before the daygrid/timegrid/list/interaction plugins do.
+      - dependency-name: '@fullcalendar/*'
+        update-types: ['version-update:semver-major']
+      # 4.2 adds whitespace inside inline Svelte elements, which changes rendered text.
+      - dependency-name: prettier-plugin-svelte
+        versions: ['>=4.2.0']
+      # 2.12 breaks right-to-left dropdown submenus (they re-render under the pointer) and
+      # opens popovers late; the Vue end-to-end suite fails on both.
+      - dependency-name: reka-ui
+        versions: ['>=2.12.0']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

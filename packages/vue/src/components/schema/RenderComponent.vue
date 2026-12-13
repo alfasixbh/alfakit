@@ -50,8 +50,8 @@ const viewProps = computed(() =>
       cn('border-destructive/40 text-destructive rounded-md border border-dashed p-3 text-xs', span)
     "
   >
-    Unknown component type <code class="font-mono">{{ type }}</code
-    >. Register it with <code class="font-mono">createAlfakit({ components })</code>.
+    Unknown component type <code class="font-mono">{{ type }}</code>. Register it with
+    <code class="font-mono">createAlfakit({ components })</code>.
   </div>
   <div
     v-else

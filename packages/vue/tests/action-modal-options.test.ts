@@ -291,14 +291,18 @@ describe('notifications and widgets', () => {
     const wrapper = mountWithAlfakit(() => h(Provider))
     await flush()
 
-    const bell = () => document.body.querySelector('button[aria-label^="Notifications"]')
+    // The visible count badge; the bell's accessible name adds "Notifications" and "unread".
+    const badge = () =>
+      document.body
+        .querySelector('button[data-slot="notifications-trigger"] > span.bg-primary')
+        ?.firstChild?.textContent?.trim() ?? ''
 
-    expect(bell()?.textContent?.trim()).toBe('1')
+    expect(badge()).toBe('1')
 
     current.value = { ...panel, databaseNotifications: { unreadCount: 0 } }
     await settle()
 
-    expect(bell()?.textContent?.trim()).toBe('')
+    expect(badge()).toBe('')
 
     wrapper.unmount()
   })

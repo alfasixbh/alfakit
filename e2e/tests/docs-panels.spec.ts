@@ -541,7 +541,7 @@ test.describe('docs: panels', () => {
   test('database notifications open from the bell with their actions', async ({ page }) => {
     await page.goto('/admin')
 
-    const bell = page.getByRole('button', { name: 'Notifications', exact: true })
+    const bell = page.getByRole('button', { name: /^Notifications( |$)/ })
 
     // The unread count.
     await expect(bell).toContainText(/\d/)

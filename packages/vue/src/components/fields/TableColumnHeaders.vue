@@ -26,7 +26,11 @@ const widthStyle = (width?: string | null) =>
       )
     "
   >
-    <span :class="cn(column.hiddenLabel && 'sr-only')">{{ column.label }}</span
-    ><span v-if="column.required" class="text-destructive ms-0.5" aria-hidden="true">*</span>
+    <span :class="cn(column.hiddenLabel && 'sr-only')">{{ column.label }}</span><span
+      v-if="column.required"
+      class="text-destructive ms-0.5"
+      aria-hidden="true"
+      >*</span
+    >
   </th>
 </template>
