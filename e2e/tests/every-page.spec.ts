@@ -24,6 +24,15 @@ function watch(page: Page): Problems {
 
     problems.errors.push(`console: ${text.slice(0, 300)}`)
   })
+  // Says why a request failed (refused, reset, timed out), which the console's "Failed to load
+  // resource" line does not; a request the page itself cancelled while leaving is no failure.
+  page.on('requestfailed', (request) => {
+    const reason = request.failure()?.errorText ?? 'unknown'
+
+    if (reason === 'net::ERR_ABORTED') return
+
+    problems.errors.push(`request failed (${reason}): ${request.url()}`)
+  })
   page.on('response', (response) => {
     const url = response.url()
     const status = response.status()
