@@ -98,7 +98,7 @@
     "@fullcalendar/list": "^6.1.22",
     "@fullcalendar/timegrid": "^6.1.22",
     "@internationalized/date": "^3.12.4",
-    "@lucide/svelte": "^1.88.0",
+    "@lucide/svelte": "^1.89.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/extension-link": "^3.35.2",
@@ -124,11 +124,11 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.1.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^5.9.0",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "publishConfig": {
