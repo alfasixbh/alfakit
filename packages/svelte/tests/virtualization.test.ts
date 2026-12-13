@@ -165,8 +165,8 @@ describe('virtualised repeater', () => {
     await fireEvent.click(
       container.querySelector('li[data-index="0"] button[aria-label="Collapse"]')!,
     )
-    await tick()
-    expect(hidden(0)).toBe(true)
+    // bits-ui hides closed content once its exit transition settles, a frame after the click.
+    await vi.waitFor(() => expect(hidden(0)).toBe(true))
     expect(hidden(1)).toBe(false)
 
     await fireEvent.click(
@@ -177,7 +177,7 @@ describe('virtualised repeater', () => {
     expect(items[0]!.name).toBe('Item 2')
     expect(items[1]!.name).toBe('Item 1')
     // The collapsed flag travelled with its item.
-    expect(hidden(1)).toBe(true)
+    await vi.waitFor(() => expect(hidden(1)).toBe(true))
     expect(hidden(0)).toBe(false)
 
     await fireEvent.click(
