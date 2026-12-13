@@ -171,16 +171,18 @@ export function NotificationsMenu({ variant = 'topbar' }: NotificationsMenuProps
             variant="ghost"
             size="icon"
             className="relative"
-            aria-label={t('notifications', {}, 'Notifications')}
             data-slot="notifications-trigger"
           >
             <Icon
               name="alfakit::panels.topbar.open-database-notifications-button"
               fallback={BellIcon}
             />
+            {/* Text, not aria-label, so the accessible name also carries the visible count. */}
+            <span className="sr-only">{t('notifications', {}, 'Notifications')}</span>{' '}
             {state.unreadCount > 0 && (
               <span className="bg-primary text-primary-foreground absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium">
                 {unreadCountLabel(state.unreadCount, (value) => format.number(value))}
+                <span className="sr-only"> {t('unread_notifications', {}, 'unread')}</span>
               </span>
             )}
           </Button>

@@ -153,16 +153,18 @@ async function togglePush() {
         size="icon"
         class="relative"
         data-slot="notifications-trigger"
-        :aria-label="t('notifications', {}, 'Notifications')"
       >
         <Icon
           name="alfakit::panels.topbar.open-database-notifications-button"
           :fallback="BellIcon"
         />
+        <!-- Text, not aria-label, so the accessible name also carries the visible count. -->
+        <span class="sr-only">{{ t('notifications', {}, 'Notifications') }}</span>{{ ' ' }}
         <span
           v-if="state.unreadCount > 0"
           class="bg-primary text-primary-foreground absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium"
-          >{{ unreadCountLabel(state.unreadCount, (value) => format.number(value)) }}</span
+          >{{ unreadCountLabel(state.unreadCount, (value) => format.number(value))
+          }}<span class="sr-only"> {{ t('unread_notifications', {}, 'unread') }}</span></span
         >
       </Button>
     </PopoverTrigger>

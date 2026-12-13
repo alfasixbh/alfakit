@@ -249,13 +249,17 @@ describe('notifications and widgets', () => {
 
   it('follows the unread count of each page visit (another user after impersonating)', async () => {
     const { rerender } = render(NotificationsCountHarness, { props: { count: 1 } })
-    const bell = () => document.body.querySelector('button[aria-label^="Notifications"]')
+    // The visible count badge; the bell's accessible name adds "Notifications" and "unread".
+    const badge = () =>
+      document.body
+        .querySelector('button[data-slot="notifications-trigger"] > span.bg-primary')
+        ?.firstChild?.textContent?.trim() ?? ''
 
-    await waitFor(() => expect(bell()?.textContent?.trim()).toBe('1'))
+    await waitFor(() => expect(badge()).toBe('1'))
 
     await rerender({ count: 0 })
 
-    await waitFor(() => expect(bell()?.textContent?.trim()).toBe(''))
+    await waitFor(() => expect(badge()).toBe(''))
   })
 
   it('shows a stat placeholder for an empty value', () => {

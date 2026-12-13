@@ -117,7 +117,7 @@ const bellLoaded = () =>
   until(
     () =>
       document
-        .querySelector('button[aria-label="Notifications"]')
+        .querySelector('button[data-slot="notifications-trigger"]')
         ?.getAttribute('aria-haspopup') === 'dialog',
   )
 
@@ -270,9 +270,9 @@ describe('starter kit header components', () => {
 
   it('shows the unread count straight away and the notifications once loaded', async () => {
     const wrapper = mount(AlfakitNotifications, { attachTo: document.body })
-    const bell = () => wrapper.find('button[aria-label="Notifications"]')
+    const bell = () => wrapper.find('button[data-slot="notifications-trigger"]')
 
-    expect(bell().text()).toBe('2')
+    expect(bell().find('span.bg-primary').text()).toBe('2')
 
     await until(() => bell().attributes('aria-haspopup') === 'dialog')
     expect(bell().text()).toContain('2')

@@ -87,7 +87,7 @@ const toasters = () => document.querySelectorAll('section[aria-label^="Notificat
 
 const bellLoaded = () =>
   waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Notifications' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Notifications\b/ })).toHaveAttribute(
       'aria-haspopup',
       'dialog',
     ),
@@ -203,18 +203,18 @@ describe('starter kit header components', () => {
     render(AlfakitNotifications)
 
     expect(
-      within(screen.getByRole('button', { name: 'Notifications' })).getByText('2'),
+      within(screen.getByRole('button', { name: /^Notifications\b/ })).getByText('2'),
     ).toBeInTheDocument()
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Notifications' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: /^Notifications\b/ })).toHaveAttribute(
         'aria-haspopup',
         'dialog',
       ),
     )
     expect(screen.getByText('2')).toBeInTheDocument()
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Notifications' }))
+    await fireEvent.click(screen.getByRole('button', { name: /^Notifications\b/ }))
 
     expect(await screen.findByText('Order shipped')).toBeInTheDocument()
   })

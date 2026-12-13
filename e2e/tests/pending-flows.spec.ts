@@ -216,7 +216,7 @@ test.describe('comments: mentions (docs: plugins/comments)', () => {
       await signIn(theirs, email)
       await expect(theirs).toHaveURL(/\/admin(\/)?$/)
 
-      const bell = theirs.getByRole('button', { name: 'Notifications', exact: true })
+      const bell = theirs.getByRole('button', { name: /^Notifications( |$)/ })
 
       await expect(bell).toContainText('1')
       await bell.click()
