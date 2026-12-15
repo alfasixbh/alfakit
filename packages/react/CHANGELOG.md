@@ -1,5 +1,15 @@
 # @alfakit/react
 
+## 0.2.20
+
+### Patch Changes
+
+- `MoneyInput` keeps the selection and caret when it is focused, so editing an existing amount no longer saves a wrong number.
+- A built-in `Error` page (`AlfakitErrorPage`) is used when the application passes none to `createAlfakit({ pages })`, so a 403 or 404 page from the server is shown instead of an exception.
+- An action modal no longer crashes the page when the server answers the action with such an `Error` page.
+- Updated dependencies
+  - @alfakit/core@0.2.20
+
 ## 0.2.19
 
 ### Patch Changes

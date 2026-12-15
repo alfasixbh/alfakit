@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-15
+
+### Upgrading from 0.2.19
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.20`, then rebuild your assets. Nothing in your code changes.
+
 ### Fixed
 
 - `MoneyInput` could save a wrong amount when an existing amount was edited. Focusing the field rewrote its text without trailing zeros ("8.10" became "8.1", "1.00" became "1"), which threw away the selection Tab or `fill()` had just made, so typing was appended: "3.10" typed over "8.10" gave "8.13.10", and `fill('2.75')` over "1.00" saved 12.75. While focused, the field now shows the amount with the currency's decimals and without grouping ("1234.50"), so for most amounts focusing changes nothing. When the text does change (grouped amounts), the input keeps a whole-value selection and keeps the caret beside the same digit. The same in the React, Vue and Svelte renderers (`moneyEditText()` and `applyMoneyEditText()` in `@alfakit/core`).
@@ -15,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - New translation keys `ui.error_page_message` and `ui.error_page_back`, in English and every language pack.
+- Docs for Laravel Rust and Laravel Go, after a docs-only beta test of both ports: where to get the Laravel CLI, quick starts with a migration, signatures, unique values, money storage, casts, bulk actions, uploads, complete test files and custom widget components; `llms.txt` starts with the Rust and Go sections, and `/llms-rust.txt`, `/llms-go.txt`, `/rust.md` and `/go.md` serve each port on its own.
 - Rust docs (Infolists and layout): collapsed sections and the active tab survive a refresh only with `persist_collapsed()` / `persist_tab()` / `persist_tab_in_query_string()`, as in PHP; the page said they always did.
 
 ## [0.2.19] - 2026-12-15
@@ -1889,7 +1896,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.19...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.20...HEAD
+[0.2.20]: https://github.com/alfasixbh/alfakit/compare/v0.2.19...v0.2.20
 [0.2.19]: https://github.com/alfasixbh/alfakit/compare/v0.2.18...v0.2.19
 [0.2.18]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...v0.2.18
 [0.2.17]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...v0.2.17

@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.20
+
+### Patch Changes
+
+- `moneyEditText()`, `moneyDisplayText()` and `applyMoneyEditText()` for the money input, and the helpers behind the renderers' built-in `Error` page.
+
 ## 0.2.19
 
 ### Patch Changes
