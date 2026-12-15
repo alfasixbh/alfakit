@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Deze pagina is verlopen.',
     'page_expired_body' => 'Je wijzigingen zijn niet opgeslagen. Kopieer wat je nodig hebt en laad de pagina daarna opnieuw.',
     'page_expired_reload' => 'Opnieuw laden',
+    'error_page_message' => 'De pagina kon niet worden weergegeven.',
+    'error_page_back' => 'Terug naar het dashboard',
     'exit_fullscreen' => 'Afsluiten',
     'widget_not_registered' => 'Widgetcomponent :component is niet geregistreerd.',
     'widget_failed' => 'Deze widget kon niet worden geladen.',

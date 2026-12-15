@@ -45,6 +45,7 @@ Environment variables: `E2E_REACT_URL`, `E2E_VUE_URL`, `E2E_SVELTE_URL` (base UR
 | `theme.spec.ts`           | Theme switch (playground picker) and dark mode toggle                                                           |
 | `locale.spec.ts`          | Switch to Arabic (RTL, `dir="rtl"`) and back                                                                    |
 | `contact.spec.ts`         | Standalone `/contact` form outside the panel: validation, live field, submit                                    |
+| `money-input.spec.ts`     | Editing a money amount (Tab, a click at the end, `fill()`) saves what was typed; the built-in `Error` page      |
 | `a11y.spec.ts`            | axe-core WCAG 2.1 A/AA (with colour contrast) on the main pages                                                 |
 | `every-page.spec.ts`      | Every sidebar page and each resource's create, edit and view page opens with no browser error                   |
 | `docs-forms.spec.ts`      | Field types, repeaters, builders, editors, uploads and validation from the forms docs                           |

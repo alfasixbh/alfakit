@@ -1,5 +1,10 @@
 <script lang="ts">
-  import type { MoneyInputSchema } from '@alfakit/core'
+  import {
+    applyMoneyEditText,
+    moneyDisplayText,
+    moneyEditText,
+    type MoneyInputSchema,
+  } from '@alfakit/core'
   import { useFormatter } from '../../context.svelte'
   import Icon from '../../lib/Icon.svelte'
   import { cn } from '../../lib/utils'
@@ -21,19 +26,7 @@
   let draft = $state<string | null>(null)
 
   const affixes = $derived(format.current.currencyAffixes(component.currency))
-  const amount = $derived(
-    field.value === null || field.value === undefined || field.value === ''
-      ? null
-      : Number(field.value),
-  )
-  const display = $derived(
-    amount === null || Number.isNaN(amount)
-      ? String(field.value ?? '')
-      : format.current.number(amount, {
-          minimumFractionDigits: component.decimals,
-          maximumFractionDigits: component.decimals,
-        }),
-  )
+  const display = $derived(moneyDisplayText(format.current, field.value, component.decimals))
   const start = $derived([component.prefix, affixes.prefix].filter(Boolean).join(' '))
   const end = $derived([affixes.suffix, component.suffix].filter(Boolean).join(' '))
 
@@ -51,14 +44,12 @@
     field.setValue(parsed === null ? text : parsed.toFixed(component.decimals))
   }
 
-  const onfocus = () => {
-    draft =
-      amount === null || Number.isNaN(amount)
-        ? String(field.value ?? '')
-        : format.current.number(amount, {
-            useGrouping: false,
-            maximumFractionDigits: component.decimals,
-          })
+  // The edit text (no grouping, the currency's decimals) is written on the input itself, so
+  // Tab's selection, a click's caret and a `select()` survive the render.
+  const onfocus = (event: FocusEvent & { currentTarget: HTMLInputElement }) => {
+    const text = moneyEditText(format.current, field.value, component.decimals)
+    applyMoneyEditText(event.currentTarget, text)
+    draft = text
   }
 
   const oninput = (event: Event & { currentTarget: HTMLInputElement }) => {

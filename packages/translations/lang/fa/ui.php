@@ -58,6 +58,8 @@ return [
     'page_expired' => 'این صفحه منقضی شده است.',
     'page_expired_body' => 'تغییرات شما ذخیره نشده است. آنچه لازم دارید را کپی کنید و سپس صفحه را دوباره بارگذاری کنید.',
     'page_expired_reload' => 'بارگذاری مجدد',
+    'error_page_message' => 'نمایش صفحه ممکن نشد.',
+    'error_page_back' => 'بازگشت به داشبورد',
     'exit_fullscreen' => 'خروج',
     'widget_not_registered' => 'مؤلفهٔ ابزارک :component ثبت نشده است.',
     'widget_failed' => 'این ابزارک بارگیری نشد.',

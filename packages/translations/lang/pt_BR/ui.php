@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Esta página expirou.',
     'page_expired_body' => 'Suas alterações não foram salvas. Copie o que precisar e recarregue a página para continuar.',
     'page_expired_reload' => 'Recarregar',
+    'error_page_message' => 'Não foi possível exibir a página.',
+    'error_page_back' => 'Voltar ao painel',
     'exit_fullscreen' => 'Sair',
     'widget_not_registered' => 'O componente de widget :component não está registrado.',
     'widget_failed' => 'Não foi possível carregar este widget.',

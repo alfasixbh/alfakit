@@ -45,7 +45,7 @@ Form::new().schema(schema![
 
 Every layout component takes `columns()`, `column_span()`, `column_span_full()`, `hidden()`, `hidden_when(|scope| ...)`, `visible_on([Operation::Edit])`, `hidden_on([...])`, `extra_attributes()` and `key()`. Group, Section, Fieldset, Tab and Step take `state_path()` and `relationship()` to nest their fields' state.
 
-Keys are generated from each component's place in the tree (`section-0`, `tabs-0.tab-1`) as in PHP, so collapsed sections and active tabs survive a refresh. `defer_loading()` is accepted but the children are always sent with the page.
+Keys are generated from each component's place in the tree (`section-0`, `tabs-0.tab-1`) as in PHP. Remembering state across a refresh is opt-in, as in PHP: `Section::make(..).collapsible().persist_collapsed()` keeps a section open or closed in local storage, `Tabs::make(..).persist_tab("local")` (or `"session"`) remembers the active tab, and `persist_tab_in_query_string("tab")` puts it in the URL. Set `id()` when headings repeat, since the storage key comes from it. `defer_loading()` is accepted but the children are always sent with the page.
 
 ### Tabs and wizards
 

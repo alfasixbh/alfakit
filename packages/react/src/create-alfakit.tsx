@@ -1,5 +1,6 @@
 import {
   ActionRunner,
+  ERROR_PAGE_COMPONENT,
   PANEL_TOAST_OFFSET,
   Translator,
   applyDocumentLocale,
@@ -17,6 +18,7 @@ import {
   overlayPlacementDirection,
   registerRichEditorExtensions,
   reloadOnExpiredPage,
+  rememberPanelUrl,
   resolveRequestErrorNotification,
   resolveToastPosition,
   setIconAliases,
@@ -53,6 +55,7 @@ import { AlfakitProvider, useAlfakit, type AlfakitContextValue, type AnyComponen
 import { panelLayouts } from './layouts/panel-layouts'
 import { discoverComponents } from './lib/discovery'
 import { preloadIcons } from './lib/icons'
+import { AlfakitErrorPage } from './pages/error-page'
 import { AlfakitPage, PanelLayoutHost } from './pages/page'
 import { builtInComponents, createDefaultRegistry } from './registry'
 import { claimToaster } from './standalone/toaster-claims'
@@ -166,6 +169,9 @@ export function bootAlfakit(
     .registerMany(options.components ?? {})
   const pages: Record<string, AnyComponent> = {
     'Alfakit/Page': AlfakitPage,
+    // Servers that answer errors with an Inertia `Error` page (the Rust and Go ports) get a
+    // built-in one; an `Error` page passed in `pages` wins.
+    [ERROR_PAGE_COMPONENT]: AlfakitErrorPage,
     ...discovered.pages,
     ...options.pages,
   }
@@ -224,6 +230,7 @@ export function bootAlfakit(
 
     if (context === browserContext) {
       currentPanel = panel
+      rememberPanelUrl(panel.url)
       currentErrorNotifications = effectiveErrorNotifications(panel, props.page)
       setRequestTimeout(panel.requestTimeout)
     }

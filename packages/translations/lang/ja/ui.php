@@ -58,6 +58,8 @@ return [
     'page_expired' => 'このページの有効期限が切れました。',
     'page_expired_body' => '変更は保存されていません。必要な内容をコピーしてから、ページを再読み込みしてください。',
     'page_expired_reload' => '再読み込み',
+    'error_page_message' => 'ページを表示できませんでした。',
+    'error_page_back' => 'ダッシュボードに戻る',
     'exit_fullscreen' => '終了',
     'widget_not_registered' => 'ウィジェットコンポーネント :component は登録されていません。',
     'widget_failed' => 'このウィジェットを読み込めませんでした。',

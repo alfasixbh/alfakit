@@ -92,6 +92,10 @@ const NO_FORM = { get: () => null, subscribe: () => () => {} }
 export function ActionModals() {
   const runner = useActionRunner()
   const { modals } = useStore(runner.store)
+  // Undefined on a page without the panel's props, such as an `Error` page a server sent in
+  // answer to the action: the open modal closes once the visit finishes, and is not drawn
+  // over that page in the meantime.
+  const panel = usePanel() as ReturnType<typeof usePanel> | undefined
 
   // Notifications from JSON responses (a modal `mountUsing()` cancelled, field actions).
   useEffect(() => {
@@ -99,6 +103,8 @@ export function ActionModals() {
 
     return () => runner.setNotificationHandler(undefined)
   }, [runner])
+
+  if (!panel) return null
 
   return (
     <>

@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Cette page a expiré.',
     'page_expired_body' => 'Vos modifications ne sont pas enregistrées. Copiez ce dont vous avez besoin, puis rechargez la page pour continuer.',
     'page_expired_reload' => 'Recharger',
+    'error_page_message' => 'La page n’a pas pu être affichée.',
+    'error_page_back' => 'Retour au tableau de bord',
     'exit_fullscreen' => 'Quitter',
     'widget_not_registered' => 'Le composant de widget :component n’est pas enregistré.',
     'widget_failed' => 'Ce widget n’a pas pu être chargé.',

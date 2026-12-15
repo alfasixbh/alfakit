@@ -1,3 +1,4 @@
+export { default as AlfakitErrorPage } from './AlfakitErrorPage.vue'
 export { default as AlfakitPage } from './AlfakitPage.vue'
 export { default as ContentBlockRenderer } from './ContentBlockRenderer.vue'
 export { default as PageContent } from './PageContent.vue'

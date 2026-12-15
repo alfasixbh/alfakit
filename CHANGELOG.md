@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `MoneyInput` could save a wrong amount when an existing amount was edited. Focusing the field rewrote its text without trailing zeros ("8.10" became "8.1", "1.00" became "1"), which threw away the selection Tab or `fill()` had just made, so typing was appended: "3.10" typed over "8.10" gave "8.13.10", and `fill('2.75')` over "1.00" saved 12.75. While focused, the field now shows the amount with the currency's decimals and without grouping ("1234.50"), so for most amounts focusing changes nothing. When the text does change (grouped amounts), the input keeps a whole-value selection and keeps the caret beside the same digit. The same in the React, Vue and Svelte renderers (`moneyEditText()` and `applyMoneyEditText()` in `@alfakit/core`).
+- A server that answers a visit or an action with an Inertia page named `Error` (`{ error: { status, message } }`, as the Rust and Go ports do for 403 and 404) showed nothing when the application had not passed an `Error` page to `createAlfakit({ pages })`: the renderer threw "page component "Error" is not registered". Each renderer now has a built-in `Error` page (the status, the server's message and a "Back to the dashboard" link, translated, right-to-left aware), exported as `AlfakitErrorPage`; an `Error` page of the application's own still wins. PHP panels are unchanged: they answer errors with error notifications, not an `Error` page.
+- React: an action modal that was still open when the server answered the action with a page without the panel's props (such as that `Error` page) crashed the page while drawing the modal once more. It is no longer drawn over such a page.
+
+### Changed
+
+- New translation keys `ui.error_page_message` and `ui.error_page_back`, in English and every language pack.
+- Rust docs (Infolists and layout): collapsed sections and the active tab survive a refresh only with `persist_collapsed()` / `persist_tab()` / `persist_tab_in_query_string()`, as in PHP; the page said they always did.
+
 ## [0.2.19] - 2026-12-15
 
 ### Upgrading from 0.2.18
