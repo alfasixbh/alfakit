@@ -54,7 +54,7 @@ Every column takes `label()`, `sortable()`, `searchable()`, `toggleable()`, `tog
 
 `TextColumn` formats with `date()`, `date_time()`, `time()`, `since()`, `date_format("d/m/Y")`, `timezone()`, `money("EUR")`, `numeric()`, `decimal_places(2)`, `prefix()`, `suffix()`, `markdown()`, `html()`, `bulleted()`, `list_with_line_breaks()` and `format_state_using()`. Dates, numbers and money follow the request's language and the panel's `currency()` and `timezone()`, or the column's own `locale()`, `money("EUR")` and `timezone()`; `money("")` is the panel's currency.
 
-Editable columns save through the source on change; `rule(|| …)` validates, `disabled_when()` locks rows, and `update_state_using()` saves another way. Saving needs the `Update` ability (see [authorization](resources#authorization)).
+Editable columns save through the source on change; `rule(|| …)` validates, `disabled_when()` locks rows, and `update_state_using()` saves another way. Saving needs the `Update` ability (see [authorization](resources#authorization)): the cells are disabled on the rows whose record the user may not update, and the Reorder button is hidden when the user may not update.
 
 Not ported: `ViewColumn`, column layouts (`Split`, `Stack`, `Panel`, `Grid`), `ColumnGroup` and relationship aggregates (`counts()`, `sum()`; return them from your data source as attributes instead).
 
@@ -70,7 +70,7 @@ Not ported: `ViewColumn`, column layouts (`Split`, `Stack`, `Panel`, `Grid`), `C
 A custom filter returns `Constraint`s; they apply only while it is active:
 
 ```rust
-use alfakit::source::Operator;
+use alfakit::prelude::*; // includes Operator (also at alfakit::source::Operator)
 use serde_json::json;
 
 Filter::make("featured")
@@ -81,7 +81,7 @@ Filter::make("expensive")
     .query(|_state| vec![Constraint::Compare("price".into(), Operator::GreaterThan, json!(100))]),
 ```
 
-`Constraint` has `Equals`, `In`, `Search`, `Null`, `NotNull`, `Compare(column, Operator, value)`, `All`, `Any`, `Not`, `Has` (a related record exists) and `Custom` (any change to the query builder). `Operator` is not in the prelude: import it from `alfakit::source` (`NotEquals`, `LessThan`, `LessThanOrEquals`, `GreaterThan`, `GreaterThanOrEquals`). The table places its filters with `filters_layout()`, `filters_form_columns()` and `defer_filters()`. The PHP query builder filter and its constraints are not ported.
+`Constraint` has `Equals`, `In`, `Search`, `Null`, `NotNull`, `Compare(column, Operator, value)`, `All`, `Any`, `Not`, `Has` (a related record exists) and `Custom` (any change to the query builder). `Operator` is in the prelude (and at `alfakit::source::Operator`): `NotEquals`, `LessThan`, `LessThanOrEquals`, `GreaterThan`, `GreaterThanOrEquals`. The table places its filters with `filters_layout()`, `filters_form_columns()` and `defer_filters()`. The PHP query builder filter and its constraints are not ported.
 
 ## Search, sort and pagination
 
@@ -123,7 +123,7 @@ Table::new()
     ])
 ```
 
-A bulk action of your own is `BulkAction::make(name)` (or `Action::make(name).bulk()`). A plain `Action::make()` in `bulk_actions()` shows a button but is not found when clicked (404). Its handler receives the selected records in `call.records`:
+A bulk action of your own is `BulkAction::make(name)` (or `Action::make(name).bulk()`); a plain `Action::make()` given to `bulk_actions()` or `grouped_bulk_actions()`, alone or in a group, runs as a bulk action too. Its handler receives the selected records in `call.records`:
 
 ```rust
 Table::new().bulk_actions([

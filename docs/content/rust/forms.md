@@ -84,11 +84,19 @@ use laravel::validation::Rule;
 TextInput::make("website").url().rule(|| Rule::starts_with(["https://"]))
 ```
 
-Messages are Laravel's in the request's language and name the field by its label (see [Validation messages](authentication#validation-messages)). Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. See the [PHP validation page](../forms/validation).
+Messages are Laravel's in the request's language and name the field by its label (see [Validation messages](authentication#validation-messages)). Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. A `NOT NULL`, unique, foreign key or check violation from the database during a save shows a danger notification ("The record could not be processed.") and keeps the form open with its values, instead of a server error; the error is still logged. Validate in the form to get a message on the field. See the [PHP validation page](../forms/validation).
 
 ### Unique values
 
-`unique()` is not ported. Use Laravel Rust's database rule with `named_rule()`, and skip the record being edited, which is in `scope.record` on the edit page (and `None` on the create page). Without the skip, saving a record unchanged fails with "has already been taken":
+`unique(table, column)` refuses a value that another row of `table` already has in `column`, with Laravel's "has already been taken" message on the field:
+
+```rust
+TextInput::make("slug").required().max_length(255).unique("posts", "slug"),
+```
+
+On the edit page the record being edited is ignored (by its `id`), so it saves with its own value, as PHP's `unique(ignoreRecord: true)`. The value is compared as text. In action modals (a table row's Edit action, a relation manager's create and edit modals) the form is built in the page's scope, so there no record is ignored: editing a record in a modal with its own unchanged value is refused. `make:alfakit-resource --generate` writes `unique()` for text, email and URL columns that have a unique index.
+
+For a modal, another key column, a typed value or extra conditions, write the rule yourself with Laravel Rust's `Rule::unique_in` and `named_rule()`, and skip the record being edited, which is in `scope.record` on the edit page (and `None` on the create page):
 
 ```rust
 use alfakit::prelude::*;
@@ -108,7 +116,7 @@ fn form(&self, scope: &Scope) -> Form {
 }
 ```
 
-`unique_in::<T>(table, column)` names the column's type (`String` here). For a table keyed by text (a UUID), skip with `record.key_string()` instead of `as_i64()`. Without the rule, a duplicate reaches the database's unique index and the save fails with a server error instead of a message on the field. `exists_in::<T>(table, column)` checks the opposite.
+`unique_in::<T>(table, column)` names the column's type (`String` here). For a table keyed by text (a UUID), skip with `record.key_string()` instead of `as_i64()`. `exists_in::<T>(table, column)` checks the opposite. Without any unique rule, a duplicate reaches the database's unique index: the save is refused with a danger notification ("The record could not be processed.") and the form stays open with its values, but no message names the field.
 
 ## Reactivity
 
@@ -152,7 +160,7 @@ FileUpload::make("attachments")
 
 Other options: `avatar()`, `min_files()`, `min_size()`, `downloadable()`, `openable()`, `reorderable()`, `image_editor()`, `image_crop_aspect_ratio()`, `panel_layout()`. Without `disk()`, files go to the application's default disk (`FILESYSTEM_DISK`, `local` in the starter: `storage/app/private`), which the browser cannot load. `storeFileNamesIn()` and custom URL callbacks are not ported.
 
-Images that a page shows (previews in the form, `ImageColumn`, `ImageEntry`) need a public disk: use `.disk("public")`, whose files are served under `/storage` (`covers/photo.png` is `/storage/covers/photo.png`). `make:alfakit-resource --generate` writes `FileUpload::make("logo").image()` without a disk, so add `.disk("public")` to generated image fields. Keep private files (`attachments` above) on a private disk with `downloadable()`.
+Images that a page shows (previews in the form, `ImageColumn`, `ImageEntry`) need a public disk: use `.disk("public")`, whose files are served under `/storage` (`covers/photo.png` is `/storage/covers/photo.png`). `make:alfakit-resource --generate` writes `.disk("public")` on the image fields it generates. Keep private files (`attachments` above) on a private disk with `downloadable()`.
 
 ## Money
 

@@ -104,6 +104,7 @@ Other trait methods change the pages:
 - `header_actions(page, scope)`: the buttons above a page (`page` is `"list"`, `"edit"` or `"view"`); a "New post" button on the list by default. See [Actions](actions).
 - `header_widgets()` / `footer_widgets()`: widgets above or below the list's table. See [Widgets](widgets).
 - `relations()`: [relation managers](relation-managers) on the edit page.
+- `has_wizard(page)`: `true` when the form of the `"create"` or `"edit"` page is a `Wizard`, so the page's Create and Cancel (Save) buttons show only on its last step (`false` by default). See [Tabs and wizards](infolists-and-layout#tabs-and-wizards).
 
 ## Custom pages
 
