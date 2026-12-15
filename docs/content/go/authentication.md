@@ -6,7 +6,7 @@ php: panels/authentication
 
 # Authentication and languages in AlfaKit for Laravel Go
 
-A panel can serve its own authentication pages, so your application needs no sign-in page of its own. They are AlfaKit pages that post to the panel's action endpoint, and they use Laravel Go's session guard, password broker and mail. The PHP [Authentication](../panels/authentication) page explains the concepts in more depth. The panel `alfakit:install` writes has `Login()`; add the other pages to it as below.
+A panel can serve its own authentication pages, so your application needs no sign-in page of its own. They are AlfaKit pages that post to the panel's action endpoint, and they use Laravel Go's session guard, password broker and mail. The PHP [Authentication](../panels/authentication) page explains the concepts in more depth, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Panel) gives every Go signature. The panel `alfakit:install` writes has `Login()`; add the other pages to it as below.
 
 ## Authentication pages
 
@@ -32,18 +32,19 @@ Guests who open any other panel page are sent to the sign-in page, and come back
 
 ### Registration and profile
 
-Registration and the profile page call your code to write the user, so the panel works with any user model:
+Registration and the profile page call your code to write the user, so the panel works with any user model. In the panel's file (`admin/admin.go`, next to `Panel`):
 
 ```go
 import (
 	"context"
 
 	alfakit "github.com/alfasixbh/alfakit-go"
-	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
+
+	"app/models"
 )
 
 // register stores a new account from the registration page.
@@ -71,7 +72,7 @@ The data is validated before your function runs, and the email must be unique am
 
 ### Password reset and email verification
 
-`PasswordReset()` and `EmailVerification()` queue Laravel Go's own emails (`auth.ResetPasswordEmail`, `auth.VerificationEmail`), so run a queue worker (`./app queue:work`) to send them. To send links another way, use `PasswordResetUsing(send)` or `EmailVerificationUsing(send)` with a function `func(ctx context.Context, user alfakit.PanelUser, link string) error`.
+`PasswordReset()` and `EmailVerification()` queue Laravel Go's own emails (`auth.ResetPasswordEmail`, `auth.VerificationEmail`), so run a queue worker (`laravel queue:work`, `./app queue:work`, or `laravel dev`, which starts one) to send them. In development the starter's `.env` has `MAIL_MAILER=log`, so nothing is delivered: the email, with its link, is printed in the queue worker's log output. To send links another way, use `PasswordResetUsing(send)` or `EmailVerificationUsing(send)` with a function `func(ctx context.Context, user alfakit.PanelUser, link string) error`.
 
 Email verification reads the model's `EmailVerifiedAt` time (or an `EmailVerified` bool); a model with neither has nothing to verify.
 

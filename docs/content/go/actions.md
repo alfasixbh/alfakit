@@ -6,7 +6,7 @@ php: actions/overview
 
 # Actions in AlfaKit for Laravel Go
 
-An action is a button that runs a Go handler on the server, opens a URL, or opens a modal first (a confirmation or a form). The renderer posts it to the panel's action endpoint with the page's context token; authorisation, validation and the handler all run in Go. The PHP [Actions](../actions/overview) page explains the concepts in more depth.
+An action is a button that runs a Go handler on the server, opens a URL, or opens a modal first (a confirmation or a form). The renderer posts it to the panel's action endpoint with the page's context token; authorisation, validation and the handler all run in Go. The PHP [Actions](../actions/overview) page explains the concepts in more depth, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Action) gives every Go signature.
 
 ## A first action
 
@@ -62,6 +62,33 @@ alfakit.NewAction("notify").Label("Send a notification").Icon("bell").Button().
 		return alfakit.ActionResult{}, nil
 	})
 ```
+
+### Types in `call.Data`
+
+`call.Data` holds the validated values, keyed by field name, with these Go types when the form is filled in the panel (the renderer sends typed numbers as text; a number your own client posts as a JSON number arrives as `float64` in a `TextInput`):
+
+| Field                                                            | Go type in `call.Data`                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `TextInput`, `Textarea`, `ColorPicker`, single `Select`, `Radio` | `string`                                                                       |
+| `TextInput().Integer()`                                          | `int64`                                                                        |
+| `TextInput().Numeric()`                                          | `int64` for a whole number, else `float64`                                     |
+| `Toggle`, `Checkbox`                                             | `bool`                                                                         |
+| `Select().Multiple()`, `CheckboxList`, `TagsInput`               | `[]any` of `string`                                                            |
+| `MoneyInput`                                                     | `string` with the currency's decimals (`"12.50"`); `int64` with `MinorUnits()` |
+| `DatePicker`, `DateTimePicker`, `TimePicker`                     | `string` (`"2026-01-05"`, `"2026-01-05 10:30"`, `"09:15"`)                     |
+| `Slider`                                                         | `int64`                                                                        |
+| `KeyValue`                                                       | `map[string]any`                                                               |
+| `Repeater`                                                       | `[]any` of `map[string]any`                                                    |
+
+An empty field is `nil`. Assert the exact type: `call.Data["quantity"].(int)` is never true, and with the `v, _ :=` form it quietly gives `0`:
+
+```go
+quantity, _ := call.Data["quantity"].(int64) // TextInput("quantity").Integer()
+title, _ := call.Data["title"].(string)
+stock, _ := call.Record.Get("stock").(int64) // an integer column on SQLite
+```
+
+The record's own values are read with `call.Record.Get(name)` or `call.Record.Text(name)` (see [Records](resources#records)).
 
 `RequiresConfirmation()`, `ModalHeading`, `ModalIcon`, `ModalWidth`, `SlideOver()`, `ModalCancelActionLabel` and `CloseModalByClickingAway` shape the modal; see [Modals](../actions/modals).
 

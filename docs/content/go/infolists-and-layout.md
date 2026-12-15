@@ -6,7 +6,7 @@ php: infolists/overview
 
 # Infolists and layout in AlfaKit for Laravel Go
 
-Layout components arrange fields in forms and entries in infolists. An infolist shows a record read-only on the resource's view page. Both work as in PHP; see [Infolists](../infolists/overview) and [Form layout](../forms/layout) for the concepts.
+Layout components arrange fields in forms and entries in infolists. An infolist shows a record read-only on the resource's view page. Both work as in PHP; see [Infolists](../infolists/overview) and [Form layout](../forms/layout) for the concepts, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Infolist) for every Go signature.
 
 ## Layout components
 
@@ -69,7 +69,7 @@ func (Posts) Infolist(s *alfakit.Scope) *alfakit.Infolist {
 			alfakit.NewTextEntry("updated_at").Label("Updated").Since(),
 		).Icon("heroicon-o-document-text").Description("What readers see").Columns(3),
 		alfakit.NewSection("Body",
-			alfakit.NewTextEntry("body").HiddenLabel().Placeholder("Nothing written yet").Prose().ColumnSpanFull(),
+			alfakit.NewTextEntry("body").HiddenLabel().Placeholder("Nothing written yet").HTML().Prose().ColumnSpanFull(),
 		).Collapsible(),
 	)
 }
@@ -89,16 +89,16 @@ func statusColor(item alfakit.EntryItem) string {
 
 All 8 PHP entry types are ported:
 
-| Entry           | Constructor                               | Notable options                                                                                                                                                                  |
-| --------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TextEntry       | `NewTextEntry("title")`                   | `Badge`, `Color`, `ColorUsing`, `Icon`, `Weight`, `Size`, `Date`, `DateTime`, `Since`, `Money`, `Numeric`, `Limit`, `Words`, `Bulleted`, `Copyable`, `Prose`, `Prefix`, `Suffix` |
-| IconEntry       | `NewIconEntry("is_featured")`             | `Boolean`, `TrueIcon`, `FalseIcon`, `Icon`, `Color`                                                                                                                              |
-| ImageEntry      | `NewImageEntry("avatar")`                 | `Circular`, `Square`, `ImageSize`, `Stacked`, `DefaultImageURL`                                                                                                                  |
-| ColorEntry      | `NewColorEntry("color")`                  | `Copyable`, `Size`                                                                                                                                                               |
-| KeyValueEntry   | `NewKeyValueEntry("meta")`                | `KeyLabel`, `ValueLabel`                                                                                                                                                         |
-| CodeEntry       | `NewCodeEntry("payload")`                 | `Grammar`, `Copyable`, `CompactJSON`                                                                                                                                             |
-| ViewEntry       | `NewViewEntry("chart")`                   | `Component`, `Props`                                                                                                                                                             |
-| RepeatableEntry | `NewRepeatableEntry("items", entries...)` | `Columns`, `Grid`, `Table`, `Contained`                                                                                                                                          |
+| Entry           | Constructor                               | Notable options                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TextEntry       | `NewTextEntry("title")`                   | `Badge`, `Color`, `ColorUsing`, `Icon`, `Weight`, `Size`, `Date`, `DateTime`, `Since`, `Money`, `InMinorUnits`, `Numeric`, `Limit`, `Words`, `Bulleted`, `Copyable`, `HTML`, `Markdown`, `Prose`, `Prefix`, `Suffix` |
+| IconEntry       | `NewIconEntry("is_featured")`             | `Boolean`, `TrueIcon`, `FalseIcon`, `Icon`, `Color`                                                                                                                                                                  |
+| ImageEntry      | `NewImageEntry("avatar")`                 | `Circular`, `Square`, `ImageSize`, `Stacked`, `DefaultImageURL`                                                                                                                                                      |
+| ColorEntry      | `NewColorEntry("color")`                  | `Copyable`, `Size`                                                                                                                                                                                                   |
+| KeyValueEntry   | `NewKeyValueEntry("meta")`                | `KeyLabel`, `ValueLabel`                                                                                                                                                                                             |
+| CodeEntry       | `NewCodeEntry("payload")`                 | `Grammar`, `Copyable`, `CompactJSON`                                                                                                                                                                                 |
+| ViewEntry       | `NewViewEntry("chart")`                   | `Component`, `Props`                                                                                                                                                                                                 |
+| RepeatableEntry | `NewRepeatableEntry("items", entries...)` | `Columns`, `Grid`, `Table`, `Contained`                                                                                                                                                                              |
 
 Every entry has `Label`, `HiddenLabel`, `Placeholder`, `HelperText`, `Hint`, `Tooltip`, `URL`, `OpenURLInNewTab`, `Default`, `ColumnSpan`, `Hidden`, `VisibleWhen`, the content slots and `AlignStart` / `AlignCenter` / `AlignEnd`.
 
@@ -118,6 +118,18 @@ alfakit.NewTextEntry("published_at").Date()
 ```
 
 Number and money formats cover English, German, French, Dutch and Hindi (India); other languages fall back to English. Dates are formatted in English in every language. `Markdown()` renders GitHub-flavoured Markdown with raw HTML escaped, then sanitised.
+
+## Rich text and JSON
+
+A `RichEditor` saves HTML. A plain text entry shows that HTML as text, tags and all; `HTML()` renders it, sanitised (scripts, event attributes and `javascript:` links are removed), and `Prose()` adds typography:
+
+```go
+alfakit.NewTextEntry("body").HTML().Prose().ColumnSpanFull()
+```
+
+`SanitizeHTML(false)` skips the sanitising, for HTML you produce yourself. `Markdown()` is the same for Markdown text.
+
+`NewKeyValueEntry` and `NewRepeatableEntry` read a map or a list. A table source returns JSON columns as text, so declare them with `Cast("meta", alfakit.CastJSON)` on the source (see [Casts](resources#casts)); without it the entry shows nothing.
 
 ## Not ported
 

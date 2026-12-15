@@ -6,7 +6,7 @@ php: forms/fields
 
 # Forms in AlfaKit for Laravel Go
 
-A resource's `Form(s)` returns `alfakit.NewForm(components...)`, a list of fields and [layout components](infolists-and-layout). Each field is built with `alfakit.New<Field>(name)`, where `name` is the attribute it reads and writes. This page lists what is ported; the PHP [Fields](../forms/fields) page explains each option in more depth.
+A resource's `Form(s)` returns `alfakit.NewForm(components...)`, a list of fields and [layout components](infolists-and-layout). Each field is built with `alfakit.New<Field>(name)`, where `name` is the attribute it reads and writes. This page lists what is ported; the PHP [Fields](../forms/fields) page explains each option in more depth, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go) gives every Go signature. Option names match PHP, but arguments can differ, so check a signature there before you guess it from PHP.
 
 ```go
 func (Showcase) Form(s *alfakit.Scope) *alfakit.Form {
@@ -25,36 +25,42 @@ func (Showcase) Form(s *alfakit.Scope) *alfakit.Form {
 
 26 field types are ported, every PHP field except `MorphToSelect`.
 
-| Field            | Constructor                          | Notable options                                                                                                                                                                                                 |
-| ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TextInput        | `NewTextInput("title")`              | `Email`, `Password`, `Revealable`, `URL`, `Tel`, `Numeric`, `Integer`, `MinLength`, `MaxLength`, `MinValue`, `MaxValue`, `Step`, `Mask`, `Datalist`, `Copyable`, `Prefix`, `SuffixIcon`, `Trim`, `Translatable` |
-| Textarea         | `NewTextarea("body")`                | `Rows`, `Cols`, `Autosize`, `MaxLength`, `Trim`, `Translatable`                                                                                                                                                 |
-| Select           | `NewSelect("status")`                | `Options`, `OptionsUsing`, `OptionGroups`, `Relationship`, `Searchable`, `Preload`, `Multiple`, `Native`, `Boolean`, `Languages`, `Currencies`, `Timezones`                                                     |
-| Checkbox         | `NewCheckbox("accepted")`            | `Inline`, `Accepted`, `Declined`                                                                                                                                                                                |
-| Toggle           | `NewToggle("is_active")`             | `OnIcon`, `OffIcon`, `OnColor`, `OffColor`, `Accepted`, `Declined`                                                                                                                                              |
-| Radio            | `NewRadio("kind")`                   | `Options`, `Inline`, `Boolean`, `Descriptions`                                                                                                                                                                  |
-| CheckboxList     | `NewCheckboxList("tags")`            | `Options`, `Columns`, `Searchable`, `BulkToggleable`                                                                                                                                                            |
-| ToggleButtons    | `NewToggleButtons("priority")`       | `Options`, `Colors`, `Icons`, `Multiple`, `Inline`, `Grouped`                                                                                                                                                   |
-| DatePicker       | `NewDatePicker("published_on")`      | `Format`, `DisplayFormat`, `MinDate`, `MaxDate`, `Native`, `Timezone` (with a time, default: the panel's), `WeekStartsOnMonday`                                                                                 |
-| DateTimePicker   | `NewDateTimePicker("published_at")`  | As DatePicker, plus `Seconds`, `MinutesStep`                                                                                                                                                                    |
-| TimePicker       | `NewTimePicker("starts_at")`         | `Seconds`, `HoursStep`, `MinutesStep`                                                                                                                                                                           |
-| ColorPicker      | `NewColorPicker("color")`            | `Hex`, `RGB`, `RGBA`, `HSL`                                                                                                                                                                                     |
-| OneTimeCodeInput | `NewOneTimeCodeInput("code")`        | `Length`, `SubmitOnCompletion`                                                                                                                                                                                  |
-| CodeEditor       | `NewCodeEditor("snippet")`           | `Language`, `LineNumbers`, `Wrap`, `TabSize`                                                                                                                                                                    |
-| MoneyInput       | `NewMoneyInput("amount")`            | `Currency` (default: the panel's), `MinorUnits`, `MinValue`, `MaxValue`                                                                                                                                         |
-| Slider           | `NewSlider("rating")`                | `Range`, `Step`, `Tooltips`, `Pips`, `Multiple`, `Vertical`                                                                                                                                                     |
-| TagsInput        | `NewTagsInput("keywords")`           | `Suggestions`, `SplitKeys`, `Separator`, `Reorderable`                                                                                                                                                          |
-| KeyValue         | `NewKeyValue("meta")`                | `KeyLabel`, `ValueLabel`, `Addable`, `Deletable`, `Reorderable`                                                                                                                                                 |
-| IconPicker       | `NewIconPicker("icon")`              | `Sets`, `AllowedIcons`, `ExcludeIcons`, `GridColumns`                                                                                                                                                           |
-| Hidden           | `NewHidden("token")`                 | `Default`                                                                                                                                                                                                       |
-| FileUpload       | `NewFileUpload("cover")`             | `Disk`, `Directory`, `Image`, `Avatar`, `Multiple`, `MaxFiles`, `MaxSize`, `AcceptedFileTypes`, `ImageEditor`                                                                                                   |
-| RichEditor       | `NewRichEditor("body_html")`         | `ToolbarButtons`, `FileAttachmentsDisk`, `LinkProtocols` (default http, https, mailto, tel; other links lose their `href`), `MergeTags`, `Translatable`                                                         |
-| MarkdownEditor   | `NewMarkdownEditor("body_markdown")` | `ToolbarButtons`, `Translatable`                                                                                                                                                                                |
-| Repeater         | `NewRepeater("items")`               | `Schema`, `Simple`, `Table`, `ItemLabel`, `MinItems`, `MaxItems`, `Collapsible`, `Cloneable`                                                                                                                    |
-| Builder          | `NewBuilder("blocks")`               | `Blocks(NewBlock(...)...)`, `BlockNumbers`, `Searchable`                                                                                                                                                        |
-| ModalTableSelect | `NewModalTableSelect("author_id")`   | `Relationship`, `Multiple`, `ModalHeading`                                                                                                                                                                      |
+| Field            | Constructor                          | Notable options                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TextInput        | `NewTextInput("title")`              | `Email`, `Password`, `Revealable`, `URL`, `Tel`, `Numeric`, `Integer`, `MinLength`, `MaxLength`, `MinValue`, `MaxValue`, `Step`, `Mask`, `Datalist`, `Copyable`, `Prefix`, `SuffixIcon`, `Trim`, `Translatable`             |
+| Textarea         | `NewTextarea("body")`                | `Rows`, `Cols`, `Autosize`, `MaxLength`, `Trim`, `Translatable`                                                                                                                                                             |
+| Select           | `NewSelect("status")`                | `Options`, `OptionsUsing`, `OptionGroups`, `Relationship`, `Searchable`, `Preload`, `Multiple`, `Native()`, `Boolean`, `SelectablePlaceholder(false)`, `Languages(codes...)`, `Currencies(codes...)`, `Timezones(zones...)` |
+| Checkbox         | `NewCheckbox("accepted")`            | `Inline`, `Accepted`, `Declined`                                                                                                                                                                                            |
+| Toggle           | `NewToggle("is_active")`             | `OnIcon`, `OffIcon`, `OnColor`, `OffColor`, `Accepted`, `Declined`                                                                                                                                                          |
+| Radio            | `NewRadio("kind")`                   | `Options`, `Inline`, `Boolean`, `Descriptions`                                                                                                                                                                              |
+| CheckboxList     | `NewCheckboxList("tags")`            | `Options`, `Columns`, `Searchable`, `BulkToggleable`                                                                                                                                                                        |
+| ToggleButtons    | `NewToggleButtons("priority")`       | `Options`, `Colors`, `Icons`, `Multiple`, `Inline`, `Grouped`                                                                                                                                                               |
+| DatePicker       | `NewDatePicker("published_on")`      | `Format`, `DisplayFormat`, `MinDate`, `MaxDate`, `Native`, `Timezone` (with a time, default: the panel's), `WeekStartsOnMonday`                                                                                             |
+| DateTimePicker   | `NewDateTimePicker("published_at")`  | As DatePicker, plus `Seconds`, `MinutesStep`                                                                                                                                                                                |
+| TimePicker       | `NewTimePicker("starts_at")`         | `Seconds`, `HoursStep`, `MinutesStep`                                                                                                                                                                                       |
+| ColorPicker      | `NewColorPicker("color")`            | `Hex`, `RGB`, `RGBA`, `HSL`                                                                                                                                                                                                 |
+| OneTimeCodeInput | `NewOneTimeCodeInput("code")`        | `Length`, `SubmitOnCompletion`                                                                                                                                                                                              |
+| CodeEditor       | `NewCodeEditor("snippet")`           | `Language`, `LineNumbers`, `Wrap`, `TabSize`                                                                                                                                                                                |
+| MoneyInput       | `NewMoneyInput("amount")`            | `Currency` (default: the panel's), `MinorUnits()`, `MinValue`, `MaxValue`; see [Money](#money)                                                                                                                              |
+| Slider           | `NewSlider("rating")`                | `Range`, `Step`, `Tooltips`, `Pips`, `Multiple`, `Vertical`                                                                                                                                                                 |
+| TagsInput        | `NewTagsInput("keywords")`           | `Suggestions`, `SplitKeys`, `Separator`, `Reorderable`                                                                                                                                                                      |
+| KeyValue         | `NewKeyValue("meta")`                | `KeyLabel`, `ValueLabel`, `Addable`, `Deletable`, `Reorderable`                                                                                                                                                             |
+| IconPicker       | `NewIconPicker("icon")`              | `Sets`, `AllowedIcons`, `ExcludeIcons`, `GridColumns`                                                                                                                                                                       |
+| Hidden           | `NewHidden("token")`                 | `Default`                                                                                                                                                                                                                   |
+| FileUpload       | `NewFileUpload("cover")`             | `Disk("public")` for files the browser shows, `Directory`, `Image`, `Avatar`, `Multiple`, `MaxFiles`, `MaxSize`, `AcceptedFileTypes`, `ImageEditor`                                                                         |
+| RichEditor       | `NewRichEditor("body_html")`         | `ToolbarButtons`, `FileAttachmentsDisk`, `LinkProtocols` (default http, https, mailto, tel; other links lose their `href`), `MergeTags`, `Translatable`                                                                     |
+| MarkdownEditor   | `NewMarkdownEditor("body_markdown")` | `ToolbarButtons`, `Translatable`                                                                                                                                                                                            |
+| Repeater         | `NewRepeater("items")`               | `Schema`, `Simple`, `Table`, `ItemLabel`, `DefaultItems(n)`, `MinItems`, `MaxItems`, `Collapsible`, `Cloneable`                                                                                                             |
+| Builder          | `NewBuilder("blocks")`               | `Blocks(NewBlock(...)...)`, `BlockNumbers`, `Searchable`                                                                                                                                                                    |
+| ModalTableSelect | `NewModalTableSelect("author_id")`   | `Relationship`, `Multiple`, `ModalHeading`                                                                                                                                                                                  |
 
 `NewDateTimePicker` and `NewTimePicker` return a `*DatePicker` set up for date and time, or time only. Options take `alfakit.Option{Value: "draft", Label: "Draft"}` values.
+
+Some options differ from PHP:
+
+- `Languages`, `Currencies` and `Timezones` offer only the codes you pass: `NewSelect("currency").Currencies("BHD", "EUR", "USD").Searchable()`. Called with none, the list is empty.
+- Once a value is picked, a select offers an empty "—" option that clears it, even when it is `Required()` (saving it empty then fails validation). `SelectablePlaceholder(false)` removes it.
+- Options that switch something on take no argument (`Native()`, `Multiple()`, `MinorUnits()`), and the few that can switch it off take a `bool` (`Grow(false)`, `SelectablePlaceholder(false)`). Every signature is in the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go).
 
 ## Common field options
 
@@ -63,7 +69,7 @@ Every field has these, returning the field so they chain:
 - **Labels and help:** `Label`, `HiddenLabel`, `Placeholder`, `HelperText`, `Hint`, `HintIcon`, `HintColor`, `InlineLabel`.
 - **State:** `Default(value)`, `FormatStateUsing`, `DehydrateStateUsing`, `Dehydrated(false)`, `DehydratedWhen`, `StatePathAs(path)`.
 - **Visibility and access:** `Hidden`, `HiddenWhen`, `HiddenOn(alfakit.OperationEdit)`, `VisibleWhen`, `VisibleOn`, `Disabled`, `DisabledWhen`, `DisabledOn`, `ReadOnly`, `ReadOnlyWhen`, `Autofocus`.
-- **Layout:** `ColumnSpan`, `ColumnSpanFull`, `ColumnStart`, `ColumnOrder`, `Grow`.
+- **Layout:** `ColumnSpan`, `ColumnSpanFull`, `ColumnStart`, `ColumnOrder`, `Grow(bool)`.
 - **Attributes:** `ExtraAttributes`, `ExtraInputAttributes`, `ExtraFieldWrapperAttributes`, `Meta`.
 - **Content slots and actions:** `AboveLabel`, `BelowLabel`, `AboveContent`, `BelowContent`, `PrefixAction`, `SuffixAction`, `HintAction`.
 
@@ -80,6 +86,26 @@ alfakit.NewTextInput("code").
 ```
 
 `alfakit.Rule{Name: "alpha", Check: rule.Alpha}` is the same as `alfakit.NewRule("alpha", rule.Alpha)`. Conditional rules use the `…When` variants: `RequiredWhen(func(s *alfakit.Scope) bool { … })`. See [Validation](../forms/validation) for the concepts.
+
+### Unique values
+
+PHP's `unique()` is not ported. Use Laravel Go's `rule.Unique(table, column)`, and on the edit page ignore the record being edited, so that it can be saved with its own value. The form is built for each request, so the record is on the scope:
+
+```go
+func (Customers) Form(s *alfakit.Scope) *alfakit.Form {
+	unique := rule.Unique("customers", "email")
+	if s.Record != nil { // editing: the record may keep its own email
+		unique = unique.Ignore(s.Record.Key)
+	}
+
+	return alfakit.NewForm(
+		alfakit.NewTextInput("email").Email().Required().
+			Rule(alfakit.NewRule("unique:customers,email", unique)),
+	)
+}
+```
+
+A duplicate then shows "The email has already been taken." under the field. `rule.Unique(...).IgnoreCase()` and `.Where(column, value)` narrow the check.
 
 ## Reactivity
 
@@ -116,7 +142,24 @@ alfakit.NewBuilder("blocks").Blocks(
 )
 ```
 
-A table source stores list and map state (repeaters, builders, tags, key-value pairs, translations) as JSON text, as Laravel's `array` casts do.
+A table source stores list and map state (repeaters, builders, tags, key-value pairs, translations) as JSON text, as Laravel's `array` casts do. The fields read it back without help, but infolist entries and table columns get the raw text unless the source decodes it, so declare JSON columns on the source with `Cast` (see [Casts](resources#casts)):
+
+```go
+var orders = alfakit.NewTableSource("orders").Cast("items", alfakit.CastJSON).Cast("meta", alfakit.CastJSON)
+```
+
+## Money
+
+`NewMoneyInput("amount")` saves a decimal string with the currency's decimal places (`"12.50"` for USD, `"12.500"` for BHD), so store it in a decimal column (`table.Decimal("amount", 10, 2)` in a migration). With `MinorUnits()` it saves an integer of the smallest unit (`1250` cents) for an integer column. Show the amount with the same choice:
+
+```go
+alfakit.NewMoneyInput("total").Currency("USD")               // "12.50" in a decimal column
+alfakit.NewTextColumn("total").Money("USD")                  // reads 12.50
+alfakit.NewMoneyInput("price").MinorUnits()                  // 1250 in an integer column, the panel's currency
+alfakit.NewTextColumn("price").Money().InMinorUnits()        // reads 1250 as 12.50
+```
+
+`Money()` on a column or entry without a currency uses the panel's (`Currency("EUR")` on the panel). `DivideBy(100)` divides other stored values first. Table summaries under a money column are not formatted.
 
 ## File uploads
 
@@ -127,7 +170,9 @@ alfakit.NewFileUpload("attachments").Multiple().Disk("public").Directory("attach
 	MaxFiles(3).AcceptedFileTypes("application/pdf", "text/plain")
 ```
 
-Files go to the panel's upload endpoint first and are kept as temporary uploads on the default disk, checked against the field's size and type limits. Saving the form moves them to the Laravel Go disk and directory you name. File types that run in a browser or on a server, such as HTML and scripts, are never stored. Chunked uploads are not ported.
+Files go to the panel's upload endpoint first and are kept as temporary uploads on the default disk, checked against the field's size and type limits. Saving the form moves them to the Laravel Go disk and directory you name.
+
+Name the `public` disk for files the browser shows (images, avatars, downloads): Laravel Go serves it at `/storage`, so `covers/1.png` on it is `/storage/covers/1.png`, which is where `NewImageColumn` and `NewImageEntry` look (the column's `DiskURL` and the entry's `BaseURL` change that). Without `Disk`, files go to the default `local` disk (`storage/app/private`), which is not served, and their previews and image columns show broken images. `make:alfakit-resource --generate` writes image uploads without a disk in v0.2.3, so add `.Disk("public")` to them. File types that run in a browser or on a server, such as HTML and scripts, are never stored. Chunked uploads are not ported.
 
 ## Not ported
 
