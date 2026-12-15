@@ -42,6 +42,8 @@ alfakit.NewTextInput("title").RequiredWhen(func(s *alfakit.Scope) bool {
 })
 ```
 
+The names map, but not every PHP method or argument is ported, and some take different arguments (`Grow(bool)`, `Stat.URL(url, newTab)`), so check a method on these pages or in the [API reference on pkg.go.dev](https://pkg.go.dev/github.com/alfasixbh/alfakit-go) before you use it from a PHP page; [Feature parity](parity) lists what is missing.
+
 Resources are plain Go types. The form and the table are built for each request from a `*alfakit.Scope` (the operation, the record, the signed-in user and the form state), so most PHP closures turn into ordinary `if` statements:
 
 ```go

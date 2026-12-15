@@ -73,13 +73,73 @@ class Documentation
     }
 
     /**
-     * The page's Markdown without front matter, for AI agents and `llms-full.txt`.
+     * The page's Markdown without front matter, for AI agents and `llms-full.txt`. With
+     * `$absolute`, links become absolute URLs, and links to docs pages point at their Markdown.
      */
-    public function markdown(string $slug): string
+    public function markdown(string $slug, bool $absolute = false): string
     {
         abort_unless($this->exists($slug), 404);
 
-        return trim((string) preg_replace('/\A---\R.*?\R---\R/s', '', app(Examples::class)->toCode(self::withDemoUrl(File::get($this->path($slug))))));
+        $markdown = trim((string) preg_replace('/\A---\R.*?\R---\R/s', '', app(Examples::class)->toCode(self::withDemoUrl(File::get($this->path($slug))))));
+
+        return $absolute ? $this->absoluteLinks($markdown, $slug) : $markdown;
+    }
+
+    /**
+     * Rewrites the links of a page's Markdown, outside code, to absolute URLs, resolved the way
+     * a browser resolves them from the page's URL (`/docs/rust/forms` + `tables` = `/docs/rust/tables`).
+     */
+    public function absoluteLinks(string $markdown, string $slug): string
+    {
+        $pattern = '/(?<code>^(?<indent>[ \t]*)(?<fence>`{3,}|~{3,}).*?^\k<indent>\k<fence>[ \t]*$|`[^`\n]*`)'
+            .'|(?<inline>\]\(\s*)(?<target>[^)\s]+)'
+            .'|^(?<reference>[ \t]*\[[^\]\n]+\]:[ \t]*)(?<referenceTarget>\S+)/ms';
+
+        return (string) preg_replace_callback($pattern, function (array $match) use ($slug): string {
+            if (($match['code'] ?? '') !== '') {
+                return $match[0];
+            }
+
+            if (($match['inline'] ?? '') !== '') {
+                return $match['inline'].$this->absoluteLink($match['target'], $slug);
+            }
+
+            return $match['reference'].$this->absoluteLink($match['referenceTarget'], $slug);
+        }, $markdown, flags: PREG_UNMATCHED_AS_NULL);
+    }
+
+    protected function absoluteLink(string $link, string $slug): string
+    {
+        if ($link === '' || str_starts_with($link, '#') || preg_match('#^([a-z][a-z0-9+.-]*:|//)#i', $link) === 1) {
+            return $link;
+        }
+
+        $suffix = '';
+        $cut = strcspn($link, '?#');
+
+        if ($cut < strlen($link)) {
+            $suffix = substr($link, $cut);
+            $link = substr($link, 0, $cut);
+        }
+
+        $path = str_starts_with($link, '/') ? $link : '/docs/'.(str_contains($slug, '/') ? Str::beforeLast($slug, '/').'/' : '').$link;
+        $segments = [];
+
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '..') {
+                array_pop($segments);
+            } elseif ($segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        $path = '/'.ltrim(implode('/', $segments), '/');
+
+        if (str_starts_with($path, '/docs/') && $this->exists(substr($path, 6))) {
+            $path .= '.md';
+        }
+
+        return url($path).$suffix;
     }
 
     /** Docs sections for the other server languages; their pages name their PHP equivalent in `php:` front matter. */

@@ -32,7 +32,7 @@ What that means in practice:
 
 - **Same frontend, same contract.** The renderer cannot tell which server it talks to. Themes, icons and the components you register in the frontend work the same.
 - **Golden fixtures.** The crate's tests compare its JSON with fixtures generated from the PHP package (one folder per area: forms, tables, actions, infolists, widgets, pages, panel options, endpoints and more). A case that differs on purpose is listed with its reason, and those reasons are summarised on the [parity page](parity#known-divergences).
-- **Same names, in snake case.** Builders mirror the PHP methods one to one, so the PHP documentation maps directly: `maxLength()` is `max_length()`, `recordActions()` is `record_actions()`, `toggledHiddenByDefault()` is `toggled_hidden_by_default()`.
+- **Same names, in snake case.** Builders keep the PHP method names in snake case: `maxLength()` is `max_length()`, `recordActions()` is `record_actions()`, `toggledHiddenByDefault()` is `toggled_hidden_by_default()`. Not every PHP method or argument is ported, and some take different arguments (a key, a `bool`, a `u32`), so check a method on these pages or in the [API reference on docs.rs](https://docs.rs/alfakit) before you use it from a PHP page; [Feature parity](parity) lists what is missing.
 - **Built per request.** Where PHP takes a closure (`fn (Get $get, ?Model $record) => ...`), a Rust resource builds its form or table for the request's `Scope` (user, operation, record, form state) with plain code. Callbacks remain only for work done per row or later: cell formatting, action handlers, `after_state_updated`.
 
 ```rust

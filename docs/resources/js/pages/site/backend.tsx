@@ -61,7 +61,7 @@ export default function BackendPage({
                 <SectionHeading
                     id="quick-start"
                     eyebrow="Quick start"
-                    title="A panel in three steps"
+                    title={`A panel in ${backend.quickStart.length} steps`}
                 >
                     The {backend.framework} server builds the same JSON as the PHP package, so the
                     published <code dir="ltr">@alfakit/react</code>,{' '}

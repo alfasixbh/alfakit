@@ -27,7 +27,8 @@ it('renders the Rust and Go landing pages with their quick start and FAQ', funct
             ->where('backend.framework', $framework)
             ->where('seo.canonical', url('/'.$slug))
             ->where('seo.title', fn (string $title) => str_starts_with($title, 'AlfaKit for '.$framework))
-            ->has('backend.quickStart', 3)
+            ->has('backend.quickStart', 6)
+            ->has('backend.docs', count(glob(base_path("content/{$slug}/*.md")) ?: []))
             ->has('backend.faq', count(Backends::get($slug)['faq']))
             ->has('other', 1));
 })->with([
@@ -78,8 +79,8 @@ it('lists the ports, their pages and their answers in llms.txt', function () {
         ->toContain('## Laravel Go (beta)')
         ->toContain(url('/docs/rust/installation.md'))
         ->toContain(url('/docs/go/parity.md'))
-        ->toContain('[AlfaKit for Laravel Rust]('.url('/rust').')')
-        ->toContain('[AlfaKit for Laravel Go]('.url('/go').')')
+        ->toContain('[AlfaKit for Laravel Rust]('.url('/rust.md').')')
+        ->toContain('[AlfaKit for Laravel Go]('.url('/go.md').')')
         ->toContain('## Answers')
         ->toContain('**Is there a Filament for Laravel Go?**');
 });
@@ -130,3 +131,55 @@ it('switches between PHP, Laravel Rust and Laravel Go on the same topic', functi
 
     $this->get('/docs/panels/tenancy')->assertInertia(fn ($page) => $page->where('backends', []));
 });
+
+it('puts the port sections before the PHP pages in llms.txt and labels the PHP facts', function () {
+    $content = (string) $this->get('/llms.txt')->assertOk()->getContent();
+
+    expect(substr_count($content, '## Laravel Rust (beta)'))->toBe(1)
+        ->and(substr_count($content, '## Laravel Go (beta)'))->toBe(1)
+        ->and(strpos($content, '## Laravel Rust (beta)'))->toBeLessThan(strpos($content, '## Getting started'))
+        ->and(strpos($content, '## Laravel Go (beta)'))->toBeLessThan(strpos($content, '## Getting started'))
+        ->and($content)->toContain('Key facts for agents (PHP package only)')
+        ->toContain(url('/llms-rust.txt'))
+        ->toContain(url('/llms-go.txt'))
+        ->toContain('https://docs.rs/alfakit')
+        ->toContain('https://pkg.go.dev/github.com/alfasixbh/alfakit-go');
+});
+
+it('serves one file per port with only that port\'s pages', function (string $slug, string $other) {
+    $content = (string) $this->get('/llms-'.$slug.'.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8')->getContent();
+
+    foreach (glob(base_path("content/{$slug}/*.md")) ?: [] as $file) {
+        expect($content)->toContain('<!-- '.url('/docs/'.$slug.'/'.basename($file, '.md')).' -->');
+    }
+
+    expect($content)->not->toContain('<!-- '.url('/docs/'.$other.'/'))
+        ->not->toContain('<!-- '.url('/docs/getting-started/'))
+        ->toContain('Laravel CLI');
+})->with([
+    ['rust', 'go'],
+    ['go', 'rust'],
+]);
+
+it('serves the landing pages as Markdown with every page of the port', function (string $slug) {
+    $content = (string) $this->get('/'.$slug.'.md')->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')->getContent();
+
+    expect($content)->toStartWith('# AlfaKit for '.Backends::get($slug)['framework'])
+        ->toContain('## Quick start')
+        ->toContain('laravel --version');
+
+    foreach (glob(base_path("content/{$slug}/*.md")) ?: [] as $file) {
+        expect($content)->toContain(url('/docs/'.$slug.'/'.basename($file, '.md').'.md'));
+    }
+
+    $this->get('/docs/'.$slug.'/index.md')->assertStatus(301)->assertRedirect('/'.$slug.'.md');
+    $this->get('/docs/'.$slug)->assertStatus(301)->assertRedirect('/'.$slug);
+})->with(['rust', 'go']);
+
+it('links every docs page of the port from its landing page', function (string $slug) {
+    $hrefs = collect(Backends::get($slug)['docs'])->pluck('href');
+
+    foreach (glob(base_path("content/{$slug}/*.md")) ?: [] as $file) {
+        expect($hrefs)->toContain('/docs/'.$slug.'/'.basename($file, '.md'));
+    }
+})->with(['rust', 'go']);
