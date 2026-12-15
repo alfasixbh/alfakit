@@ -127,3 +127,5 @@ impl HasPanelUser for User {
 `PanelUser` is what the panel shows (name, email, avatar URL) and how it identifies the user (`key`). It is available while building schemas as `scope.user`, for example to [authorise](resources#authorization) a resource. Override `notifiable_type()` if your database notifications are stored under a morph class other than `App\Models\User`.
 
 Implement it for each user type you sign in: two panels can use two different types.
+
+The [`Panel` builder on docs.rs](https://docs.rs/alfakit/latest/alfakit/panel/struct.Panel.html) lists every option with its arguments.

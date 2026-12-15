@@ -81,7 +81,9 @@ Writes `src/admin/post.rs` with a `PostResource`, adds `mod post;` and `.resourc
 
 With `--view`, the infolist gets the matching entries (`IconEntry::boolean()`, `KeyValueEntry`, `TextEntry::html(true)` for rich text, `ImageEntry`, `ColorEntry`, `date()`, `date_time()`, `numeric()`). Non-null columns get `required()` and literal defaults `default(…)`. Long text and JSON stay out of the table, unless nothing else would show: then the first text column is listed, limited to 50 characters (rich text without its tags, through `alfakit::html::strip_tags`). Password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug`, `code`. The generated file imports the fields the prelude leaves out.
 
-Not generated, unlike PHP: `unique()` rules, enum selects (Laravel Rust has no model casts or enums to read) and the date range filter. SQLite reports JSON columns as `text`, so they get a `Textarea` there; MariaDB's `json` columns (`longtext` with a `json_valid()` check) are read as JSON.
+Image uploads are generated without a disk, so they go to the private default disk and the `ImageColumn` and `ImageEntry` (which load `/storage/<path>`) show broken images: add `.disk("public")` to the generated `FileUpload` (see [File uploads](forms#file-uploads)).
+
+Not generated, unlike PHP: `unique()` rules (add them as in [Unique values](forms#unique-values)), enum selects (Laravel Rust has no model casts or enums to read) and the date range filter. SQLite reports JSON columns as `text`, so they get a `Textarea` there; MariaDB's `json` columns (`longtext` with a `json_valid()` check) are read as JSON.
 
 ## make:alfakit-relation-manager
 
@@ -116,4 +118,4 @@ laravel alfakit:doctor --strict
 
 Checks the frontend of the renderer in use (npm packages installed, a single `@inertiajs/core`, stylesheet imports, entry calls `createAlfakit()`, root view, Vite input, a built frontend), each panel (declared in `src/lib.rs`, routed, has a resource, has a sign-in page, its root view exists), a `HasPanelUser` implementation, and that the database is reachable and the `users`, `sessions` (with the database session driver) and resource tables exist. Each failure says how to fix it. Exits non-zero on errors; `--strict` also on warnings (no resource yet, frontend not built).
 
-The PHP package has more commands (for example `make:alfakit-user`, `make:alfakit-theme`, `make:alfakit-exporter`, `alfakit:upgrade`, the frontend component generators); they are not ported. See the [PHP commands page](../advanced/commands).
+The PHP package has more commands (for example `make:alfakit-user`, `make:alfakit-theme`, `make:alfakit-exporter`, `alfakit:upgrade`, the frontend component generators); they are not ported. See the [PHP commands page](../advanced/commands). The crate's API reference is on [docs.rs](https://docs.rs/alfakit).

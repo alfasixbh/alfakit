@@ -40,7 +40,7 @@ fn relations(&self) -> Vec<RelationManager> {
             .form(|_| Form::new().schema(schema![Textarea::make("body").required().max_length(500)]))
             .table(|_| {
                 Table::new()
-                    .columns(columns![TextColumn::make("body").searchable(), TextColumn::make("created_at").sortable()])
+                    .columns(columns![TextColumn::make("body").searchable(), TextColumn::make("created_at").date_time().sortable()])
                     .header_actions(vec![relations::create_action("comment")])
                     .record_actions(vec![relations::edit_action(), relations::delete_action()])
                     .paginated([5, 10])
@@ -115,4 +115,4 @@ Action::make("comments")
 - Relation groups (several managers in one tab) and `ManageRelatedRecords` pages.
 - Saving a `Repeater` or a multiple `Select` into a relationship.
 
-The [PHP relation managers page](../resources/relation-managers) and [nested resources page](../resources/nested-resources) explain the concepts in more depth.
+The [PHP relation managers page](../resources/relation-managers) and [nested resources page](../resources/nested-resources) explain the concepts in more depth; the Rust signatures are on [docs.rs](https://docs.rs/alfakit/latest/alfakit/relations/index.html).

@@ -43,7 +43,7 @@ Eight column types are ported:
 | ----------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `TextColumn`      | `TextColumn::make("title")`                                  | formatting below; `badge()`, `color()`, `icon()`, `description()`, `copyable()`, `limit()`, `wrap()` |
 | `IconColumn`      | `IconColumn::make("is_featured").boolean()`                  | `icon()`, `true_icon()`, `false_color()`, `size()`                                                   |
-| `ImageColumn`     | `ImageColumn::make("avatar").circular()`                     | `disk_url()`, `stacked()`, `limit()`, `default_image_url()`                                          |
+| `ImageColumn`     | `ImageColumn::make("avatar").circular()`                     | `disk_url()`, `stacked()`, `limit()`, `default_image_url()`; loads `/storage/<path>` (a public disk) |
 | `ColorColumn`     | `ColorColumn::make("color").copyable()`                      |                                                                                                      |
 | `ToggleColumn`    | `ToggleColumn::make("is_featured")`                          | editable in the row                                                                                  |
 | `CheckboxColumn`  | `CheckboxColumn::make("is_done")`                            | editable in the row                                                                                  |
@@ -70,18 +70,22 @@ Not ported: `ViewColumn`, column layouts (`Split`, `Stack`, `Panel`, `Grid`), `C
 A custom filter returns `Constraint`s; they apply only while it is active:
 
 ```rust
+use alfakit::source::Operator;
 use serde_json::json;
 
 Filter::make("featured")
     .toggle()
-    .query(|_state| vec![Constraint::Equals("is_featured".into(), json!(true))])
+    .query(|_state| vec![Constraint::Equals("is_featured".into(), json!(true))]),
+Filter::make("expensive")
+    .label("Over 100")
+    .query(|_state| vec![Constraint::Compare("price".into(), Operator::GreaterThan, json!(100))]),
 ```
 
-`Constraint` has `Equals`, `In`, `Search`, `Null`, `NotNull`, `Compare`, `All`, `Any`, `Not`, `Has` (a related record exists) and `Custom` (any change to the query builder). The table places its filters with `filters_layout()`, `filters_form_columns()` and `defer_filters()`. The PHP query builder filter and its constraints are not ported.
+`Constraint` has `Equals`, `In`, `Search`, `Null`, `NotNull`, `Compare(column, Operator, value)`, `All`, `Any`, `Not`, `Has` (a related record exists) and `Custom` (any change to the query builder). `Operator` is not in the prelude: import it from `alfakit::source` (`NotEquals`, `LessThan`, `LessThanOrEquals`, `GreaterThan`, `GreaterThanOrEquals`). The table places its filters with `filters_layout()`, `filters_form_columns()` and `defer_filters()`. The PHP query builder filter and its constraints are not ported.
 
 ## Search, sort and pagination
 
-- **Search:** `searchable()` on a column adds it to the table's search; `searchable_in(["title", "body"])` searches other columns; `searchable_individually(true)` gives the column a search box of its own and keeps it in the table's search (`false`: only its own box). `search_placeholder()`, `search_debounce()`, `search_on_blur()` and `split_search_terms(true)` tune it.
+- **Search:** `searchable()` on a column adds it to the table's search; the column method `searchable_in(["title", "body"])` searches other columns for it (`TextColumn::make("name").searchable_in(["first_name", "last_name"])`); `searchable_individually(true)` gives the column a search box of its own and keeps it in the table's search (`false`: only its own box). `search_placeholder()`, `search_debounce()`, `search_on_blur()` and `split_search_terms(true)` tune it.
 - **Sort:** `sortable()` (or `sortable_by([...])`), `default_sort("id", "desc")`, `reorderable("position", "asc")` for drag-and-drop order.
 - **Pagination:** `paginated([10, 25, 50])`, `default_per_page(25)`, `unpaginated()`, `extreme_pagination_links()`.
 - **Persistence:** `persist_filters_in_session()`, `persist_search_in_session()`, `persist_sort_in_session()`, or all with `persist_in_session()`.
@@ -104,7 +108,7 @@ The summarizers are `Count`, `Sum`, `Average` and `Range`, computed by the data 
 
 ## Record and bulk actions
 
-`record_actions()` adds actions to each row, `header_actions()` above the table, `bulk_actions()` to the selection toolbar:
+A resource's table without `record_actions()` gets View (when the resource has an infolist), Edit and Delete in each row; setting `record_actions()` replaces them. `record_actions()` adds actions to each row, `header_actions()` above the table, `bulk_actions()` to the selection toolbar:
 
 ```rust
 Table::new()
@@ -119,6 +123,31 @@ Table::new()
     ])
 ```
 
-A bulk action's handler receives the selected records in `call.records`, each authorised one by one. `selectable(false)`, `max_selectable_records()` and `check_if_record_is_selectable_using()` control selection. See [Actions](actions) for writing handlers.
+A bulk action of your own is `BulkAction::make(name)` (or `Action::make(name).bulk()`). A plain `Action::make()` in `bulk_actions()` shows a button but is not found when clicked (404). Its handler receives the selected records in `call.records`:
 
-Also on the table: `heading()`, `description()`, `striped()`, `poll("10s")`, `empty_state_heading()`, `record_url()` and `record_classes()`. The [PHP column reference](../tables/columns) has more detail on each option.
+```rust
+Table::new().bulk_actions([
+    ActionItem::from(DeleteBulkAction::make()),
+    ActionItem::from(
+        BulkAction::make("feature")
+            .label("Mark featured")
+            .icon("star")
+            .requires_confirmation()
+            .action(|call| {
+                Box::pin(async move {
+                    for record in &call.records {
+                        let mut values = serde_json::Map::new();
+                        values.insert("is_featured".into(), serde_json::json!(true));
+                        call.source.update(record.key.clone(), values).await?;
+                    }
+
+                    Ok(ActionOutcome::notify(format!("Featured {} posts", call.records.len())))
+                })
+            }),
+    ),
+])
+```
+
+Each selected record is authorised one by one. `selectable(false)`, `max_selectable_records()` and `check_if_record_is_selectable_using()` control selection. See [Actions](actions) for writing handlers.
+
+Also on the table: `heading()`, `description()`, `striped()`, `poll("10s")`, `empty_state_heading()`, `record_url()` and `record_classes()`. The [PHP column reference](../tables/columns) has more detail on each option; the [API reference on docs.rs](https://docs.rs/alfakit/latest/alfakit/tables/index.html) has the Rust signatures.

@@ -39,16 +39,40 @@ Where actions go:
 
 `action()` takes a closure that receives an `ActionCall` and returns a boxed future of `Result<ActionOutcome, Interrupt>`. `?` works on Laravel Rust errors. The call carries:
 
-| Field            | What it is                            |
-| ---------------- | ------------------------------------- |
-| `call.scope`     | The user, operation and form state    |
-| `call.record`    | The row's or page's record            |
-| `call.records`   | The selected records of a bulk action |
-| `call.data`      | The modal form's validated data       |
-| `call.source`    | The owner's data source               |
-| `call.arguments` | The action's arguments                |
+| Field            | What it is                                                         |
+| ---------------- | ------------------------------------------------------------------ |
+| `call.scope`     | The user, operation and form state                                 |
+| `call.record`    | The row's or page's record (`Option<Record>`)                      |
+| `call.records`   | The selected records of a bulk action (`Vec<Record>`)              |
+| `call.data`      | The modal form's validated data (`serde_json::Map<String, Value>`) |
+| `call.source`    | The owner's data source (`Arc<dyn DataSource>`)                    |
+| `call.arguments` | The action's arguments                                             |
 
 And can respond with `call.notify(notification)`, `call.redirect(url)`, `call.download(name, content_type, bytes)` (the browser downloads it from a one-time link), or stop with `Err(call.halt())` (modal stays open) or `Err(call.cancel())`. `ActionOutcome::default()` does nothing more; `ActionOutcome::notify(title)` shows a success toast; `.redirect(url)` moves on.
+
+### Reading and changing the record
+
+A `Record` is the row as JSON: `record.key` (a `serde_json::Value`; `record.key_string()` gives it as text), `record.attributes` (a `serde_json::Map` of the columns the source read), `record.get("author.name")` (an `Option<&Value>` by dotted path, through a loaded `belongs_to`) and `record.text("title")` (an `Option<String>`, `None` for null). Integers are JSON numbers (`as_i64()`); booleans are `0`/`1` on SQLite and MySQL unless the source casts the column (`Cast::Boolean`); dates, times and decimals are text (see [Databases](installation#databases)).
+
+```rust
+Action::make("restock")
+    .form(schema![TextInput::make("quantity").integer().required().min_value(1)])
+    .action(|call| {
+        Box::pin(async move {
+            let record = call.record.clone().ok_or_else(|| laravel::abort(404))?;
+            let stock = record.get("stock").and_then(serde_json::Value::as_i64).unwrap_or(0);
+            let quantity = call.data["quantity"].as_i64().unwrap_or(0);
+
+            let mut values = serde_json::Map::new();
+            values.insert("stock".into(), serde_json::json!(stock + quantity));
+            call.source.update(record.key, values).await?;
+
+            Ok(ActionOutcome::notify(format!("{} in stock", stock + quantity)))
+        })
+    })
+```
+
+`call.source.update(key, attributes)` writes only the attributes you pass, as JSON values (a date as `"2026-01-05"`, a date-time as `"2026-01-05 10:30:00"`), and a `TableSource` sets `updated_at` itself with `laravel::now()`, stored as RFC 3339 text on SQLite. `create(attributes)` returns the new key and sets both timestamps; `delete(key)` soft-deletes on a source with `soft_deletes()`.
 
 Hooks run around the handler: `before()`, `before_form_validated()`, `after_form_validated()`, `after()`, and `mount_using()` when the modal opens.
 
@@ -84,7 +108,7 @@ The data in `call.data` has passed the form's validation. Modal wizards (`steps(
 
 `authorize(condition)` or `authorize_ability(Ability::Update)` (the resource's `can`) refuse it; refused actions are hidden unless `authorization_tooltip()` or `authorization_notification()` show why. `requires_password_confirmation(Some(5))` asks for the user's password, remembered for 5 minutes, and `rate_limit(2, 60)` allows two runs a minute.
 
-Group actions in a dropdown with `ActionGroup::make([...]).label("More")`, and bulk actions with `BulkActionGroup::make([...])`.
+Group actions in a dropdown with `ActionGroup::make([...]).label("More")`, and bulk actions with `BulkActionGroup::make([...])`. A bulk action of your own is `BulkAction::make("feature")` (`Action::make("feature").bulk()`), reading the selection from `call.records`; see [Tables](tables#record-and-bulk-actions) for an example. A plain `Action` in `bulk_actions()` is not run as a bulk action: its button answers 404.
 
 ## Prebuilt actions
 
@@ -106,7 +130,7 @@ Each checks the matching [ability](resources#authorization). Import and export a
 
 ### Database notifications
 
-The bell lists rows of Laravel's `notifications` table, so a PHP application sharing the database sees the same notifications. Create the table in a migration:
+The bell lists rows of Laravel's `notifications` table, so a PHP application sharing the database sees the same notifications. Create the table in a migration: run `laravel make:migration create_notifications_table`, replace the body of the file it writes with this, and run `laravel migrate`:
 
 ```rust
 use laravel::db::Transaction;
@@ -130,4 +154,4 @@ Notification::make()
 
 `send_to_database()` takes the user's key; rows are stored under `HasPanelUser::notifiable_type()`. Broadcasting new notifications in real time is not ported: the bell polls.
 
-The [PHP actions overview](../actions/overview) and [modals page](../actions/modals) describe each option in more depth.
+The [PHP actions overview](../actions/overview) and [modals page](../actions/modals) describe each option in more depth; the Rust signatures are on [docs.rs](https://docs.rs/alfakit/latest/alfakit/actions/index.html).

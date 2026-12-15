@@ -61,6 +61,10 @@ TableSource::new("posts")
 
 You can implement `DataSource` yourself for records that live elsewhere. See [Resources](resources).
 
+## About the examples
+
+Most snippets on these pages are fragments: a `form()` or `table()` method, or one builder, meant to go inside a resource like the one on [Resources](resources). They use `use alfakit::prelude::*;` and `serde_json::json!`, and some refer to types defined elsewhere, such as `PostResource`, `ReportsPage` or the `dashboard()` function. The [playground](https://github.com/alfasixbh/alfakit-rust/tree/main/playground) is a complete Laravel Rust application (resources, relation managers, nested resources, widgets and a dashboard) to read for the code around a fragment. The [API reference on docs.rs](https://docs.rs/alfakit) lists every type and method with its arguments.
+
 ## When to choose it
 
 Choose the Rust crate when:
