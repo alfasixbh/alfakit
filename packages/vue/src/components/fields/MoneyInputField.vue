@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import type { MoneyInputSchema } from '@alfakit/core'
+import {
+  applyMoneyEditText,
+  moneyDisplayText,
+  moneyEditText,
+  type MoneyInputSchema,
+} from '@alfakit/core'
 import { computed, ref } from 'vue'
 import { useFormatter } from '../../context'
 import { Icon } from '../../lib/icons'
@@ -28,28 +33,16 @@ const suffixText = computed(() =>
   [affixes.value.suffix, props.component.suffix].filter(Boolean).join(' '),
 )
 
-const amount = computed(() =>
-  value.value === null || value.value === undefined || value.value === ''
-    ? null
-    : Number(value.value),
-)
 const display = computed(() =>
-  amount.value === null || Number.isNaN(amount.value)
-    ? String(value.value ?? '')
-    : format.value.number(amount.value, {
-        minimumFractionDigits: props.component.decimals,
-        maximumFractionDigits: props.component.decimals,
-      }),
+  moneyDisplayText(format.value, value.value, props.component.decimals),
 )
 
-const onFocus = () => {
-  draft.value =
-    amount.value === null || Number.isNaN(amount.value)
-      ? String(value.value ?? '')
-      : format.value.number(amount.value, {
-          useGrouping: false,
-          maximumFractionDigits: props.component.decimals,
-        })
+// The edit text (no grouping, the currency's decimals) is written on the input itself, so
+// Tab's selection, a click's caret and a `select()` survive the render.
+const onFocus = (event: FocusEvent) => {
+  const text = moneyEditText(format.value, value.value, props.component.decimals)
+  applyMoneyEditText(event.target as HTMLInputElement, text)
+  draft.value = text
 }
 
 const onInput = (text: string) => {

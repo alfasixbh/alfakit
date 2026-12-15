@@ -1,3 +1,4 @@
+export { default as AlfakitErrorPage } from './AlfakitErrorPage.svelte'
 export { default as AlfakitPage } from './AlfakitPage.svelte'
 export { default as ContentBlockRenderer } from './ContentBlockRenderer.svelte'
 export { default as PageContent } from './PageContent.svelte'

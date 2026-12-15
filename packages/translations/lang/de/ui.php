@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Diese Seite ist abgelaufen.',
     'page_expired_body' => 'Deine Änderungen sind nicht gespeichert. Kopiere, was du brauchst, und lade die Seite dann neu.',
     'page_expired_reload' => 'Neu laden',
+    'error_page_message' => 'Die Seite konnte nicht angezeigt werden.',
+    'error_page_back' => 'Zurück zum Dashboard',
     'exit_fullscreen' => 'Beenden',
     'widget_not_registered' => 'Die Widget-Komponente :component ist nicht registriert.',
     'widget_failed' => 'Dieses Widget konnte nicht geladen werden.',

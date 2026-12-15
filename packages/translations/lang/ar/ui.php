@@ -58,6 +58,8 @@ return [
     'page_expired' => 'انتهت صلاحية هذه الصفحة.',
     'page_expired_body' => 'لم تُحفظ تغييراتك. انسخ ما تحتاجه ثم أعد تحميل الصفحة للمتابعة.',
     'page_expired_reload' => 'إعادة التحميل',
+    'error_page_message' => 'تعذّر عرض الصفحة.',
+    'error_page_back' => 'العودة إلى لوحة التحكم',
     'exit_fullscreen' => 'خروج',
     'widget_not_registered' => 'مكوّن الأداة :component غير مسجّل.',
     'widget_failed' => 'تعذّر تحميل هذه الأداة.',

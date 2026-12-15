@@ -58,6 +58,8 @@ return [
     'page_expired' => '此页面已过期。',
     'page_expired_body' => '您的更改尚未保存。请先复制需要的内容，然后重新加载页面以继续。',
     'page_expired_reload' => '重新加载',
+    'error_page_message' => '无法显示该页面。',
+    'error_page_back' => '返回仪表板',
     'exit_fullscreen' => '退出',
     'widget_not_registered' => '小部件组件 :component 未注册。',
     'widget_failed' => '无法加载此小组件。',

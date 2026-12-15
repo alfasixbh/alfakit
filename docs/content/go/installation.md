@@ -103,7 +103,7 @@ var Panel = alfakit.NewPanel[models.User]("admin").
 	Login()
 ```
 
-`Login()` adds AlfaKit's sign-in page at `/admin/login`; `ErrorPage("Error")` (written when the application has `resources/js/pages/Error.tsx`) renders 403 and 404 responses with that Inertia page. `Routes` adds the panel's pages and its internal endpoints (`/admin/_alfakit/*`), uses the panel's own Inertia middleware on them and sends guests to the sign-in page. The root view loads the panel's own entry, so the panel and the rest of your Inertia application have separate frontends. Turn on registration, password reset, email verification and the profile page in [Authentication](authentication).
+`Login()` adds AlfaKit's sign-in page at `/admin/login`; `ErrorPage("Error")` (written when the application has `resources/js/pages/Error.tsx`) renders 403 and 404 responses with that Inertia page. Without a page of your own, the renderer's built-in error page (`AlfakitErrorPage`: the status, the message and a link back to the dashboard) is used. `Routes` adds the panel's pages and its internal endpoints (`/admin/_alfakit/*`), uses the panel's own Inertia middleware on them and sends guests to the sign-in page. The root view loads the panel's own entry, so the panel and the rest of your Inertia application have separate frontends. Turn on registration, password reset, email verification and the profile page in [Authentication](authentication).
 
 ### Vue or Svelte
 

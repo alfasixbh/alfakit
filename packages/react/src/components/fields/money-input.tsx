@@ -1,4 +1,9 @@
-import type { MoneyInputSchema } from '@alfakit/core'
+import {
+  applyMoneyEditText,
+  moneyDisplayText,
+  moneyEditText,
+  type MoneyInputSchema,
+} from '@alfakit/core'
 import { useState } from 'react'
 import { useFormatter } from '../../context'
 import { extraProps } from '../../lib/attributes'
@@ -21,14 +26,7 @@ export function MoneyInputField({ component }: { component: MoneyInputSchema }) 
   const [draft, setDraft] = useState<string | null>(null)
 
   const { prefix, suffix } = format.currencyAffixes(component.currency)
-  const amount = value === null || value === undefined || value === '' ? null : Number(value)
-  const display =
-    amount === null || Number.isNaN(amount)
-      ? String(value ?? '')
-      : format.number(amount, {
-          minimumFractionDigits: component.decimals,
-          maximumFractionDigits: component.decimals,
-        })
+  const display = moneyDisplayText(format, value, component.decimals)
 
   const commit = (text: string) => {
     if (text.trim() === '') {
@@ -76,16 +74,13 @@ export function MoneyInputField({ component }: { component: MoneyInputSchema }) 
           inputMode={component.decimals > 0 ? 'decimal' : 'numeric'}
           dir="ltr"
           value={draft ?? display}
-          onFocus={() =>
-            setDraft(
-              amount === null || Number.isNaN(amount)
-                ? String(value ?? '')
-                : format.number(amount, {
-                    useGrouping: false,
-                    maximumFractionDigits: component.decimals,
-                  }),
-            )
-          }
+          onFocus={(event) => {
+            // The edit text (no grouping, the currency's decimals) is written on the input
+            // itself, so Tab's selection, a click's caret and a `select()` survive the render.
+            const text = moneyEditText(format, value, component.decimals)
+            applyMoneyEditText(event.currentTarget, text)
+            setDraft(text)
+          }}
           onChange={(event) => {
             setDraft(event.target.value)
             const parsed = format.parseNumber(event.target.value)

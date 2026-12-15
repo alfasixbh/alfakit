@@ -58,6 +58,8 @@ return [
     'page_expired' => 'This page has expired.',
     'page_expired_body' => 'Your changes are not saved. Copy what you need, then reload the page to continue.',
     'page_expired_reload' => 'Reload',
+    'error_page_message' => 'The page could not be shown.',
+    'error_page_back' => 'Back to the dashboard',
     'exit_fullscreen' => 'Exit',
     'widget_not_registered' => 'Widget component :component is not registered.',
     'widget_failed' => 'This widget could not be loaded.',

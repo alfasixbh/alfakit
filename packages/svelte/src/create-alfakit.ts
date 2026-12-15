@@ -7,6 +7,7 @@ import {
   debugRecorder,
   documentNonce,
   effectiveErrorNotifications,
+  ERROR_PAGE_COMPONENT,
   initializeAppearance,
   installErrorNotifications,
   installExpiredPageNotice,
@@ -14,6 +15,7 @@ import {
   installSpaUrlExceptions,
   registerRichEditorExtensions,
   reloadOnExpiredPage,
+  rememberPanelUrl,
   resolveRequestErrorNotification,
   setInertiaRouter,
   setRequestErrorReporter,
@@ -40,6 +42,7 @@ import { panelLayouts } from './layouts/panel-layouts'
 import { discoverComponents } from './lib/discovery'
 import { APP_MOUNTED, createAppMounted } from './lib/hydration.svelte'
 import { preloadIcons } from './lib/icons'
+import AlfakitErrorPage from './pages/AlfakitErrorPage.svelte'
 import AlfakitPage from './pages/AlfakitPage.svelte'
 import { builtInComponents, createDefaultRegistry } from './registry'
 
@@ -75,6 +78,9 @@ export function bootAlfakit(
     .registerMany(options.components ?? {})
   const pages: Record<string, AnyComponent> = {
     'Alfakit/Page': AlfakitPage,
+    // Servers that answer errors with an Inertia `Error` page (the Rust and Go ports) get a
+    // built-in one; an `Error` page passed in `pages` wins.
+    [ERROR_PAGE_COMPONENT]: AlfakitErrorPage,
     ...discovered.pages,
     ...options.pages,
   }
@@ -133,6 +139,7 @@ export function bootAlfakit(
 
     if (context === browserContext) {
       currentPanel = panel
+      rememberPanelUrl(panel.url)
       currentErrorNotifications = effectiveErrorNotifications(panel, props.page)
       setRequestTimeout(panel.requestTimeout)
     }

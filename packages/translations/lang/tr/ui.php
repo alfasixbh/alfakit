@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Bu sayfanın süresi doldu.',
     'page_expired_body' => 'Değişiklikleriniz kaydedilmedi. İhtiyacınız olanı kopyalayın, ardından devam etmek için sayfayı yeniden yükleyin.',
     'page_expired_reload' => 'Yeniden yükle',
+    'error_page_message' => 'Sayfa gösterilemedi.',
+    'error_page_back' => 'Panoya dön',
     'exit_fullscreen' => 'Çık',
     'widget_not_registered' => ':component widget bileşeni kayıtlı değil.',
     'widget_failed' => 'Bu bileşen yüklenemedi.',

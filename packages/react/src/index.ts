@@ -98,6 +98,7 @@ export * from './lib/colors'
 export { discoverComponents, discoveredComponent, type DiscoveredComponents } from './lib/discovery'
 export { Icon } from './lib/icons'
 export { cn } from './lib/utils'
+export { AlfakitErrorPage } from './pages/error-page'
 export { AlfakitPage, ContentBlockRenderer, PageContent, PageHeader, PageShell } from './pages/page'
 // `createAlfakit()` registers these; a registry built by hand for `AlfakitPage` needs them too.
 export { panelLayouts } from './layouts/panel-layouts'

@@ -58,6 +58,8 @@ return [
     'page_expired' => 'Questa pagina è scaduta.',
     'page_expired_body' => 'Le modifiche non sono salvate. Copia ciò che ti serve, poi ricarica la pagina per continuare.',
     'page_expired_reload' => 'Ricarica',
+    'error_page_message' => 'Impossibile mostrare la pagina.',
+    'error_page_back' => 'Torna alla dashboard',
     'exit_fullscreen' => 'Esci',
     'widget_not_registered' => 'Il componente widget :component non è registrato.',
     'widget_failed' => 'Impossibile caricare questo widget.',
