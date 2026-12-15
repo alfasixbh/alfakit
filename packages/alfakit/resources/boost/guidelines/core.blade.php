@@ -130,4 +130,4 @@ Test panels with the page test helpers: `alfakit()->testPage(EditPost::class, ['
 
 ### Other server languages
 
-- This guideline is for the PHP package. Beta ports of AlfaKit's server side exist for Laravel Rust (the `alfakit` crate, https://alfakit.dev/docs/rust/introduction) and Laravel Go (the `github.com/alfasixbh/alfakit-go` module, https://alfakit.dev/docs/go/introduction). They send the same JSON to the same `@alfakit/*` renderers but have their own APIs and gaps (see their parity pages); don't mix their code into a PHP app.
+- This guideline is for the PHP package. Beta ports of AlfaKit's server side exist for Laravel Rust (the `alfakit` crate, https://alfakit.dev/docs/rust/introduction) and Laravel Go (the `github.com/alfasixbh/alfakit-go` module, https://alfakit.dev/docs/go/introduction). They send the same JSON to the same `@alfakit/*` renderers but have their own APIs and gaps (see their parity pages); don't mix their code into a PHP app. For a Rust or Go project, read only that port's docs (https://alfakit.dev/llms-rust.txt or https://alfakit.dev/llms-go.txt) and check a method there or on docs.rs / pkg.go.dev before using one from the PHP docs.

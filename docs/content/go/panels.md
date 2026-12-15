@@ -21,7 +21,7 @@ var Panel = alfakit.NewPanel[models.User]("admin").
 	Resource(Posts{}, Drafts{}, Comments{})
 ```
 
-The PHP options are explained in more depth in [Panel configuration](../panels/configuration).
+`Reports`, `Dashboard()`, `Posts`, `Drafts` and `Comments` are defined further down this page and on the [Widgets](widgets), [Resources](resources) and [Relation managers](relation-managers) pages; the complete application they come from is the [playground](https://github.com/alfasixbh/alfakit-go/tree/main/playground). The PHP options are explained in more depth in [Panel configuration](../panels/configuration), and every Go method with its arguments is in the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Panel).
 
 ## Identity and brand
 
@@ -91,7 +91,16 @@ alfakit.NewPanel[models.User]("team").
 
 ## Layout and behaviour
 
-`SidebarCollapsibleOnDesktop`, `SidebarFullyCollapsibleOnDesktop`, `SidebarWidth`, `CollapsedSidebarWidth`, `MaxContentWidth`, `SimplePageMaxContentWidth`, `Topbar`, `Breadcrumbs`, `UnsavedChangesAlerts`, `SPA`, `ToastPosition(alfakit.ToastBottomEnd)` and `ErrorNotifications` behave as in PHP.
+These behave as in PHP; the ones that take a `bool` need it, where PHP's argument is optional:
+
+| Method                                                                          | Argument                            |
+| ------------------------------------------------------------------------------- | ----------------------------------- |
+| `SidebarCollapsibleOnDesktop(true)`                                             | `bool`                              |
+| `SidebarFullyCollapsibleOnDesktop()`, `UnsavedChangesAlerts()`                  | none                                |
+| `SidebarWidth("20rem")`, `CollapsedSidebarWidth("4.5rem")`                      | a CSS length                        |
+| `MaxContentWidth("7xl")`, `SimplePageMaxContentWidth("md")`                     | a width name, as in PHP             |
+| `Topbar(false)`, `Breadcrumbs(false)`, `SPA(true)`, `ErrorNotifications(false)` | `bool`                              |
+| `ToastPosition(alfakit.ToastBottomEnd)`                                         | an `alfakit.ToastPosition` constant |
 
 ## Search and shortcuts
 

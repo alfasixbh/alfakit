@@ -8,14 +8,29 @@ php: getting-started/installation
 
 ## Requirements
 
-- Go 1.27 or newer
-- Laravel Go 0.3 (`go.laravel.com v0.3.0`) and the Laravel installer with Laravel Go support (`laravel new my-app --go`)
+- Go 1.27 or newer, with `go` on your `PATH` (`go version`)
+- The Laravel CLI, which creates Laravel Go applications (see [step 1](#1-create-an-application))
+- Laravel Go 0.3 (`go.laravel.com v0.3.0`), which `laravel new --go` sets up
 - Node and npm, for the frontend build
 - SQLite, PostgreSQL, MySQL or MariaDB, as your application already uses (see [Databases](#databases))
 
 The installer sets up `@alfakit/react` by default, or `@alfakit/vue` or `@alfakit/svelte` with `--renderer` (see [Vue or Svelte](#vue-or-svelte)).
 
 ## 1. Create an application
+
+`laravel new --go` needs the **Laravel CLI**, not the PHP Laravel Installer (`laravel/installer` 5.x) that Composer and Laravel Herd install, which does not know the `--go` option. Install the CLI as [Laravel Go's installation guide](https://laravel.com/go/docs/installation) says:
+
+```bash
+curl -fsSL https://laravel.com/install.sh | sh    # macOS and Linux
+```
+
+On Windows, run `powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"` in PowerShell. The installer puts `laravel` in `~/.laravel/bin` and adds it to your `PATH`; open a new terminal and check which `laravel` you get:
+
+```bash
+laravel --version   # must print "Laravel CLI …"
+```
+
+If it prints another installer's version, Herd's or Composer's `laravel` comes first on your `PATH` (`which -a laravel` lists them): move the `~/.laravel/bin` line in your shell profile below theirs, or remove the old installer with `composer global remove laravel/installer`. Then create the application:
 
 ```bash
 laravel new my-app --go
@@ -113,7 +128,7 @@ Laravel Go's starter kit is React's (`laravel new --go` has no Vue or Svelte kit
 laravel alfakit:install --renderer=vue       # or --renderer=svelte
 ```
 
-For Vue it adds `@alfakit/vue`, `vue`, `@inertiajs/vue3` and `@vitejs/plugin-vue` (with `vue()` in `vite.config.ts`); for Svelte `@alfakit/svelte`, `svelte`, `@inertiajs/svelte` and `@sveltejs/vite-plugin-svelte` (with `svelte()`, and a `svelte.config.js` that preprocesses TypeScript). The panel's entry is `resources/js/alfakit/app.ts`; the panels use `resources/js/pages/Error.vue` (or `.svelte`) as their error page when there is one. Without `--renderer` the installer keeps the renderer already installed, else picks it from `package.json` (`@inertiajs/vue3`, `@inertiajs/svelte`, else React). Switching an installed panel to another renderer needs `--force`; the installer then names the old renderer's entry (such as `resources/js/alfakit/app.tsx`) for you to delete with its Vite input; `alfakit:doctor` checks the chosen renderer's setup.
+For Vue it adds `@alfakit/vue`, `vue`, `@inertiajs/vue3` and `@vitejs/plugin-vue` (with `vue()` in `vite.config.ts`); for Svelte `@alfakit/svelte`, `svelte`, `@inertiajs/svelte` and `@sveltejs/vite-plugin-svelte` (with `svelte()`, and a `svelte.config.js` that preprocesses TypeScript). The panel's entry is `resources/js/alfakit/app.ts`. The installer also writes `resources/js/pages/Error.vue` (or `.svelte`), the panels' error page for 403 and 404 responses, beside the starter's `Error.tsx`. Without `--renderer` the installer keeps the renderer already installed, else picks it from `package.json` (`@inertiajs/vue3`, `@inertiajs/svelte`, else React). Switching an installed panel to another renderer needs `--force`; the installer then names the old renderer's entry (such as `resources/js/alfakit/app.tsx`) for you to delete with its Vite input; `alfakit:doctor` checks the chosen renderer's setup.
 
 ## The user type
 
@@ -141,17 +156,66 @@ AlfaKit has no tables of its own; it needs the starter's `users` table (and `ses
 ALFAKIT_USER_PASSWORD=secret laravel make:alfakit-user --name="Ada Admin" --email=admin@example.com
 ```
 
-For the notifications bell, add a migration that creates Laravel's `notifications` table with `alfakit.CreateNotificationsTable(ctx)` (see [Actions](actions#notifications)).
+For the notifications bell, create a migration with `laravel make:migration create_notifications_table` and make its function call `alfakit.CreateNotificationsTable(ctx)`, which creates Laravel's `notifications` table (see [Actions](actions#notifications)):
+
+```go
+// database/migrations/<time>_create_notifications_table.go
+package migrations
+
+import (
+	"context"
+
+	alfakit "github.com/alfasixbh/alfakit-go"
+)
+
+func createNotificationsTable(ctx context.Context) error {
+	return alfakit.CreateNotificationsTable(ctx)
+}
+```
 
 ## 6. Add a resource, build and sign in
 
+`make:alfakit-resource --generate` reads a table's columns, so create the table first:
+
 ```bash
-laravel make:alfakit-resource Post --generate
-npm run build        # or npm run dev while you work
-laravel serve
+laravel make:migration create_posts_table
 ```
 
-`--generate` reads the table's columns, so the `posts` table must exist (create it first: `laravel make:migration create_posts_table`, add the columns to the generated file, then run `laravel migrate`). Open `/admin/login` and sign in with the user you created. See [Generators](generators) for `--generate` and the other commands.
+This writes `database/migrations/<time>_create_posts_table.go` and adds it to the `All` list in `database/migrations/migrations.go`, which `laravel migrate` runs. Give the table its columns with Laravel Go's schema builder:
+
+```go
+package migrations
+
+import (
+	"context"
+
+	"go.laravel.com/schema"
+)
+
+func createPostsTable(ctx context.Context) error {
+	return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+		table.ID()
+		table.ForeignID("user_id").Constrained() // references users.id
+		table.String("title")
+		table.Text("body").Nullable()
+		table.Boolean("is_published").Default(false)
+		table.Decimal("price", 10, 2).Default(0)
+		table.Timestamps()
+		table.SoftDeletes()
+	})
+}
+```
+
+Other column types include `Integer`, `Date`, `Timestamp` and `JSON`; Laravel Go's Migrations guide lists them all. Then migrate, generate the resource, build and serve:
+
+```bash
+laravel migrate
+laravel make:alfakit-resource Post --generate
+npm run build        # or npm run dev while you work
+laravel serve --host 127.0.0.1 --port 8000
+```
+
+`laravel serve` listens on `127.0.0.1:8000` unless you pass `--host` and `--port`. Keep `APP_URL` in `.env` on the same address (`APP_URL=http://127.0.0.1:8000`): links in emails, uploaded file URLs and redirects are built from it. Open `/admin/login` and sign in with the user you created. See [Generators](generators) for `--generate` and the other commands. Every Go type and method is in the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go).
 
 ## 7. Check the setup
 

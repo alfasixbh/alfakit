@@ -106,7 +106,75 @@ TableWidget::make("latest-posts")
 
 ### Custom widgets
 
-`CustomWidget::make("sales-map", "SalesMap")` renders a frontend component registered with `createAlfakit({ components })` in `resources/js/alfakit/app.tsx` (`app.ts` for Vue and Svelte), or a file in `resources/js/alfakit/widgets/`, with the props `view_data()` returns.
+`CustomWidget::make("sales-map", "SalesMap")` renders the frontend component `SalesMap`. `view_data()` returns its props as a JSON object:
+
+```rust
+use serde_json::json;
+
+CustomWidget::make("sales-map", "SalesMap").column_span(2).view_data(|_ctx| {
+    Box::pin(async move { Ok(json!({ "region": "EMEA", "total": 42 })) })
+})
+```
+
+The installer's entry (`resources/js/alfakit/app.tsx`, or `app.ts` for Vue and Svelte) discovers every file in `resources/js/alfakit/widgets/` and registers it under its file name, so `widgets/SalesMap.tsx` (`.vue`, `.svelte`) is `SalesMap` with no other step; a component from elsewhere goes in `createAlfakit({ components: { SalesMap } })`. The component's default export receives each key of the view data as a prop, plus `widget`, the widget's schema (`CustomWidgetSchema` from `@alfakit/core`: `id`, `component`, `props`, `columnSpan`).
+
+React, `resources/js/alfakit/widgets/SalesMap.tsx`:
+
+```tsx
+import type { CustomWidgetSchema } from '@alfakit/core'
+
+export default function SalesMap({
+    region,
+    total,
+    widget,
+}: {
+    region: string
+    total: number
+    widget: CustomWidgetSchema
+}) {
+    return (
+        <div className="rounded-xl border p-4" data-widget={widget.id}>
+            <p className="text-muted-foreground text-sm">Sales in {region}</p>
+            <p className="text-2xl font-semibold">{total}</p>
+        </div>
+    )
+}
+```
+
+Vue, `resources/js/alfakit/widgets/SalesMap.vue`:
+
+```vue
+<script setup lang="ts">
+import type { CustomWidgetSchema } from '@alfakit/core'
+
+defineProps<{ region: string; total: number; widget: CustomWidgetSchema }>()
+</script>
+
+<template>
+    <div class="rounded-xl border p-4" :data-widget="widget.id">
+        <p class="text-muted-foreground text-sm">Sales in {{ region }}</p>
+        <p class="text-2xl font-semibold">{{ total }}</p>
+    </div>
+</template>
+```
+
+Svelte, `resources/js/alfakit/widgets/SalesMap.svelte`:
+
+```svelte
+<script lang="ts">
+    import type { CustomWidgetSchema } from '@alfakit/core'
+
+    let { region, total, widget }: { region: string; total: number; widget: CustomWidgetSchema } =
+        $props()
+</script>
+
+<div class="rounded-xl border p-4" data-widget={widget.id}>
+    <p class="text-muted-foreground text-sm">Sales in {region}</p>
+    <p class="text-2xl font-semibold">{total}</p>
+</div>
+```
+
+Rebuild the frontend (`npm run build`) after adding a component. A widget whose component is not registered shows "Widget component SalesMap is not registered." in its place.
 
 ## Widgets on resource pages
 
@@ -126,4 +194,4 @@ Widgets are lazy by default: the first visit sends placeholders and the renderer
 
 `make:alfakit-widget StatsOverview` writes a stats widget to start from (see [Commands](generators)).
 
-The [PHP widgets page](../widgets/overview) describes each option in more depth.
+The [PHP widgets page](../widgets/overview) describes each option in more depth; the Rust signatures are on [docs.rs](https://docs.rs/alfakit/latest/alfakit/widgets/index.html). The [playground's dashboard](https://github.com/alfasixbh/alfakit-rust/tree/main/playground) is a complete, compiled example of every widget type.

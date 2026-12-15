@@ -52,16 +52,18 @@ Panel::<User>::new("admin")
     .routes(route);
 ```
 
-| Method                        | Page                                         | Notes                                                                                                                       |
-| ----------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `login()`                     | `/admin/login`                               | Five failed attempts a minute per panel and email, then a "too many attempts" error                                         |
-| `login_route_slug("sign-in")` | `/admin/sign-in`                             |                                                                                                                             |
-| `registration(create)`        | `/admin/register`                            | `create` stores the user from a validated `Registration` (name, email, plain `password` to hash); the new user is signed in |
-| `password_reset()`            | `/admin/password-reset/request` and `/reset` | Laravel Rust's password broker; the link email is queued (run `laravel queue:work`). Needs `&User: Into<Address>`           |
-| `password_reset_with(send)`   | the same                                     | Send the link yourself                                                                                                      |
-| `profile(update)`             | `/admin/profile`                             | Name and email go to `update`; password changes go through Laravel Rust's `Auth`                                            |
-| `users_table("admins")`       |                                              | Where registration and the profile check that an email is unique (`users`)                                                  |
-| `revealable_passwords(false)` |                                              | No show/hide button on password fields                                                                                      |
+| Method                        | Page                                         | Notes                                                                                                                               |
+| ----------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `login()`                     | `/admin/login`                               | Five failed attempts a minute per panel and email, then a "too many attempts" error                                                 |
+| `login_route_slug("sign-in")` | `/admin/sign-in`                             |                                                                                                                                     |
+| `registration(create)`        | `/admin/register`                            | `create` stores the user from a validated `Registration` (name, email, plain `password` to hash); the new user is signed in         |
+| `password_reset()`            | `/admin/password-reset/request` and `/reset` | Laravel Rust's password broker; the link email is queued (run `laravel queue:work`, or `laravel dev`). Needs `&User: Into<Address>` |
+| `password_reset_with(send)`   | the same                                     | Send the link yourself                                                                                                              |
+| `profile(update)`             | `/admin/profile`                             | Name and email go to `update`; password changes go through Laravel Rust's `Auth`                                                    |
+| `users_table("admins")`       |                                              | Where registration and the profile check that an email is unique (`users`)                                                          |
+| `revealable_passwords(false)` |                                              | No show/hide button on password fields                                                                                              |
+
+In development, the starter's `MAIL_MAILER=log` sends no mail: the password reset email, with its link, is written to the output of the queue worker that sends it (`laravel queue:work`, or the worker `laravel dev` starts). Set a real mailer in `.env` to deliver it.
 
 To use a sign-in page of your own instead, mark its handler with `#[laravel::auth::page(login)]` and replace `login()` with `login_url("/login")`; guests are sent there and signing out lands there. `alfakit:doctor` checks that each panel has `login()` or `login_url()`. Multi-factor authentication and email verification pages are not ported.
 
@@ -108,4 +110,4 @@ Laravel's validation messages are in the request's language, from the Laravel La
 
 To validate in a language yourself, pass the scope's translator to `alfakit::validation::validate_in(&scope.translator, &data, rules)`; `validate` is English. Rules Laravel Lang has no line for (`after_today`, `before_today`, `today_or_after`, `today_or_before`, `allowed_keys`, `required_keys`, password strength) and rules with a message of their own keep Laravel Rust's or AlfaKit's text. Laravel's password reset "invalid token" message is English.
 
-See the [PHP authentication page](../panels/authentication) and [localization overview](../localization/overview) for the concepts.
+See the [PHP authentication page](../panels/authentication) and [localization overview](../localization/overview) for the concepts, and the [API reference on docs.rs](https://docs.rs/alfakit) for the Rust signatures.

@@ -84,7 +84,11 @@ Records are `Record` values (a key and a JSON map of attributes) read and writte
 
 Only column names you declare (columns, filters, relationships) reach SQL; request text never does.
 
-For records that are not a plain table (an API, a model with its own events), implement `DataSource` yourself: `list`, `find`, `create`, `update` and `delete` are required; restore, options, relationships and aggregates have defaults you override as needed.
+Declare a cast when the database's type is not the one the panel needs. SQLite and MySQL return booleans as `0`/`1` and JSON as text: without `Cast::Boolean` the record holds `1` (what a `TextColumn`, `record.get()` and your action code see), and without `Cast::Json` it holds a string, so a `KeyValueEntry` or `RepeatableEntry` shows its placeholder. Form fields (`Toggle`, `Repeater`, `KeyValue`, `TagsInput`) read either form. `Cast::Date` keeps the date of a MySQL `date` column read as a date-time. PostgreSQL returns real booleans and JSON, so casts change nothing there; declare them anyway to keep the resource portable. `make:alfakit-resource --generate` writes them for the columns it recognises.
+
+A record is the row as JSON: `record.key`, `record.attributes` (a `serde_json::Map`), `record.get("author.name")` and `record.text("title")`; see [Reading and changing the record](actions#reading-and-changing-the-record) for an example in an action.
+
+For records that are not a plain table (an API, a model with its own events), implement `DataSource` yourself: `list`, `find`, `create`, `update` and `delete` are required; restore, options, relationships and aggregates have defaults you override as needed. `create(attributes)` and `update(key, attributes)` receive the form's stored values as a `serde_json::Map` (text, numbers, booleans, lists and maps as JSON; dates as `"2026-01-05"` and date-times as `"2026-01-05 10:30:00"` in the application's timezone) and set no timestamps: add `created_at` and `updated_at` yourself if your table has them, as `TableSource` does with `laravel::now()`. The [API reference on docs.rs](https://docs.rs/alfakit/latest/alfakit/source/trait.DataSource.html) has the trait's signatures.
 
 ## Pages
 
@@ -152,7 +156,7 @@ impl Resource for CommentResource {
 }
 ```
 
-Register both resources on the panel. A nested resource has no top-level pages and no navigation item. From 0.2.2, its records are read through its own `source()` kept to the parent record, so its relationships and casts work; a custom `DataSource` used this way must honour `Constraint::Equals` in `list`. `make:alfakit-resource Comment --nested=Post` generates one.
+Register both resources on the panel. A nested resource has no top-level pages and no navigation item, so link to it from the parent: a row action with `record_url(|record| record.map(|record| format!("/admin/posts/{}/comments", record.key_string())))` on the parent's table (see [Relation managers](relation-managers#nested-resources)). From 0.2.2, its records are read through its own `source()` kept to the parent record, so its relationships and casts work; a custom `DataSource` used this way must honour `Constraint::Equals` in `list`. `make:alfakit-resource Comment --nested=Post` generates one.
 
 ## Authorization
 
@@ -181,4 +185,4 @@ impl Resource for PostResource {
 
 A refused page or save answers 403; refused prebuilt actions are hidden. Bulk actions authorise each selected record. Unlike PHP, there are no policies or gates to discover: `can` is the only place. Custom actions use `authorize()` or `authorize_ability()` (see [Actions](actions)).
 
-The [PHP resources overview](../resources/overview) covers the concepts in more depth.
+The [PHP resources overview](../resources/overview) covers the concepts in more depth; the [`Resource` trait on docs.rs](https://docs.rs/alfakit/latest/alfakit/resource/trait.Resource.html) lists every method.

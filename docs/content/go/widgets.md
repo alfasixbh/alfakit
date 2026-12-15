@@ -6,7 +6,7 @@ php: widgets/overview
 
 # Widgets and dashboards in AlfaKit for Laravel Go
 
-Widgets are cards of figures, charts or tables. They sit on the panel's dashboard and above or below a resource's list. The data is loaded in Go for each request, and lazy widgets load after the page. The PHP [Widgets](../widgets/overview) and [Dashboards](../widgets/dashboards) pages explain the concepts in more depth. `make:alfakit-widget StatsOverview` writes a stats widget and puts it on the dashboard (see [Generators](generators)).
+Widgets are cards of figures, charts or tables. They sit on the panel's dashboard and above or below a resource's list. The data is loaded in Go for each request, and lazy widgets load after the page. The PHP [Widgets](../widgets/overview) and [Dashboards](../widgets/dashboards) pages explain the concepts in more depth, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Widget) gives every Go signature. `make:alfakit-widget StatsOverview` writes a stats widget and puts it on the dashboard (see [Generators](generators)).
 
 Every widget has an id, given to its constructor. PHP derives the id from the class name; here you choose it, and it names the widget's lazy-load and polling target and its query string keys.
 
@@ -19,7 +19,7 @@ Every widget has an id, given to its constructor. PHP derives the id from the cl
 | Table          | `NewTableWidget("latest-posts")`           | `Source(...)` and `Table(func(s *alfakit.Scope) *alfakit.Table)`   |
 | Custom         | `NewCustomWidget("sales-map", "SalesMap")` | `ViewData(func(ctx *alfakit.WidgetContext) (alfakit.Map, error))`  |
 
-Every widget has `Sort(n)`, `Lazy(false)` (widgets are lazy by default), `ColumnSpan(span)` and `VisibleWhen(condition)`. Chart types are `line`, `bar`, `pie`, `doughnut`, `radar`, `polarArea`, `bubble` and `scatter`. A custom widget renders a component you register with `createAlfakit({ components })`.
+Every widget has `Sort(n)`, `Lazy(false)` (widgets are lazy by default), `ColumnSpan(span)` and `VisibleWhen(condition)`. Chart types are `line`, `bar`, `pie`, `doughnut`, `radar`, `polarArea`, `bubble` and `scatter`. A custom widget renders a frontend component of yours (see [Custom widgets](#custom-widgets)).
 
 ## Stats
 
@@ -43,7 +43,7 @@ func postStats() *alfakit.StatsOverviewWidget {
 }
 ```
 
-A stat has `Description`, `DescriptionIcon`, `DescriptionColor`, `Color`, `Icon`, `Chart(values...)`, `ChartColor` and `URL`.
+A stat has `Description`, `DescriptionIcon`, `DescriptionColor`, `Color`, `Icon`, `Chart(values...)`, `ChartColor` and `URL(url, newTab)`: `URL("/admin/posts", false)` links the card, `true` opens it in a new tab.
 
 ## Charts
 
@@ -80,6 +80,81 @@ alfakit.NewTableWidget("latest-posts").Heading("Latest posts").ModelLabels("post
 
 Table widgets search, sort and paginate like resource tables. Row actions inside widgets are not ported.
 
+## Custom widgets
+
+A custom widget is drawn by your own React, Vue or Svelte component. The Go side names the component and computes its props:
+
+```go
+alfakit.NewCustomWidget("sales-map", "SalesMap").ColumnSpan(2).
+	ViewData(func(ctx *alfakit.WidgetContext) (alfakit.Map, error) {
+		return alfakit.Map{"total": 42, "regions": []string{"Bahrain", "Kuwait"}}, nil
+	})
+```
+
+Put the component in `resources/js/alfakit/widgets/`, named after the second argument: `SalesMap.tsx` (React), `SalesMap.vue` or `SalesMap.svelte`. The panel entry that `alfakit:install` writes auto-registers every file there by its file name (`discover: import.meta.glob('./{fields,columns,entries,widgets,pages,components,blocks}/**/*.tsx')`), so there is nothing to register; the file needs a default export, which Vue and Svelte components have. A component elsewhere goes in `createAlfakit({ components: { SalesMap } })`. It receives each key of `ViewData` as a prop, plus `widget`, the widget's schema (`id`, `component`, `columnSpan`, `props`):
+
+```tsx
+// resources/js/alfakit/widgets/SalesMap.tsx
+import type { CustomWidgetSchema } from '@alfakit/core'
+
+type Props = { total: number; regions: string[]; widget: CustomWidgetSchema }
+
+export default function SalesMap({ total, regions, widget }: Props) {
+    return (
+        <div id={widget.id} className="rounded-xl border p-4">
+            <p className="text-sm font-medium">{total} sales</p>
+            <ul>
+                {regions.map((region) => (
+                    <li key={region}>{region}</li>
+                ))}
+            </ul>
+        </div>
+    )
+}
+```
+
+```vue
+<!-- resources/js/alfakit/widgets/SalesMap.vue -->
+<script setup lang="ts">
+import type { CustomWidgetSchema } from '@alfakit/core'
+
+defineProps<{ total: number; regions: string[]; widget: CustomWidgetSchema }>()
+</script>
+
+<template>
+    <div :id="widget.id" class="rounded-xl border p-4">
+        <p class="text-sm font-medium">{{ total }} sales</p>
+        <ul>
+            <li v-for="region in regions" :key="region">{{ region }}</li>
+        </ul>
+    </div>
+</template>
+```
+
+```svelte
+<!-- resources/js/alfakit/widgets/SalesMap.svelte -->
+<script lang="ts">
+    import type { CustomWidgetSchema } from '@alfakit/core'
+
+    let {
+        total,
+        regions,
+        widget,
+    }: { total: number; regions: string[]; widget: CustomWidgetSchema } = $props()
+</script>
+
+<div id={widget.id} class="rounded-xl border p-4">
+    <p class="text-sm font-medium">{total} sales</p>
+    <ul>
+        {#each regions as region (region)}
+            <li>{region}</li>
+        {/each}
+    </ul>
+</div>
+```
+
+Run `npm run build` (or keep `npm run dev` running) after adding the file. Use logical Tailwind classes (`ms-`, `pe-`, `text-start`) so the widget also works right to left.
+
 ## The dashboard
 
 The panel's root is a dashboard. Replace the default one with `Dashboard`:
@@ -100,6 +175,8 @@ func statusFilter(*alfakit.Scope) *alfakit.Form {
 
 var Panel = alfakit.NewPanel[models.User]("admin").Dashboard(Dashboard())
 ```
+
+`postStats()` is the stats widget above; `postsByStatus()` and `latestPosts()` are functions returning the chart and table widgets above, as in the playground's [dashboard.go](https://github.com/alfasixbh/alfakit-go/blob/main/playground/admin/dashboard.go) (and `postsPerStatus()` below).
 
 - `FiltersForm` shows a filters form above the widgets; `FiltersAction` opens it in a slide-over instead. Widgets read the values with `ctx.PageFilter("status")` (or `ctx.PageFilters`).
 - `PersistsFiltersInSession(false)` keeps the filters in the URL (`?filters[status]=draft`) so a filtered view can be shared.

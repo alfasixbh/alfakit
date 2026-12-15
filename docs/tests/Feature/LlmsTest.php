@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Documentation;
+
 it('serves an llms.txt index of every documentation page', function () {
     $response = $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
 
@@ -24,6 +26,18 @@ it('serves single pages as markdown', function () {
         ->assertSee('# Themes', false);
 
     $this->get('/docs/does-not-exist.md')->assertNotFound();
+});
+
+it('makes the links in served Markdown absolute', function () {
+    $content = (string) $this->get('/docs/go/introduction.md')->assertOk()->getContent();
+
+    expect($content)->toContain('('.url('/docs/go/parity.md').'#known-divergences)')
+        ->toContain('('.url('/docs/advanced/schema-contract.md').')')
+        ->not->toMatch('/\]\((?!https?:|#)[^)]+\)/');
+
+    // Code is left alone.
+    expect(app(Documentation::class)->absoluteLinks("[a](b)\n\n```md\n[c](d)\n```\n\n`[e](f)`", 'rust/forms'))
+        ->toBe('[a]('.url('/docs/rust/b').")\n\n```md\n[c](d)\n```\n\n`[e](f)`");
 });
 
 it('renders the AI agents landing page with the packaged skills', function () {

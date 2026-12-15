@@ -6,7 +6,7 @@ php: resources/overview
 
 # Resources in AlfaKit for Laravel Go
 
-A resource is a kind of record managed from a panel: a list page (its table), create and edit pages (its form) and, when it has an infolist, a view page. In Go a resource is any type that implements `alfakit.Resource`. The concepts are the same as in PHP's [Resources](../resources/overview); only the shape differs. `make:alfakit-resource Post --generate` writes one from a database table and registers it on the panel (see [Generators](generators)).
+A resource is a kind of record managed from a panel: a list page (its table), create and edit pages (its form) and, when it has an infolist, a view page. In Go a resource is any type that implements `alfakit.Resource`. The concepts are the same as in PHP's [Resources](../resources/overview); only the shape differs. `make:alfakit-resource Post --generate` writes one from a database table and registers it on the panel (see [Generators](generators)). Every type and method is in the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#Resource); the examples come from the [playground](https://github.com/alfasixbh/alfakit-go/tree/main/playground), where the names they use (`Drafts`, `Articles`) are defined.
 
 ## The Resource interface
 
@@ -98,6 +98,33 @@ var articles = alfakit.NewTableSource("articles").
 
 Only column names the resource declares reach SQL; search terms and sort requests are bound values or matched against sortable columns. To store records elsewhere (an API, models with their own events), implement `DataSource` yourself. Implement `SoftDeletingSource` (`IsSoftDeleting`, `Restore`, `ForceDelete`) for a trash, and `OptionsSource` for relationship options.
 
+### Casts
+
+Columns are read as the database driver returns them: on SQLite and MySQL a boolean is `0`/`1` and JSON is text. `Cast(column, cast)` decodes a column, like an Eloquent cast:
+
+```go
+var orders = alfakit.NewTableSource("orders").
+	Cast("is_paid", alfakit.CastBoolean). // 0/1 → false/true
+	Cast("items", alfakit.CastJSON).      // JSON text → []any / map[string]any
+	Cast("meta", alfakit.CastJSON)
+```
+
+Declare `CastBoolean` for boolean columns shown by toggles, icon columns or ternary filters, and `CastJSON` for repeater, builder, key-value and tags columns that an infolist entry (`NewKeyValueEntry`, `NewRepeatableEntry`) or a table column reads; without it those show "—" or the raw text. The form fields themselves read and save JSON either way. `make:alfakit-resource --generate` writes these casts for you, except for JSON columns on SQLite, which it cannot tell from text.
+
+### Records
+
+A record is an `*alfakit.Record`: its `Key` (`any`, an `int64` for an integer `id`) and its `Attributes` (`map[string]any`, the row as the driver returns it after casts). Read it in column callbacks (`c.Record`), action handlers (`call.Record`, `call.Records`) and `s.Record`:
+
+| Method                 | Returns                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `record.Get("title")`  | the value (`any`); `Get("author.name")` reads a loaded `BelongsTo` |
+| `record.Text("title")` | the value as text, `""` for null or missing                        |
+| `record.KeyString()`   | the key as text, as URLs use it (`"7"`)                            |
+| `record.Key`           | the key itself                                                     |
+| `record.Attributes`    | every attribute                                                    |
+
+Numbers read from the database are `int64` or `float64` (an SQLite integer column gives `int64`), so convert with a type switch rather than `.(int)`, which fails silently with the `v, _ :=` form.
+
 ## Optional interfaces
 
 A resource implements only what it needs; the panel checks for each with a type assertion.
@@ -132,7 +159,7 @@ func (ReadOnlyPosts) Can(ability alfakit.Ability, _ *alfakit.Scope) bool {
 }
 ```
 
-Buttons for denied abilities are hidden and the endpoints refuse them. Gate ability strings and policies are not ported; put the logic in `Can`.
+Buttons for denied abilities are hidden and the endpoints refuse them. Your own actions are not covered: give them `AuthorizeAbility(alfakit.AbilityUpdate)` (or `AuthorizeWhen`) to apply `Can` (see [Actions](actions#conditions-authorisation-and-limits)). Gate ability strings and policies are not ported; put the logic in `Can`.
 
 ## Not ported
 

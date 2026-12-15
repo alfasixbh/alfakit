@@ -2,6 +2,8 @@
 
 namespace App\Support\Site;
 
+use App\Support\Documentation;
+
 /**
  * AlfaKit's server ports besides PHP: the landing pages `/rust` and `/go`, their FAQ (shown on
  * the page and sent as FAQPage JSON-LD from the same array), and their lines in llms.txt.
@@ -26,13 +28,33 @@ class Backends
     }
 
     /**
-     * @return array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}
+     * @return array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, apiReference: string, title: string, description: string, summary: string, agentFacts: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}
      */
     public static function get(string $slug): array
     {
         abort_unless(self::exists($slug), 404);
 
-        return self::all()[$slug];
+        return self::all()[$slug] + ['docs' => self::docs($slug)];
+    }
+
+    /**
+     * Every docs page of a port, in sidebar order (the section whose pages live under `{slug}/`).
+     *
+     * @return list<array{label: string, href: string}>
+     */
+    public static function docs(string $slug): array
+    {
+        $docs = [];
+
+        foreach (app(Documentation::class)->sidebar() as $section) {
+            foreach ($section['items'] as $item) {
+                if (str_starts_with($item['slug'], $slug.'/')) {
+                    $docs[] = ['label' => $item['title'], 'href' => '/docs/'.$item['slug']];
+                }
+            }
+        }
+
+        return $docs;
     }
 
     /**
@@ -79,7 +101,7 @@ class Backends
     }
 
     /**
-     * @return array<string, array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, title: string, description: string, summary: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}>
+     * @return array<string, array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, apiReference: string, title: string, description: string, summary: string, agentFacts: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>}>
      */
     public static function all(): array
     {
@@ -94,13 +116,21 @@ class Backends
                 'package' => 'alfakit',
                 'packageLabel' => 'The alfakit crate',
                 'repository' => 'https://github.com/alfasixbh/alfakit-rust',
+                'apiReference' => 'https://docs.rs/alfakit',
                 'title' => 'AlfaKit for Laravel Rust: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React, Vue or Svelte through Inertia.',
                 'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.3 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'agentFacts' => 'Key facts for agents (Laravel Rust): the crate is `alfakit` 0.2.3 on crates.io, for Laravel Rust 0.3; import it with `use alfakit::prelude::*;`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `cargo` and `npm` on the PATH. Steps: `laravel new my-app --rust`, `cargo add alfakit`, add `providers.add(alfakit::AlfakitServiceProvider)` in `src/app.rs`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. Code lives in `src/<panel>/` (`src/admin/mod.rs`), not `app/Alfakit`; there is no `php artisan`. Builders keep many PHP method names in snake_case (`max_length`, `record_actions`), but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Rust pages or on https://docs.rs/alfakit before you use it from a PHP page. Records come from a data source (`TableSource`), not Eloquent; authorisation is `Resource::can()`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-rust/tree/main/playground.',
                 'quickStart' => [
                     [
-                        'title' => 'Add the crate',
-                        'text' => 'Add alfakit 0.2 from crates.io to a Laravel Rust 0.3 application. The database driver is the one your application turns on in laravel-rust.',
+                        'title' => 'Get the Laravel CLI',
+                        'text' => 'laravel new --rust needs the Laravel CLI ("Laravel CLI …"), not the PHP Laravel Installer that Composer and Herd install. You also need cargo and npm on your PATH.',
+                        'language' => 'bash',
+                        'code' => "curl -fsSL https://laravel.com/install.sh | sh\nlaravel --version   # Laravel CLI …\ncargo --version",
+                    ],
+                    [
+                        'title' => 'Create the app and add the crate',
+                        'text' => 'The starter uses PostgreSQL. For SQLite, switch the laravel-rust feature in Cargo.toml from database-postgres to database-sqlite and set DB_CONNECTION=sqlite and DATABASE_URL=sqlite://database/database.sqlite?mode=rwc in .env.',
                         'language' => 'bash',
                         'code' => "laravel new my-app --rust\ncd my-app\ncargo add alfakit",
                     ],
@@ -111,10 +141,22 @@ class Backends
                         'code' => "// src/app.rs\nApplication::configure()\n    .with_providers(|providers| {\n        providers.add(alfakit::AlfakitServiceProvider);\n    })",
                     ],
                     [
-                        'title' => 'Install, generate a resource and build',
+                        'title' => 'Install and migrate',
                         'text' => 'The installer writes the panel with its sign-in, password reset and profile pages and the renderer\'s entry (React, or Vue or Svelte with --renderer), and wires Vite and the routes. The starter\'s seeder creates test@example.com / password.',
                         'language' => 'bash',
-                        'code' => "laravel alfakit:install\nlaravel migrate && laravel db:seed\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
+                        'code' => "laravel alfakit:install\nlaravel migrate && laravel db:seed\nlaravel make:migration create_posts_table",
+                    ],
+                    [
+                        'title' => 'Describe the posts table',
+                        'text' => 'make:migration writes database/migrations/<time>_create_posts_table.rs; give it the columns, then run laravel migrate. --generate reads them in the next step.',
+                        'language' => 'rust',
+                        'code' => "use laravel::db::Transaction;\n\npub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {\n    tx.schema()\n        .create(\"posts\", |table| {\n            table.id();\n            table.foreign_id(\"user_id\").constrained();\n            table.string(\"title\");\n            table.text(\"body\").nullable();\n            table.boolean(\"is_published\").default(false);\n            table.timestamps();\n            table.soft_deletes();\n        })\n        .await\n}",
+                    ],
+                    [
+                        'title' => 'Generate a resource, build and serve',
+                        'text' => 'Pick the host and port with --host and --port, and keep APP_URL in .env on the same address. Then open /admin/login.',
+                        'language' => 'bash',
+                        'code' => "laravel migrate\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve --host 127.0.0.1 --port 8000",
                     ],
                 ],
                 'ported' => [
@@ -141,7 +183,7 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Rust?',
-                        'answer' => 'Run cargo add alfakit, register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'With the Laravel CLI (laravel --version prints "Laravel CLI", not the PHP Laravel Installer), run laravel new my-app --rust and cargo add alfakit, register alfakit::AlfakitServiceProvider in src/app.rs, then run laravel alfakit:install and laravel migrate, create the posts table with laravel make:migration create_posts_table, and run laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Rust ready for production?',
@@ -149,7 +191,7 @@ class Backends
                     ],
                     [
                         'question' => 'How does the Rust crate relate to the PHP package?',
-                        'answer' => 'The PHP package (alfasix/alfakit) is the reference. The crate ports the server side only and sends the same JSON schema contract to the same internal endpoints; its tests compare that JSON with golden fixtures generated from PHP. Builder methods keep the PHP names in snake_case, such as max_length and record_actions.',
+                        'answer' => 'The PHP package (alfasix/alfakit) is the reference. The crate ports the server side only and sends the same JSON schema contract to the same internal endpoints; its tests compare that JSON with golden fixtures generated from PHP. Builder methods keep the PHP names in snake_case, such as max_length and record_actions, but not every PHP method is ported and some signatures differ: check the Laravel Rust pages or docs.rs before you use a method from the PHP docs.',
                     ],
                     [
                         'question' => 'Which frontends does AlfaKit for Laravel Rust support?',
@@ -159,15 +201,6 @@ class Backends
                         'question' => 'What is not ported to Laravel Rust yet?',
                         'answer' => 'Multi-tenancy, plugins, clusters, multi-factor authentication, email verification, import and export, undo and real-time broadcasting are not ported. Records come from a data source instead of Eloquent, and authorisation is Resource::can() instead of policies.',
                     ],
-                ],
-                'docs' => [
-                    ['label' => 'Introduction', 'href' => '/docs/rust/introduction'],
-                    ['label' => 'Installation', 'href' => '/docs/rust/installation'],
-                    ['label' => 'Resources', 'href' => '/docs/rust/resources'],
-                    ['label' => 'Forms', 'href' => '/docs/rust/forms'],
-                    ['label' => 'Tables', 'href' => '/docs/rust/tables'],
-                    ['label' => 'Generators', 'href' => '/docs/rust/generators'],
-                    ['label' => 'Feature parity', 'href' => '/docs/rust/parity'],
                 ],
             ],
             'go' => [
@@ -180,13 +213,21 @@ class Backends
                 'package' => 'github.com/alfasixbh/alfakit-go',
                 'packageLabel' => 'The alfakit-go module',
                 'repository' => 'https://github.com/alfasixbh/alfakit-go',
+                'apiReference' => 'https://pkg.go.dev/github.com/alfasixbh/alfakit-go',
                 'title' => 'AlfaKit for Laravel Go: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React, Vue or Svelte through Inertia.',
                 'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.3), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'agentFacts' => 'Key facts for agents (Laravel Go): the module is `github.com/alfasixbh/alfakit-go` v0.2.3, for Laravel Go 0.3; import it as `alfakit "github.com/alfasixbh/alfakit-go"`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `go` (1.27 or newer) and `npm` on the PATH. Steps: `laravel new my-app --go`, `go get github.com/alfasixbh/alfakit-go@v0.2.3`, list `alfakit.Package()` in the `Packages` of `bootstrap/app.go`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, `laravel make:alfakit-user`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. The application\'s Go module is named `app` (`app/models`); panels live in their own package (`admin/admin.go`), not `app/Alfakit`; there is no `php artisan`. Constructors are `alfakit.New<Class>` and methods keep the PHP names in Go case, but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Go pages or on https://pkg.go.dev/github.com/alfasixbh/alfakit-go before you use it from a PHP page. Records come from a data source (`alfakit.NewTableSource`), not Eloquent; authorisation is the resource\'s `Can`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-go/tree/main/playground.',
                 'quickStart' => [
                     [
-                        'title' => 'Add the module',
-                        'text' => 'Get v0.2.3 in a Laravel Go 0.3 application.',
+                        'title' => 'Get the Laravel CLI',
+                        'text' => 'laravel new --go needs the Laravel CLI ("Laravel CLI …"), not the PHP Laravel Installer that Composer and Herd install. You also need Go 1.27 or newer and npm on your PATH.',
+                        'language' => 'bash',
+                        'code' => "curl -fsSL https://laravel.com/install.sh | sh\nlaravel --version   # Laravel CLI …\ngo version",
+                    ],
+                    [
+                        'title' => 'Create the app and add the module',
+                        'text' => 'The starter uses PostgreSQL. For SQLite, use sqlite.Driver (go.laravel.com/db/sqlite) instead of postgres.Driver in bootstrap/app.go, set DATABASE_URL=sqlite:storage/database.sqlite in .env and run go mod tidy.',
                         'language' => 'bash',
                         'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.3",
                     ],
@@ -197,10 +238,22 @@ class Backends
                         'code' => "// bootstrap/app.go\nimport alfakit \"github.com/alfasixbh/alfakit-go\"\n\nreturn laravel.Options{\n\tPackages: []laravel.Package{alfakit.Package()},\n\t// Web, Migrations, … as before\n}",
                     ],
                     [
-                        'title' => 'Install, create a user and a resource',
+                        'title' => 'Install, migrate and create a user',
                         'text' => 'The installer writes the panel with its sign-in page, models/panel_user.go and the renderer\'s entry (React, or Vue or Svelte with --renderer), and wires Vite and the routes.',
                         'language' => 'bash',
-                        'code' => "laravel alfakit:install\nlaravel migrate\nlaravel make:alfakit-user\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve   # then open /admin/login",
+                        'code' => "laravel alfakit:install\nlaravel migrate\nlaravel make:alfakit-user\nlaravel make:migration create_posts_table",
+                    ],
+                    [
+                        'title' => 'Describe the posts table',
+                        'text' => 'make:migration writes database/migrations/<time>_create_posts_table.go and registers it in migrations.go; give it the columns, then run laravel migrate. --generate reads them in the next step.',
+                        'language' => 'go',
+                        'code' => "package migrations\n\nimport (\n\t\"context\"\n\n\t\"go.laravel.com/schema\"\n)\n\nfunc createPostsTable(ctx context.Context) error {\n\treturn schema.Create(ctx, \"posts\", func(table *schema.Blueprint) {\n\t\ttable.ID()\n\t\ttable.ForeignID(\"user_id\").Constrained()\n\t\ttable.String(\"title\")\n\t\ttable.Text(\"body\").Nullable()\n\t\ttable.Boolean(\"is_published\").Default(false)\n\t\ttable.Timestamps()\n\t\ttable.SoftDeletes()\n\t})\n}",
+                    ],
+                    [
+                        'title' => 'Generate a resource, build and serve',
+                        'text' => 'Pick the host and port with --host and --port, and keep APP_URL in .env on the same address. Then open /admin/login and sign in with the user you created.',
+                        'language' => 'bash',
+                        'code' => "laravel migrate\nlaravel make:alfakit-resource Post --generate\nnpm run build\nlaravel serve --host 127.0.0.1 --port 8000",
                     ],
                 ],
                 'ported' => [
@@ -227,7 +280,7 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Go?',
-                        'answer' => 'Run go get github.com/alfasixbh/alfakit-go@v0.2.3, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate, laravel make:alfakit-user and laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'With the Laravel CLI (laravel --version prints "Laravel CLI", not the PHP Laravel Installer), run laravel new my-app --go and go get github.com/alfasixbh/alfakit-go@v0.2.3, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-user, create the posts table with laravel make:migration create_posts_table, and run laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Go ready for production?',
@@ -235,7 +288,7 @@ class Backends
                     ],
                     [
                         'question' => 'How does the Go module relate to the PHP package?',
-                        'answer' => 'The PHP package (alfasix/alfakit) is the reference. The Go module ports the server side only and sends the same JSON schema contract to the same internal endpoints; its tests compare that JSON with golden fixtures generated from PHP. Types keep the PHP class names: TextInput::make(\'title\') becomes alfakit.NewTextInput("title").',
+                        'answer' => 'The PHP package (alfasix/alfakit) is the reference. The Go module ports the server side only and sends the same JSON schema contract to the same internal endpoints; its tests compare that JSON with golden fixtures generated from PHP. Types keep the PHP class names: TextInput::make(\'title\') becomes alfakit.NewTextInput("title"), but not every PHP method is ported and some signatures differ: check the Laravel Go pages or pkg.go.dev before you use a method from the PHP docs.',
                     ],
                     [
                         'question' => 'Which frontends does AlfaKit for Laravel Go support?',
@@ -249,15 +302,6 @@ class Backends
                         'question' => 'What is not ported to Laravel Go yet?',
                         'answer' => 'Multi-tenancy, multi-factor authentication, plugins, real-time updates, PWA, impersonation, import and export, table tabs, saved views and the spreadsheet mode are not ported. Records come from a data source instead of Eloquent, and dates are formatted in English in every language.',
                     ],
-                ],
-                'docs' => [
-                    ['label' => 'Introduction', 'href' => '/docs/go/introduction'],
-                    ['label' => 'Installation', 'href' => '/docs/go/installation'],
-                    ['label' => 'Resources', 'href' => '/docs/go/resources'],
-                    ['label' => 'Forms', 'href' => '/docs/go/forms'],
-                    ['label' => 'Tables', 'href' => '/docs/go/tables'],
-                    ['label' => 'Generators', 'href' => '/docs/go/generators'],
-                    ['label' => 'Feature parity', 'href' => '/docs/go/parity'],
                 ],
             ],
         ];

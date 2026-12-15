@@ -6,7 +6,7 @@ php: advanced/commands
 
 # Generators in AlfaKit for Laravel Go
 
-The commands come from `alfakit.Package()`, listed in `bootstrap/app.go` (see [Installation](installation#3-register-the-commands)). Run them from the application's root with `laravel <command>`, or with `./app <command>` from a built binary. They write files from the module's templates and never overwrite an existing file unless you pass `--force`. Every Go file they write or change is gofmt-formatted and keeps the application compiling, and running a command again changes nothing.
+The commands come from `alfakit.Package()`, listed in `bootstrap/app.go` (see [Installation](installation#3-register-the-commands)). Run them from the application's root with `laravel <command>`, or with `./app <command>` from a built binary. They write files from the module's templates and never overwrite an existing file unless you pass `--force`. Every Go file they write or change is gofmt-formatted and keeps the application compiling, and running a command again changes nothing. The code they write uses the module's [API](https://pkg.go.dev/github.com/alfasixbh/alfakit-go).
 
 | Command                                                   | What it does                                              |
 | --------------------------------------------------------- | --------------------------------------------------------- |
@@ -78,6 +78,8 @@ Writes `admin/post_resource.go` with a `PostResource` and its `postSource`, and 
 | `deleted_at`                                                         | `SoftDeletes()` on the source                                                                                      | `NewTrashedFilter`, restore and force-delete bulk actions                      |                                 |
 
 Keys, password columns, `created_at`, `updated_at`, `deleted_at`, `remember_token` and `email_verified_at` are not edited; `created_at` and `updated_at` are hidden table columns by default. Every non-nullable column is `Required()`, with the column's literal default as `Default(…)`. Long text and JSON stay out of the table, unless nothing else would show: then the first text column is listed with `Limit(50)` (rich text without its tags, through `alfakit.StripTagsState`). A table without `created_at` and `updated_at` gets `WithoutTimestamps()` on its source, and the related source of a relation manager or nested resource gets the same casts. The record title attribute is the first of `name`, `title`, `label`, `full_name`, `email`, `subject`, `slug` and `code`. SQLite stores JSON as text, so a JSON column gets a `NewTextarea` there; MariaDB's JSON columns (`longtext` with a `json_valid` check) are read as JSON. Without `--generate` the form, table and infolist hold commented examples to fill in.
+
+The generated resource is a starting point. It adds no unique rules (see [Unique values](forms#unique-values)), and its image uploads have no `Disk`, so they are stored on the private default disk: add `.Disk("public")` (see [File uploads](forms#file-uploads)). A decimal column becomes a numeric input, not a `NewMoneyInput`; see [Money](forms#money) for prices.
 
 ## make:alfakit-relation-manager
 

@@ -6,7 +6,7 @@ php: resources/relation-managers
 
 # Relation managers and nested resources in AlfaKit for Laravel Go
 
-A relation manager is a table of a record's related records under its edit page, with its own create, edit, delete, attach and detach actions in modals. A nested resource gives those records full pages of their own under the parent: `/admin/posts/{post}/comments`. The PHP [Relation managers](../resources/relation-managers) and [Nested resources](../resources/nested-resources) pages explain the concepts in more depth. `make:alfakit-relation-manager Post comments` and `make:alfakit-resource Comment --nested=Post` write either one (see [Generators](generators)).
+A relation manager is a table of a record's related records under its edit page, with its own create, edit, delete, attach and detach actions in modals. A nested resource gives those records full pages of their own under the parent: `/admin/posts/{post}/comments`. The PHP [Relation managers](../resources/relation-managers) and [Nested resources](../resources/nested-resources) pages explain the concepts in more depth, and the [API reference](https://pkg.go.dev/github.com/alfasixbh/alfakit-go#RelationManager) gives every Go signature. `Posts`, `Comments` and their sources are defined in the [playground](https://github.com/alfasixbh/alfakit-go/tree/main/playground). `make:alfakit-relation-manager Post comments` and `make:alfakit-resource Comment --nested=Post` write either one (see [Generators](generators)).
 
 ## Declare the relationships
 
@@ -36,7 +36,7 @@ func (Posts) Relations() []*alfakit.RelationManager {
 				return alfakit.NewForm(alfakit.NewTextarea("body").Required().MaxLength(500))
 			}).
 			Table(func(*alfakit.Scope) *alfakit.Table {
-				return alfakit.NewTable(alfakit.NewTextColumn("body").Searchable(), alfakit.NewTextColumn("created_at").Sortable()).
+				return alfakit.NewTable(alfakit.NewTextColumn("body").Searchable(), alfakit.NewTextColumn("created_at").DateTime().Sortable()).
 					HeaderActions(alfakit.NewCreateAction()).
 					RecordActions(alfakit.NewEditAction(), alfakit.NewDeleteAction()).
 					Paginated(5, 10)
@@ -100,11 +100,46 @@ func (Comments) Form(*alfakit.Scope) *alfakit.Form {
 }
 
 func (Comments) Table(*alfakit.Scope) *alfakit.Table {
-	return alfakit.NewTable(alfakit.NewTextColumn("body").Searchable(), alfakit.NewTextColumn("created_at").Sortable())
+	return alfakit.NewTable(alfakit.NewTextColumn("body").Searchable(), alfakit.NewTextColumn("created_at").DateTime().Sortable())
 }
 ```
 
 Register it on the panel like any resource (`Resource(Posts{}, Comments{})`). Its pages are `/admin/posts/{record}/comments`, `…/comments/create` and `…/comments/{childRecord}/edit`. The `Relationship` must be a `HasMany` declared on the parent's source. Records are read and written through the parent, so a comment of another post returns 404.
+
+Nothing on the parent links to these pages by itself. Add a link with a column URL or a row action on the parent's table, or a header action on the parent's edit page:
+
+```go
+func commentsURL(post *alfakit.Record) string {
+	return "/admin/posts/" + post.KeyString() + "/comments"
+}
+
+func (Posts) Table(s *alfakit.Scope) *alfakit.Table {
+	return alfakit.NewTable(
+		alfakit.NewTextColumn("title").Searchable().
+			URLUsing(func(c *alfakit.Cell) string { return commentsURL(c.Record) }), // the title opens the comments
+	).RecordActions(
+		alfakit.NewAction("comments").Label("Comments").Icon("message-square").
+			URLUsing(func(c *alfakit.ActionContext) string { return commentsURL(c.Record) }),
+		alfakit.NewEditAction(),
+		alfakit.NewDeleteAction(),
+	)
+}
+
+func (Posts) HeaderActions(page string, s *alfakit.Scope) []alfakit.ActionItem {
+	switch page {
+	case "list":
+		return []alfakit.ActionItem{alfakit.NewCreateAction()}
+	case "edit":
+		return []alfakit.ActionItem{
+			alfakit.NewAction("comments").Label("Comments").URL(commentsURL(s.Record)),
+			alfakit.NewDeleteAction(),
+		}
+	}
+	return nil
+}
+```
+
+The path starts with the parent panel's path (`/admin`) and the parent resource's slug. Implementing `HeaderActions` replaces the default header buttons on every page, so return the ones you keep (see [Actions](actions#where-actions-go)).
 
 ## Differences from PHP
 

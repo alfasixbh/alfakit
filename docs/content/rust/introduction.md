@@ -32,7 +32,7 @@ What that means in practice:
 
 - **Same frontend, same contract.** The renderer cannot tell which server it talks to. Themes, icons and the components you register in the frontend work the same.
 - **Golden fixtures.** The crate's tests compare its JSON with fixtures generated from the PHP package (one folder per area: forms, tables, actions, infolists, widgets, pages, panel options, endpoints and more). A case that differs on purpose is listed with its reason, and those reasons are summarised on the [parity page](parity#known-divergences).
-- **Same names, in snake case.** Builders mirror the PHP methods one to one, so the PHP documentation maps directly: `maxLength()` is `max_length()`, `recordActions()` is `record_actions()`, `toggledHiddenByDefault()` is `toggled_hidden_by_default()`.
+- **Same names, in snake case.** Builders keep the PHP method names in snake case: `maxLength()` is `max_length()`, `recordActions()` is `record_actions()`, `toggledHiddenByDefault()` is `toggled_hidden_by_default()`. Not every PHP method or argument is ported, and some take different arguments (a key, a `bool`, a `u32`), so check a method on these pages or in the [API reference on docs.rs](https://docs.rs/alfakit) before you use it from a PHP page; [Feature parity](parity) lists what is missing.
 - **Built per request.** Where PHP takes a closure (`fn (Get $get, ?Model $record) => ...`), a Rust resource builds its form or table for the request's `Scope` (user, operation, record, form state) with plain code. Callbacks remain only for work done per row or later: cell formatting, action handlers, `after_state_updated`.
 
 ```rust
@@ -60,6 +60,10 @@ TableSource::new("posts")
 ```
 
 You can implement `DataSource` yourself for records that live elsewhere. See [Resources](resources).
+
+## About the examples
+
+Most snippets on these pages are fragments: a `form()` or `table()` method, or one builder, meant to go inside a resource like the one on [Resources](resources). They use `use alfakit::prelude::*;` and `serde_json::json!`, and some refer to types defined elsewhere, such as `PostResource`, `ReportsPage` or the `dashboard()` function. The [playground](https://github.com/alfasixbh/alfakit-rust/tree/main/playground) is a complete Laravel Rust application (resources, relation managers, nested resources, widgets and a dashboard) to read for the code around a fragment. The [API reference on docs.rs](https://docs.rs/alfakit) lists every type and method with its arguments.
 
 ## When to choose it
 

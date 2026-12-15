@@ -28,35 +28,39 @@ Import the fields with `use alfakit::forms::*;` (the prelude exports only the co
 
 25 field types are ported. Each is built with `make(name)`, where the name is the state path (`author.name` nests).
 
-| Field              | Example                                                              | Notes                                                                                                                                |
-| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `TextInput`        | `TextInput::make("email").email()`                                   | `password()`, `revealable()`, `numeric()`, `integer()`, `tel()`, `url()`, `mask()`, `prefix()`, `suffix_icon()`, `datalist()`        |
-| `Textarea`         | `Textarea::make("summary").rows(3).autosize()`                       | `min_length()`, `max_length()`, `trim()`                                                                                             |
-| `Select`           | `Select::make("status").options([("draft", "Draft")])`               | `searchable()`, `multiple()`, `preload()`, `option_groups()`; `relationship("category")` reads a `belongs_to` declared on the source |
-| `Checkbox`         | `Checkbox::make("accepted").accepted()`                              | `inline(true)`, `declined()`                                                                                                         |
-| `Toggle`           | `Toggle::make("is_active")`                                          | `on_icon()`, `off_icon()`, `on_color()`, `off_color()`                                                                               |
-| `CheckboxList`     | `CheckboxList::make("tags").options([("rust", "Rust")]).columns(3)`  | `searchable()`, `bulk_toggleable()`                                                                                                  |
-| `Radio`            | `Radio::make("kind").options([("article", "Article")]).inline()`     | `boolean()`, `descriptions()`                                                                                                        |
-| `ToggleButtons`    | `ToggleButtons::make("priority").options([("low", "Low")]).inline()` | `multiple()`, `colors()`, `icons()`, `grouped()`                                                                                     |
-| `Hidden`           | `Hidden::make("token").default("showcase")`                          |                                                                                                                                      |
-| `DatePicker`       | `DatePicker::make("published_on")`                                   | `format()`, `display_format()`, `min_date()`, `max_date()`, `native()`, `timezone()` (default: the panel's)                          |
-| `DateTimePicker`   | `DateTimePicker::make("published_at").seconds(false)`                | the `DatePicker` options with a time                                                                                                 |
-| `TimePicker`       | `TimePicker::make("starts_at")`                                      | `hours_step()`, `minutes_step()`                                                                                                     |
-| `ColorPicker`      | `ColorPicker::make("color").rgb()`                                   | `hex()`, `rgba()`, `hsl()`                                                                                                           |
-| `OneTimeCodeInput` | `OneTimeCodeInput::make("code").length(4)`                           | `submit_on_completion()`                                                                                                             |
-| `CodeEditor`       | `CodeEditor::make("snippet").language("json")`                       | `line_numbers(false)`, `wrap()`, `max_length()`                                                                                      |
-| `MoneyInput`       | `MoneyInput::make("amount").currency("EUR")`                         | `minor_units()` stores integer cents; the currency defaults to the panel's                                                           |
-| `Slider`           | `Slider::make("rating").range(0, 100).step(10)`                      | `multiple()`, `tooltips(true)`, `pips()`                                                                                             |
-| `TagsInput`        | `TagsInput::make("keywords").suggestions(["alpha", "beta"])`         | `separator(",")` stores a string, `reorderable()`                                                                                    |
-| `KeyValue`         | `KeyValue::make("meta").key_label("Name")`                           | `value_label()`, `editable_keys(false)`                                                                                              |
-| `IconPicker`       | `IconPicker::make("icon").sets(["lucide"])`                          | `allowed_icons()`, `exclude()`                                                                                                       |
-| `FileUpload`       | `FileUpload::make("cover").image().directory("covers")`              | see [File uploads](#file-uploads)                                                                                                    |
-| `Repeater`         | `Repeater::make("items").schema(schema![...])`                       | see [Repeaters and builders](#repeaters-and-builders)                                                                                |
-| `Builder`          | `Builder::make("blocks").blocks(vec![Block::make("heading")])`       | blocks are `Block`                                                                                                                   |
-| `RichEditor`       | `RichEditor::make("body_html")`                                      | see [Rich and Markdown editors](#rich-and-markdown-editors)                                                                          |
-| `MarkdownEditor`   | `MarkdownEditor::make("body_markdown")`                              |                                                                                                                                      |
+| Field              | Example                                                              | Notes                                                                                                                                                |
+| ------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TextInput`        | `TextInput::make("email").email()`                                   | `password()`, `revealable()`, `numeric()`, `integer()`, `tel()`, `url()`, `mask()`, `prefix()`, `suffix_icon()`, `datalist()`                        |
+| `Textarea`         | `Textarea::make("summary").rows(3).autosize()`                       | `min_length()`, `max_length()`, `trim()`                                                                                                             |
+| `Select`           | `Select::make("status").options([("draft", "Draft")])`               | `searchable()`, `multiple()`, `preload()`, `option_groups()`, `native(bool)`; `relationship("category")` reads a `belongs_to` declared on the source |
+| `Checkbox`         | `Checkbox::make("accepted").accepted()`                              | `inline(true)`, `declined()`                                                                                                                         |
+| `Toggle`           | `Toggle::make("is_active")`                                          | `on_icon()`, `off_icon()`, `on_color()`, `off_color()`                                                                                               |
+| `CheckboxList`     | `CheckboxList::make("tags").options([("rust", "Rust")]).columns(3)`  | `searchable()`, `bulk_toggleable()`                                                                                                                  |
+| `Radio`            | `Radio::make("kind").options([("article", "Article")]).inline()`     | `boolean()`, `descriptions()`                                                                                                                        |
+| `ToggleButtons`    | `ToggleButtons::make("priority").options([("low", "Low")]).inline()` | `multiple()`, `colors()`, `icons()`, `grouped()`                                                                                                     |
+| `Hidden`           | `Hidden::make("token").default("showcase")`                          |                                                                                                                                                      |
+| `DatePicker`       | `DatePicker::make("published_on")`                                   | `format()`, `display_format()`, `min_date()`, `max_date()`, `native(bool)`, `timezone()` (default: the panel's)                                      |
+| `DateTimePicker`   | `DateTimePicker::make("published_at").seconds(false)`                | the `DatePicker` options with a time                                                                                                                 |
+| `TimePicker`       | `TimePicker::make("starts_at")`                                      | `hours_step()`, `minutes_step()`                                                                                                                     |
+| `ColorPicker`      | `ColorPicker::make("color").rgb()`                                   | `hex()`, `rgba()`, `hsl()`                                                                                                                           |
+| `OneTimeCodeInput` | `OneTimeCodeInput::make("code").length(4)`                           | `submit_on_completion()`                                                                                                                             |
+| `CodeEditor`       | `CodeEditor::make("snippet").language("json")`                       | `line_numbers(false)`, `wrap()`, `max_length()`                                                                                                      |
+| `MoneyInput`       | `MoneyInput::make("amount").currency("EUR")`                         | stores a decimal string (`"12.50"`), or integer cents with `minor_units()`; see [Money](#money)                                                      |
+| `Slider`           | `Slider::make("rating").range(0, 100).step(10)`                      | `multiple()`, `tooltips(true)`, `pips()`                                                                                                             |
+| `TagsInput`        | `TagsInput::make("keywords").suggestions(["alpha", "beta"])`         | `separator(",")` stores a string, `reorderable()`                                                                                                    |
+| `KeyValue`         | `KeyValue::make("meta").key_label("Name")`                           | `value_label()`, `editable_keys(false)`                                                                                                              |
+| `IconPicker`       | `IconPicker::make("icon").sets(["lucide"])`                          | `allowed_icons()`, `exclude()`                                                                                                                       |
+| `FileUpload`       | `FileUpload::make("cover").image().directory("covers")`              | see [File uploads](#file-uploads)                                                                                                                    |
+| `Repeater`         | `Repeater::make("items").schema(schema![...])`                       | see [Repeaters and builders](#repeaters-and-builders)                                                                                                |
+| `Builder`          | `Builder::make("blocks").blocks(vec![Block::make("heading")])`       | blocks are `Block`                                                                                                                                   |
+| `RichEditor`       | `RichEditor::make("body_html")`                                      | see [Rich and Markdown editors](#rich-and-markdown-editors)                                                                                          |
+| `MarkdownEditor`   | `MarkdownEditor::make("body_markdown")`                              |                                                                                                                                                      |
 
 Not ported: `ModalTableSelect` and `MorphToSelect` (see [parity](parity#not-ported-yet)). PHP enum options become explicit `(value, label)` pairs.
+
+A `Select` shows an empty "-" option first, which clears the value, even when the field is `required()` (the required rule then refuses it on save); `selectable_placeholder(false)` removes it and `placeholder("Pick one")` renames it.
+
+The [API reference on docs.rs](https://docs.rs/alfakit/latest/alfakit/forms/index.html) lists every field method with its arguments.
 
 ## Common options
 
@@ -80,7 +84,31 @@ use laravel::validation::Rule;
 TextInput::make("website").url().rule(|| Rule::starts_with(["https://"]))
 ```
 
-Messages are Laravel's in the request's language and name the field by its label (see [Validation messages](authentication#validation-messages)). Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. `unique()` is not ported: use `named_rule()` with a database rule. See the [PHP validation page](../forms/validation).
+Messages are Laravel's in the request's language and name the field by its label (see [Validation messages](authentication#validation-messages)). Hidden and disabled fields are not validated or saved; read-only and disabled fields keep the server's value whatever the browser sends. Errors come back to the form through the panel's session. See the [PHP validation page](../forms/validation).
+
+### Unique values
+
+`unique()` is not ported. Use Laravel Rust's database rule with `named_rule()`, and skip the record being edited, which is in `scope.record` on the edit page (and `None` on the create page). Without the skip, saving a record unchanged fails with "has already been taken":
+
+```rust
+use alfakit::prelude::*;
+use laravel::prelude::DatabaseRules;
+use laravel::validation::Rule;
+
+fn form(&self, scope: &Scope) -> Form {
+    // The edited record's key; `None` on the create page, where nothing is skipped.
+    let editing = scope.record.as_ref().and_then(|record| record.key.as_i64());
+
+    Form::new().schema(schema![
+        TextInput::make("title").required(),
+        TextInput::make("slug").required().max_length(255).named_rule("unique", move || {
+            Rule::unique_in::<String>("posts", "slug").ignore(editing).into()
+        }),
+    ])
+}
+```
+
+`unique_in::<T>(table, column)` names the column's type (`String` here). For a table keyed by text (a UUID), skip with `record.key_string()` instead of `as_i64()`. Without the rule, a duplicate reaches the database's unique index and the save fails with a server error instead of a message on the field. `exists_in::<T>(table, column)` checks the opposite.
 
 ## Reactivity
 
@@ -122,7 +150,24 @@ FileUpload::make("attachments")
     .accepted_file_types(["application/pdf", "text/plain"]),
 ```
 
-Other options: `avatar()`, `min_files()`, `min_size()`, `downloadable()`, `openable()`, `reorderable()`, `image_editor()`, `image_crop_aspect_ratio()`, `panel_layout()`. Without `disk()`, files go to the application's default disk. `storeFileNamesIn()` and custom URL callbacks are not ported.
+Other options: `avatar()`, `min_files()`, `min_size()`, `downloadable()`, `openable()`, `reorderable()`, `image_editor()`, `image_crop_aspect_ratio()`, `panel_layout()`. Without `disk()`, files go to the application's default disk (`FILESYSTEM_DISK`, `local` in the starter: `storage/app/private`), which the browser cannot load. `storeFileNamesIn()` and custom URL callbacks are not ported.
+
+Images that a page shows (previews in the form, `ImageColumn`, `ImageEntry`) need a public disk: use `.disk("public")`, whose files are served under `/storage` (`covers/photo.png` is `/storage/covers/photo.png`). `make:alfakit-resource --generate` writes `FileUpload::make("logo").image()` without a disk, so add `.disk("public")` to generated image fields. Keep private files (`attachments` above) on a private disk with `downloadable()`.
+
+## Money
+
+`MoneyInput` stores a decimal string with the currency's decimals (`"12.50"`), which fits a `decimal(10, 2)` column (`table.decimal("price", 10, 2)` in a migration). With `minor_units()` it stores an integer of the currency's smallest unit (`1250` cents), for an integer column. Show the stored value with the matching column or entry:
+
+```rust
+MoneyInput::make("price").currency("EUR"),                 // "12.50"
+MoneyInput::make("price_cents").currency("EUR").minor_units(), // 1250
+
+TextColumn::make("price").money("EUR"),                    // a decimal amount
+TextColumn::make("price_cents").money("EUR").divide_by(100.0), // cents
+TextEntry::make("price_cents").money(Some("EUR")).in_minor_units(),
+```
+
+`money("")` on a column, and `money(None)` on an entry, use the panel's `currency()`. The currency sets the decimals: `"BHD"` stores three (`"12.500"`), `"JPY"` none.
 
 ## Repeaters and builders
 
@@ -145,6 +190,6 @@ Both take `max_items()`, `addable(false)`, `deletable(false)`, `reorderable(fals
 
 ## Rich and Markdown editors
 
-`RichEditor` and `MarkdownEditor` share the toolbar and attachment options: `toolbar_buttons(vec!["bold", "link"])`, `disable_toolbar_buttons()`, `file_attachments_disk()`, `file_attachments_directory()`, `file_attachments_max_size()`, `text_colors()`, `link_protocols(["https"])`, `min_height()`, `max_height()`, `merge_tags()`. HTML is sanitised when saved and disallowed links are dropped. Custom blocks, mentions and editor plugins are not ported.
+`RichEditor` and `MarkdownEditor` share the toolbar and attachment options: `toolbar_buttons(vec!["bold", "link"])`, `disable_toolbar_buttons()`, `file_attachments_disk()`, `file_attachments_directory()`, `file_attachments_max_size()`, `text_colors()`, `link_protocols(["https"])`, `min_height(240)`, `max_height(600)` (pixels, `u32`), `merge_tags()`. HTML is sanitised when saved and disallowed links are dropped. Custom blocks, mentions and editor plugins are not ported.
 
-The [PHP fields page](../forms/fields) describes each field's behaviour in more depth.
+The [PHP fields page](../forms/fields) describes each field's behaviour in more depth; check a method's Rust signature on [docs.rs](https://docs.rs/alfakit) before you copy it from there.
