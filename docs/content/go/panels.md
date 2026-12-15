@@ -71,7 +71,7 @@ alfakit.NewPanel[models.User]("admin").
 - `Navigation(false)` hides the navigation, `CollapsibleNavigationGroups(false)` stops groups collapsing, `TopNavigation()` moves it to the top bar.
 - `UserMenu(show, inTopbar)`, `UserMenuItems`, `UserMenuProfileItem` and `UserMenuLogoutItem` change the user menu.
 
-Icons are Lucide names (`file-text`); Heroicon names such as `heroicon-o-document-text` are mapped to Lucide.
+Icons are Lucide names (`file-text`); Heroicon names such as `heroicon-o-document-text` are mapped to Lucide everywhere, including resources' and pages' `NavigationIcon()`, navigation groups and items, and user menu items. A resource without `NavigationIcon()` gets `file-text`; a custom page gets no icon, as in PHP.
 
 ## Themes and colours
 

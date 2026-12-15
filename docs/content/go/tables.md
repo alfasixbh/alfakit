@@ -125,7 +125,7 @@ See [Actions](actions) for writing your own.
 
 - `Groups(alfakit.NewTableGroup("status").Collapsible())` lets users group rows; `DefaultGroup(alfakit.NewTableGroup("status"), "asc")` groups from the start (the group and a direction).
 - `Summarize(alfakit.NewSum(), alfakit.NewAverage(), alfakit.NewCount(), alfakit.NewRange())` on a column adds summaries for the page, the whole filtered table and each group. Summaries have no custom aggregates or formatting.
-- `Reorderable("sort", "asc")` lets users drag rows to change a sort column; `ReorderableColumns()` lets them reorder columns in the column manager.
+- `Reorderable("sort", "asc")` lets users drag rows to change a sort column (the Reorder button shows only to users the resource's `Can` allows `AbilityUpdate`); `ReorderableColumns()` lets them reorder columns in the column manager.
 
 ## Not ported
 

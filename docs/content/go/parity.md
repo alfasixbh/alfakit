@@ -61,7 +61,7 @@ Differences in what the browser receives or how a feature behaves, for features 
 - **Untranslated texts:** Select's language and currency option names are English.
 - **Users:** panel users implement Laravel Go 0.3's `auth.Authenticatable` (and `auth.MustVerifyEmail` for email verification); the panel builds and checks verification links itself.
 - **Form pages:** the submit action has no confirmation modal option, and there is no "Create & create another" action.
-- **Action forms:** fields the browser did not send take the action's own record's values (none for a create action). An action posted with an empty form state reads as an empty form.
+- **Action forms:** fields the browser did not send take the action's own record's values (none for a create action), then their `Default`. An action posted with an empty form state reads as an empty form.
 
 ## Not ported yet
 

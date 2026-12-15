@@ -109,43 +109,44 @@ var orders = alfakit.NewTableSource("orders").
 	Cast("meta", alfakit.CastJSON)
 ```
 
-Declare `CastBoolean` for boolean columns shown by toggles, icon columns or ternary filters, and `CastJSON` for repeater, builder, key-value and tags columns that an infolist entry (`NewKeyValueEntry`, `NewRepeatableEntry`) or a table column reads; without it those show "—" or the raw text. The form fields themselves read and save JSON either way. `make:alfakit-resource --generate` writes these casts for you, except for JSON columns on SQLite, which it cannot tell from text.
+Declare `CastBoolean` for boolean columns shown by toggles, icon columns or ternary filters, and `CastJSON` for repeater, builder, key-value and tags columns that a table column, an action handler (`call.Record`) or your own code reads as a list or map (`[]any` / `map[string]any`); without it they get the raw text. The form fields and the `NewKeyValueEntry` and `NewRepeatableEntry` infolist entries read and save JSON either way. `make:alfakit-resource --generate` writes these casts for you, except for JSON columns on SQLite, which it cannot tell from text.
 
 ### Records
 
 A record is an `*alfakit.Record`: its `Key` (`any`, an `int64` for an integer `id`) and its `Attributes` (`map[string]any`, the row as the driver returns it after casts). Read it in column callbacks (`c.Record`), action handlers (`call.Record`, `call.Records`) and `s.Record`:
 
-| Method                 | Returns                                                            |
+| Field or method        | Returns                                                            |
 | ---------------------- | ------------------------------------------------------------------ |
 | `record.Get("title")`  | the value (`any`); `Get("author.name")` reads a loaded `BelongsTo` |
 | `record.Text("title")` | the value as text, `""` for null or missing                        |
 | `record.KeyString()`   | the key as text, as URLs use it (`"7"`)                            |
-| `record.Key`           | the key itself                                                     |
-| `record.Attributes`    | every attribute                                                    |
+| `record.Key`           | the key itself (a field)                                           |
+| `record.Attributes`    | every attribute (a field)                                          |
 
-Numbers read from the database are `int64` or `float64` (an SQLite integer column gives `int64`), so convert with a type switch rather than `.(int)`, which fails silently with the `v, _ :=` form.
+Numbers read from the database are `int64` or `float64` (an SQLite integer column gives `int64`), so convert with a type switch rather than `.(int)`, which fails silently with the `v, _ :=` form. A custom `DataSource` builds its records with `alfakit.NewRecord(key, attributes)`; its `Create` and `Update` receive the same types as an action's `call.Data` (see [Types in `call.Data`](actions#types-in-calldata)), so an empty key-value arrives as `alfakit.EmptyKeyValue{}` and a filled one as `map[string]any`.
 
 ## Optional interfaces
 
 A resource implements only what it needs; the panel checks for each with a type assertion.
 
-| Interface                          | Method                                              | Default                      |
-| ---------------------------------- | --------------------------------------------------- | ---------------------------- |
-| `PluralLabeled`                    | `PluralModelLabel() string`                         | Plural of the model label    |
-| `NavigationIconed`                 | `NavigationIcon() string`                           | `file-text`                  |
-| `NavigationGrouped`                | `NavigationGroup() string`                          | No group                     |
-| `NavigationSorted`                 | `NavigationSort() int`                              | `0`                          |
-| `NavigationLabeled`                | `NavigationLabel(s *Scope) string`                  | The plural label             |
-| `NavigationBadged`                 | `NavigationBadge(s *Scope) NavigationBadge`         | No badge                     |
-| `NavigationHidden`                 | `ShouldRegisterNavigation() bool`                   | Shown                        |
-| `RecordTitled`                     | `RecordTitleAttribute() string`                     | The record key               |
-| `GloballySearchable`               | `GloballySearchableAttributes() []string`           | Not searched                 |
-| `Authorizer`                       | `Can(ability Ability, s *Scope) bool`               | Everything allowed           |
-| `Infolisted`                       | `Infolist(s *Scope) *Infolist`                      | No view page                 |
-| `HeaderActioned`                   | `HeaderActions(page string, s *Scope) []ActionItem` | A "New …" button on the list |
-| `RelationManaged`                  | `Relations() []*RelationManager`                    | None                         |
-| `HeaderWidgeted`, `FooterWidgeted` | `HeaderWidgets()`, `FooterWidgets() []Widget`       | None                         |
-| `NestedResource`                   | `Parent() ParentResource`                           | Top level                    |
+| Interface                          | Method                                              | Default                                                        |
+| ---------------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| `PluralLabeled`                    | `PluralModelLabel() string`                         | Plural of the model label                                      |
+| `NavigationIconed`                 | `NavigationIcon() string`                           | `file-text`                                                    |
+| `NavigationGrouped`                | `NavigationGroup() string`                          | No group                                                       |
+| `NavigationSorted`                 | `NavigationSort() int`                              | `0`                                                            |
+| `NavigationLabeled`                | `NavigationLabel(s *Scope) string`                  | The plural label                                               |
+| `NavigationBadged`                 | `NavigationBadge(s *Scope) NavigationBadge`         | No badge                                                       |
+| `NavigationHidden`                 | `ShouldRegisterNavigation() bool`                   | Shown                                                          |
+| `RecordTitled`                     | `RecordTitleAttribute() string`                     | The record key                                                 |
+| `GloballySearchable`               | `GloballySearchableAttributes() []string`           | Not searched                                                   |
+| `Authorizer`                       | `Can(ability Ability, s *Scope) bool`               | Everything allowed                                             |
+| `Infolisted`                       | `Infolist(s *Scope) *Infolist`                      | No view page                                                   |
+| `HeaderActioned`                   | `HeaderActions(page string, s *Scope) []ActionItem` | A "New …" button on the list; View and Delete on the edit page |
+| `WizardFormed`                     | `HasWizardForm(s *Scope) bool`                      | Page buttons on every wizard step                              |
+| `RelationManaged`                  | `Relations() []*RelationManager`                    | None                                                           |
+| `HeaderWidgeted`, `FooterWidgeted` | `HeaderWidgets()`, `FooterWidgets() []Widget`       | None                                                           |
+| `NestedResource`                   | `Parent() ParentResource`                           | Top level                                                      |
 
 ## Authorisation
 
