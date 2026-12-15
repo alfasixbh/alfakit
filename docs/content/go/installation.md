@@ -93,13 +93,14 @@ laravel alfakit:install
 
 It writes:
 
-| File                           | What it is                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `resources/js/alfakit/app.tsx` | The panel's frontend entry (`app.ts` for Vue and Svelte): calls `createAlfakit()` and imports the stylesheet |
-| `resources/css/alfakit.css`    | Tailwind, `tw-animate-css` and the renderer's `styles.css`, with `@source` lines for AlfaKit's components    |
-| `resources/views/alfakit.html` | The panel's root view, with the page's `lang` and `dir` and a CSRF meta tag                                  |
-| `admin/admin.go`               | The panel, with AlfaKit's own sign-in page                                                                   |
-| `models/panel_user.go`         | The `PanelUser` method of `models.User` (see [The user type](#the-user-type))                                |
+| File                            | What it is                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `resources/js/alfakit/app.tsx`  | The panel's frontend entry (`app.ts` for Vue and Svelte): calls `createAlfakit()` and imports the stylesheet |
+| `resources/css/alfakit.css`     | Tailwind, `tw-animate-css` and the renderer's `styles.css`, with `@source` lines for AlfaKit's components    |
+| `resources/views/alfakit.html`  | The panel's root view, with the page's `lang` and `dir` and a CSRF meta tag                                  |
+| `admin/admin.go`                | The panel, with AlfaKit's own sign-in page                                                                   |
+| `models/panel_user.go`          | The `PanelUser` method of `models.User` (see [The user type](#the-user-type))                                |
+| `resources/js/alfakit/env.d.ts` | Vue only: declares `*.vue` modules, so the starter's `npm run check` passes                                  |
 
 and changes:
 
@@ -118,7 +119,7 @@ var Panel = alfakit.NewPanel[models.User]("admin").
 	Login()
 ```
 
-`Login()` adds AlfaKit's sign-in page at `/admin/login`; `ErrorPage("Error")` (written when the application has `resources/js/pages/Error.tsx`) renders 403 and 404 responses with that Inertia page. Without a page of your own, the renderer's built-in error page (`AlfakitErrorPage`: the status, the message and a link back to the dashboard) is used. `Routes` adds the panel's pages and its internal endpoints (`/admin/_alfakit/*`), uses the panel's own Inertia middleware on them and sends guests to the sign-in page. The root view loads the panel's own entry, so the panel and the rest of your Inertia application have separate frontends. Turn on registration, password reset, email verification and the profile page in [Authentication](authentication).
+`Login()` adds AlfaKit's sign-in page at `/admin/login`; `ErrorPage("Error")` (written when the application has `resources/js/pages/Error.tsx`) renders 403 and 404 responses with that Inertia page. The React entry loads `../pages/Error` lazily (`lazy(() => import('../pages/Error'))`), so the page stays in the Vite manifest for the application's own 404s; `alfakit:doctor` warns when the built manifest lacks it. Without a page of your own, the renderer's built-in error page (`AlfakitErrorPage`, from `@alfakit/*` 0.2.20: the status, the message and a link back to the dashboard) is used. `Routes` adds the panel's pages and its internal endpoints (`/admin/_alfakit/*`), uses the panel's own Inertia middleware on them and sends guests to the sign-in page. The root view loads the panel's own entry, so the panel and the rest of your Inertia application have separate frontends. Turn on registration, password reset, email verification and the profile page in [Authentication](authentication).
 
 ### Vue or Svelte
 
@@ -232,3 +233,8 @@ go get github.com/alfasixbh/alfakit-go@latest
 ```
 
 While the module is `v0.x`, a minor release (such as v0.2.0) may change the API: read the [changelog](https://github.com/alfasixbh/alfakit-go/blob/main/CHANGELOG.md) first. The installer adds the renderer at `^0.2.14`, the version the module is tested against.
+
+After an update, run `laravel alfakit:doctor`. Applications installed with v0.2.3 or earlier may get two warnings:
+
+- The React entry imports `../pages/Error` statically, which drops the page from the Vite manifest (the application's own 404s then show the plain error page). Run `laravel alfakit:install --force` (it rewrites the entry, overwriting your changes to it) or change the import to `lazy(() => import('../pages/Error'))` inside a `Suspense` yourself, then `npm run build`.
+- A Vue panel has no `resources/js/alfakit/env.d.ts`, so `npm run check` fails with `Cannot find module '../pages/Error.vue'`. `laravel alfakit:install --force` writes it, or add a file declaring `*.vue` modules.

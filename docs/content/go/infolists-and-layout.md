@@ -49,9 +49,12 @@ func (Drafts) Form(s *alfakit.Scope) *alfakit.Form {
 		),
 	)
 }
+
+// HasWizardForm: the create form is a wizard, so Create and Cancel wait for its last step.
+func (Drafts) HasWizardForm(s *alfakit.Scope) bool { return s.Operation == alfakit.OperationCreate }
 ```
 
-Each wizard step is validated on the server before the next one opens.
+Each wizard step is validated on the server before the next one opens. A resource that implements `WizardFormed` (`HasWizardForm(s *Scope) bool`, PHP's `HasWizard`) and returns `true` sends its create (or edit) form as a wizard: the page's Create and Cancel buttons (Save on the edit page) show only on the wizard's last step, so the record can't be saved before every step was seen. Without it, a `NewWizard` in a form keeps the page's buttons on every step, as a plain `Wizard` in PHP.
 
 ## The view page
 
@@ -129,7 +132,7 @@ alfakit.NewTextEntry("body").HTML().Prose().ColumnSpanFull()
 
 `SanitizeHTML(false)` skips the sanitising, for HTML you produce yourself. `Markdown()` is the same for Markdown text.
 
-`NewKeyValueEntry` and `NewRepeatableEntry` read a map or a list. A table source returns JSON columns as text, so declare them with `Cast("meta", alfakit.CastJSON)` on the source (see [Casts](resources#casts)); without it the entry shows nothing.
+`NewKeyValueEntry` and `NewRepeatableEntry` read a map or a list, and decode JSON text (an object or a list) themselves, so they work without a cast; other text is shown as it is. Declare `Cast("meta", alfakit.CastJSON)` on the source when other code reads the value as a map or list (see [Casts](resources#casts)).
 
 ## Not ported
 

@@ -25,7 +25,7 @@ On `ActionCall`, `Notify(notification)` adds a toast, `Redirect(url)` sends the 
 
 ## Where actions go
 
-- **Resource header:** implement `HeaderActions(page string, s *alfakit.Scope) []alfakit.ActionItem`; `page` is `list`, `create`, `edit` or `view`. Without it, the list has a "New …" button, the edit page a View button (when the resource has a view page) and the view page an Edit button; implementing it replaces those defaults on every page.
+- **Resource header:** implement `HeaderActions(page string, s *alfakit.Scope) []alfakit.ActionItem`; `page` is `list`, `create`, `edit` or `view`. Without it, the list has a "New …" button, the edit page View (when the resource has a view page) and Delete buttons, as PHP's generated edit page (Delete is hidden when `Can` refuses it or the record is trashed, and goes back to the list), and the view page an Edit button; nested resources' edit pages have none. Implementing it replaces those defaults on every page.
 - **Table rows:** `Table.RecordActions(items...)`.
 - **Table header and bulk:** `Table.HeaderActions(items...)`, `Table.BulkActions(items...)`.
 
@@ -63,6 +63,8 @@ alfakit.NewAction("notify").Label("Send a notification").Icon("bell").Button().
 	})
 ```
 
+On a row action the modal starts with the record's values; a field with `Default(value)` whose attribute the record does not have starts at its default (the record's own values, null ones included, win).
+
 ### Types in `call.Data`
 
 `call.Data` holds the validated values, keyed by field name, with these Go types when the form is filled in the panel (the renderer sends typed numbers as text; a number your own client posts as a JSON number arrives as `float64` in a `TextInput`):
@@ -77,7 +79,7 @@ alfakit.NewAction("notify").Label("Send a notification").Icon("bell").Button().
 | `MoneyInput`                                                     | `string` with the currency's decimals (`"12.50"`); `int64` with `MinorUnits()` |
 | `DatePicker`, `DateTimePicker`, `TimePicker`                     | `string` (`"2026-01-05"`, `"2026-01-05 10:30"`, `"09:15"`)                     |
 | `Slider`                                                         | `int64`                                                                        |
-| `KeyValue`                                                       | `map[string]any`                                                               |
+| `KeyValue`                                                       | `map[string]any`; `alfakit.EmptyKeyValue{}` when empty (it encodes as `[]`)    |
 | `Repeater`                                                       | `[]any` of `map[string]any`                                                    |
 
 An empty field is `nil`. Assert the exact type: `call.Data["quantity"].(int)` is never true, and with the `v, _ :=` form it quietly gives `0`:
@@ -106,9 +108,15 @@ The record's own values are read with `call.Record.Get(name)` or `call.Record.Te
 | ------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `NewCreateAction()`, `NewEditAction()`, `NewViewAction()`           | Open the resource's create, edit or view page               |
 | `NewDeleteAction()`, `NewForceDeleteAction()`, `NewRestoreAction()` | Delete, force-delete or restore a record, with confirmation |
-| `NewReplicateAction(excluded...)`                                   | Copy a record, leaving out the named attributes             |
+| `NewReplicateAction(excluded...)`                                   | Copy a record, leaving out the named attributes (see below) |
 | `NewAssociateAction(multiple)`, `NewDissociateAction()`             | Has-many links in relation managers                         |
 | `NewAttachAction(multiple, pivot...)`, `NewDetachAction()`          | Many-to-many links in relation managers                     |
+
+`NewReplicateAction` copies every attribute except the key, the timestamps and the ones you name. A column you leave out that is `NOT NULL` or unique needs a value for the copy: give the action a form, whose data overrides the copy's attributes:
+
+```go
+alfakit.NewReplicateAction("number").Form(alfakit.NewTextInput("number").Required().Unique("invoices"))
+```
 
 See [Prebuilt actions](../actions/prebuilt) for what each does in PHP.
 
