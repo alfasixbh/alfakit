@@ -67,7 +67,13 @@ fn form(&self, scope: &Scope) -> Form {
         Tab::make("Publishing").badge("2").schema(schema![Toggle::make("is_featured")]),
     ])])
 }
+
+fn has_wizard(&self, page: &str) -> bool {
+    page == "create"
+}
 ```
+
+`has_wizard(page)` (`false` by default) says that a page's form (`"create"` or `"edit"`) is a wizard, as PHP's `HasWizard` create pages: the page's Create, Create & create another and Cancel buttons (Save on the edit page) show only on the wizard's last step, so the record can't be saved before every step was seen. A `Wizard` in the form of a page that returns `false` keeps the page's buttons on every step.
 
 ## Infolist entries
 

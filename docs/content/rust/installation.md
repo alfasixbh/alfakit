@@ -94,12 +94,16 @@ laravel alfakit:install
 
 It writes:
 
-| File                           | What it is                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `resources/js/alfakit/app.tsx` | The panel's frontend entry (`app.ts` for Vue and Svelte): calls `createAlfakit()` and imports the stylesheet |
-| `resources/css/alfakit.css`    | Tailwind, `tw-animate-css` and the renderer's `styles.css`, with `@source` lines for AlfaKit's components    |
-| `resources/views/alfakit.html` | The panel's root view, with `lang` and `dir` from the panel's locale                                         |
-| `src/admin/mod.rs`             | The panel, with its sign-in, password reset and profile pages, and `impl HasPanelUser for User`              |
+| File                             | What it is                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `resources/js/alfakit/app.tsx`   | The panel's frontend entry (`app.ts` for Vue and Svelte): calls `createAlfakit()`, imports the stylesheet and the `Error` page      |
+| `resources/js/alfakit/Error.tsx` | The panel's error page (`Error.vue`, `Error.svelte`) for 403, 404 and 500 answers to visits inside the panel, registered as `Error` |
+| `resources/js/alfakit/env.d.ts`  | Vue and Svelte only: the `*.vue` / `*.svelte` module declaration, so `npm run check` passes                                         |
+| `resources/css/alfakit.css`      | Tailwind, `tw-animate-css` and the renderer's `styles.css`, with `@source` lines for AlfaKit's components                           |
+| `resources/views/alfakit.html`   | The panel's root view, with `lang` and `dir` from the panel's locale                                                                |
+| `src/admin/mod.rs`               | The panel, with its sign-in, password reset and profile pages, and `impl HasPanelUser for User`                                     |
+
+The entry doesn't import your application's `resources/js/pages`, so the application's own `Error.tsx` stays in its Vite manifest; `alfakit:doctor` warns when an entry imports `../pages/…` or registers no `Error` page.
 
 and changes:
 
@@ -208,3 +212,5 @@ cargo update -p alfakit
 ```
 
 moves to the newest `0.2.x` release. While the crate is `0.x`, a minor release (`0.3`) may change the API: read the [changelog](https://github.com/alfasixbh/alfakit-rust/blob/main/CHANGELOG.md) before you change the requirement in `Cargo.toml`. To move from `0.1` to `0.2`, change it to `alfakit = "0.2"`. The installer adds the renderer at `^0.2.14`, the version the crate is tested against.
+
+After an update, run `laravel alfakit:doctor`. Applications installed before the panel had its own `Error` page get a warning that the entry imports the application's pages or registers no `Error` page. To fix it, run `laravel alfakit:install --force`, which rewrites the entry (overwriting your changes to it) and writes `resources/js/alfakit/Error.*` (and `env.d.ts` for Vue and Svelte). Or by hand: add a page of your own under `resources/js/alfakit/`, register it as `Error` in the entry's `pages`, and remove the import of `../pages`.

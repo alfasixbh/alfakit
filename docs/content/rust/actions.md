@@ -100,7 +100,7 @@ Action::make("notify")
 - Content: `modal_content(schema![...])`, `modal_content_html()`, `extra_modal_footer_actions()`; nested actions with `register_modal_actions()`.
 - Forms: `form()`, or `form_using(|context| ...)` for a form built per record; `fill_form_using()`, `mutate_form_data_using()`, `disabled_form()`.
 
-The data in `call.data` has passed the form's validation. Modal wizards (`steps()`) are not ported.
+The data in `call.data` has passed the form's validation. A `NOT NULL`, unique, foreign key or check violation raised while an action runs (your handler, `ReplicateAction`, a create or save form) shows a danger notification ("The record could not be processed.") and keeps the modal open with its values instead of a server error; other database errors still fail the request. Modal wizards (`steps()`) are not ported.
 
 ## Appearance, visibility and protection
 
@@ -108,7 +108,7 @@ The data in `call.data` has passed the form's validation. Modal wizards (`steps(
 
 `authorize(condition)` or `authorize_ability(Ability::Update)` (the resource's `can`) refuse it; refused actions are hidden unless `authorization_tooltip()` or `authorization_notification()` show why. `requires_password_confirmation(Some(5))` asks for the user's password, remembered for 5 minutes, and `rate_limit(2, 60)` allows two runs a minute.
 
-Group actions in a dropdown with `ActionGroup::make([...]).label("More")`, and bulk actions with `BulkActionGroup::make([...])`. A bulk action of your own is `BulkAction::make("feature")` (`Action::make("feature").bulk()`), reading the selection from `call.records`; see [Tables](tables#record-and-bulk-actions) for an example. A plain `Action` in `bulk_actions()` is not run as a bulk action: its button answers 404.
+Group actions in a dropdown with `ActionGroup::make([...]).label("More")`, and bulk actions with `BulkActionGroup::make([...])`. A bulk action of your own is `BulkAction::make("feature")` (`Action::make("feature").bulk()`), reading the selection from `call.records`; see [Tables](tables#record-and-bulk-actions) for an example. A plain `Action` in `bulk_actions()` or `grouped_bulk_actions()` also runs as a bulk action.
 
 ## Prebuilt actions
 
