@@ -1,5 +1,15 @@
 # @alfakit/vue
 
+## 0.2.19
+
+### Patch Changes
+
+- The top-bar notification bell reads its unread count to screen readers ("Notifications 3 unread") instead of hiding it behind `aria-label="Notifications"`.
+- Requires `reka-ui` `~2.11.0`: 2.12 re-renders right-to-left dropdown submenus under the pointer, so the language switcher could not switch back from an RTL locale.
+- Dependencies updated: TipTap 3.35, @lucide/vue 1.88, @vueuse/core 15, Chart.js 4.6, FullCalendar 6.1.22.
+- Updated dependencies
+  - @alfakit/core@0.2.19
+
 ## 0.2.18
 
 ### Patch Changes

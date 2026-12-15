@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.19
+
+### Patch Changes
+
+- Development dependencies updated; no change to the package itself.
+
 ## 0.2.18
 
 ### Patch Changes

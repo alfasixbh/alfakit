@@ -1,5 +1,14 @@
 # @alfakit/react
 
+## 0.2.19
+
+### Patch Changes
+
+- The top-bar notification bell reads its unread count to screen readers ("Notifications 3 unread") instead of hiding it behind `aria-label="Notifications"`.
+- Dependencies updated: TipTap 3.35, lucide-react 1.88, radix-ui 1.8, Chart.js 4.6, FullCalendar 6.1.22.
+- Updated dependencies
+  - @alfakit/core@0.2.19
+
 ## 0.2.18
 
 ### Patch Changes

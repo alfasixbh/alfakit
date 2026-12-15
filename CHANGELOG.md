@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-15
+
+### Upgrading from 0.2.18
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.19`, then rebuild your assets. Nothing in your code changes. If your own tests find the top-bar notification bell by its exact accessible name ("Notifications"), match a name that starts with it instead: the name now includes the unread count.
+
+### Fixed
+
+- The notification bell in the top bar (and the starter kit's placeholder bell) named itself with `aria-label="Notifications"`, which hid the visible unread count from screen readers. The name now comes from visually hidden text, so it reads "Notifications 3 unread", as the sidebar bell already did. The same in the React, Vue and Svelte renderers.
+- Vue: `@alfakit/vue` now requires `reka-ui` `~2.11.0`. reka-ui 2.12, which `^2.11.0` allowed, re-renders right-to-left dropdown submenus under the pointer, so the language switcher in the user menu could not switch back from an RTL locale such as Arabic.
+
+### Changed
+
+- Renderer dependencies updated: TipTap 3.35, lucide 1.88 (every icon name that resolved before still resolves), Chart.js 4.6, FullCalendar 6.1.22, radix-ui 1.8 (React), bits-ui 2.24, tailwind-variants 4 and svelte-sonner 1.2.3 (Svelte), `@vueuse/core` 15 (Vue), and Inertia 3.11 in the development setup.
+
 ## [0.2.18] - 2026-12-10
 
 ### Upgrading from 0.2.17
@@ -1863,7 +1878,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.18...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.19...HEAD
+[0.2.19]: https://github.com/alfasixbh/alfakit/compare/v0.2.18...v0.2.19
 [0.2.18]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...v0.2.18
 [0.2.17]: https://github.com/alfasixbh/alfakit/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/alfasixbh/alfakit/compare/v0.2.15...v0.2.16
