@@ -1,0 +1,11 @@
+# Rebuilds the Laravel Go demo's data (demo:reset); started hourly by alfakit-demo-go-reset.timer.
+[Unit]
+Description=Reset the AlfaKit Laravel Go demo
+
+[Service]
+Type=oneshot
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit-go-demo
+ExecStart=/var/www/alfakit-go-demo/app demo:reset
+Environment=ALFAKIT_RENDERER=react

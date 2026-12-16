@@ -28,13 +28,23 @@ class Backends
     }
 
     /**
-     * @return array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, apiReference: string, title: string, description: string, summary: string, agentFacts: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>}
+     * @return array{slug: string, name: string, language: string, framework: string, frameworkVersion: string, version: string, package: string, packageLabel: string, repository: string, apiReference: string, title: string, description: string, summary: string, agentFacts: string, quickStart: list<array{title: string, text: string, code: string, language: string}>, ported: list<string>, notYet: list<string>, faq: list<array{question: string, answer: string}>, docs: list<array{label: string, href: string}>, demo: string}
      */
     public static function get(string $slug): array
     {
         abort_unless(self::exists($slug), 404);
 
-        return self::all()[$slug] + ['docs' => self::docs($slug)];
+        return self::all()[$slug] + ['docs' => self::docs($slug), 'demo' => self::demoUrl($slug)];
+    }
+
+    /**
+     * The port's live demo (its playground), from config docs.demo_{slug}_url.
+     */
+    public static function demoUrl(string $slug): string
+    {
+        $url = config('docs.demo_'.$slug.'_url');
+
+        return is_string($url) ? $url : '';
     }
 
     /**

@@ -58,6 +58,12 @@ class PagesController
                 ['renderer' => 'Svelte', 'admin' => $demo.'/svelte/admin', 'storefront' => $demo.'/svelte'],
             ],
             'login' => ['email' => 'demo@alfakit.dev', 'password' => 'password'],
+            'ports' => array_map(fn (string $slug): array => [
+                'slug' => $slug,
+                'framework' => Backends::get($slug)['framework'],
+                'url' => Backends::demoUrl($slug),
+                'repository' => Backends::get($slug)['repository'],
+            ], Backends::slugs()),
         ]);
     }
 

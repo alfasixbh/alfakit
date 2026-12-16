@@ -18,6 +18,7 @@ interface Backend {
     notYet: string[]
     faq: Array<{ question: string; answer: string }>
     docs: Array<{ label: string; href: string }>
+    demo: string
 }
 
 const FILE_TITLES: Record<string, string> = {
@@ -46,6 +47,9 @@ export default function BackendPage({
                         <Link href={`/docs/${backend.slug}/installation`}>
                             Install <ArrowRight className="rtl:rotate-180" aria-hidden="true" />
                         </Link>
+                    </Button>
+                    <Button asChild size="lg" variant="outline" className="bg-background">
+                        <a href={backend.demo}>Live demo</a>
                     </Button>
                     <Button asChild size="lg" variant="outline" className="bg-background">
                         <Link href={`/docs/${backend.slug}/parity`}>Feature parity</Link>

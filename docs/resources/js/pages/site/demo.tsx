@@ -3,11 +3,12 @@ import { SiteLayout } from '@/components/site/site-layout'
 import { CopyCommand, PageHero, SectionHeading } from '@/components/site/ui'
 import { Button } from '@alfakit/react'
 import { Link, usePage } from '@inertiajs/react'
-import { ArrowRight, Clock, KeyRound, ShoppingBag } from 'lucide-react'
+import { ArrowRight, Clock, Code, KeyRound, ShoppingBag } from 'lucide-react'
 
 interface Props {
     links: Array<{ renderer: string; admin: string; storefront: string }>
     login: { email: string; password: string }
+    ports: Array<{ slug: string; framework: string; url: string; repository: string }>
 }
 
 const TOUR = [
@@ -43,7 +44,7 @@ const TOUR = [
     },
 ]
 
-export default function Demo({ links, login }: Props) {
+export default function Demo({ links, login, ports }: Props) {
     const { demoUrl } = usePage().props
 
     return (
@@ -126,6 +127,51 @@ export default function Demo({ links, login }: Props) {
                                     <Button asChild size="sm" variant="outline">
                                         <a href={link.storefront}>
                                             <ShoppingBag aria-hidden="true" /> Storefront
+                                        </a>
+                                    </Button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+
+            <section aria-labelledby="ports-title" className="border-b py-16">
+                <div className="mx-auto max-w-screen-xl px-4">
+                    <SectionHeading id="ports-title" title="Laravel Rust and Laravel Go">
+                        AlfaKit's server side also runs on Laravel Rust and Laravel Go, with the
+                        same React renderer. Each port's playground is live too: sign in with the
+                        shared login shown on its sign-in page. The data resets every hour.
+                    </SectionHeading>
+                    <ul className="mt-10 grid gap-4 md:grid-cols-2">
+                        {ports.map((port) => (
+                            <li
+                                key={port.slug}
+                                className="bg-card flex flex-col gap-4 rounded-xl border p-6"
+                            >
+                                <h3 className="text-xl font-bold">{port.framework}</h3>
+                                <p className="text-muted-foreground text-sm">
+                                    The playground of AlfaKit for {port.framework}, beta.{' '}
+                                    <Link
+                                        href={`/${port.slug}`}
+                                        className="text-primary font-semibold"
+                                    >
+                                        About the port
+                                    </Link>
+                                </p>
+                                <div className="mt-auto flex flex-wrap gap-2">
+                                    <Button asChild size="sm">
+                                        <a href={port.url}>
+                                            Open the {port.framework} demo{' '}
+                                            <ArrowRight
+                                                className="rtl:rotate-180"
+                                                aria-hidden="true"
+                                            />
+                                        </a>
+                                    </Button>
+                                    <Button asChild size="sm" variant="outline">
+                                        <a href={`${port.repository}/tree/main/playground`}>
+                                            <Code aria-hidden="true" /> Source
                                         </a>
                                     </Button>
                                 </div>

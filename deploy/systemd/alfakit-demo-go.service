@@ -1,0 +1,23 @@
+# The Laravel Go playground as the public demo (its playground/DEMO.md), on 127.0.0.1 behind Nginx.
+[Unit]
+Description=AlfaKit Laravel Go demo
+After=network.target
+
+[Service]
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit-go-demo
+ExecStart=/var/www/alfakit-go-demo/app
+Environment=ALFAKIT_RENDERER=react
+Restart=always
+RestartSec=2
+# In-flight requests get up to 20 s to finish on stop.
+TimeoutStopSec=25
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/alfakit-go-demo/storage
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

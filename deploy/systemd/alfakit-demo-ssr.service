@@ -1,0 +1,21 @@
+# Server-side rendering for the PHP demo (demo/DEPLOY.md): one Node process renders React, Vue
+# and Svelte on port 13720. Install: cp to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now alfakit-demo-ssr
+# and set INERTIA_SSR_ENABLED=true in demo/.env. If it is down, pages render in the browser.
+[Unit]
+Description=AlfaKit demo SSR server
+After=network.target
+
+[Service]
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit/demo
+ExecStart=/usr/bin/node bootstrap/ssr/ssr.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+MemoryMax=600M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

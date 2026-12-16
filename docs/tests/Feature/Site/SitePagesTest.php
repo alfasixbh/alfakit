@@ -30,6 +30,26 @@ it('renders every public page', function (string $path, string $component) {
     ['/ai', 'ai'],
 ]);
 
+it('links the live demos of the Rust and Go ports', function () {
+    config([
+        'docs.demo_rust_url' => 'https://demo-rust.alfakit.dev',
+        'docs.demo_go_url' => 'https://demo-go.alfakit.dev',
+    ]);
+
+    $this->get('/demo')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('ports', 2)
+            ->where('ports.0.slug', 'rust')
+            ->where('ports.0.url', 'https://demo-rust.alfakit.dev')
+            ->where('ports.0.repository', 'https://github.com/alfasixbh/alfakit-rust')
+            ->where('ports.1.slug', 'go')
+            ->where('ports.1.url', 'https://demo-go.alfakit.dev'));
+
+    $this->get('/rust')->assertInertia(fn ($page) => $page->where('backend.demo', 'https://demo-rust.alfakit.dev'));
+    $this->get('/go')->assertInertia(fn ($page) => $page->where('backend.demo', 'https://demo-go.alfakit.dev'));
+});
+
 it('renders every blog post', function () {
     $posts = app(Blog::class)->posts();
 

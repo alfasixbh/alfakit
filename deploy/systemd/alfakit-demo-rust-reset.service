@@ -1,0 +1,10 @@
+# Rebuilds the Laravel Rust demo's data (demo:reset); started hourly by alfakit-demo-rust-reset.timer.
+[Unit]
+Description=Reset the AlfaKit Laravel Rust demo
+
+[Service]
+Type=oneshot
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit-rust/playground
+ExecStart=/var/www/alfakit-rust/playground/alfakit-playground demo:reset

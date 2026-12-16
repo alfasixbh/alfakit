@@ -23,6 +23,15 @@ return [
     'demo_tenant' => env('ALFAKIT_DEMO_TENANT', 'manama'),
 
     /*
+    | The live demos of the Laravel Rust and Laravel Go ports (their playgrounds, each
+    | on a host of its own), linked from /demo, /rust and /go.
+    */
+
+    'demo_rust_url' => rtrim((string) env('ALFAKIT_DEMO_RUST_URL', 'http://127.0.0.1:8201'), '/'),
+
+    'demo_go_url' => rtrim((string) env('ALFAKIT_DEMO_GO_URL', 'http://127.0.0.1:8211'), '/'),
+
+    /*
     |--------------------------------------------------------------------------
     | Repository checkout
     |--------------------------------------------------------------------------

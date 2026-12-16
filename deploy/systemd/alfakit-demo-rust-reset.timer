@@ -1,0 +1,10 @@
+# Every hour on the hour (UTC), which the demo's "resets in N minutes" note assumes.
+[Unit]
+Description=Hourly reset of the AlfaKit Laravel Rust demo
+
+[Timer]
+OnCalendar=*-*-* *:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

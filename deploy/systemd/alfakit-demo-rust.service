@@ -1,0 +1,22 @@
+# The Laravel Rust playground as the public demo (its playground/DEMO.md), on 127.0.0.1 behind Nginx.
+[Unit]
+Description=AlfaKit Laravel Rust demo
+After=network.target
+
+[Service]
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit-rust/playground
+ExecStart=/var/www/alfakit-rust/playground/alfakit-playground serve
+Restart=always
+RestartSec=2
+# In-flight requests get up to 20 s to finish on stop.
+TimeoutStopSec=25
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/alfakit-rust/playground/storage /var/www/alfakit-rust/playground/database
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target
