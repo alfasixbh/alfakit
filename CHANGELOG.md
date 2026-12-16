@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-16
+
+### Upgrading from 0.2.20
+
+- `composer update "alfasix/*" -W` and update `@alfakit/core` with your renderer to `^0.2.21`, then rebuild your assets. Nothing in your code changes.
+
+### Changed
+
+- Renderer dependencies updated: lucide 1.89 (React, Vue and Svelte; every icon name that resolved before still resolves) and radix-ui 1.8.4 (React).
+- Development setup: vite-plus 1.10 (with `@voidzero-dev/vite-plus-core` 8.4.2000, which it requires), Vite 8.4.2, typescript-eslint 8.75, tsdown 0.23.9 and `actions/setup-node` 7 in CI. jsdom stays on 31.1: 31.3 breaks the file-upload and image-editor unit tests.
+- The browser suite's every-page check names each failed request and its network error.
+
 ## [0.2.20] - 2026-12-15
 
 ### Upgrading from 0.2.19
@@ -1896,7 +1908,8 @@ First public beta.
 - Svelte: chart widgets threw on mount (reactive proxies passed to Chart.js), and repeated values (colours, nav labels, options, file names) crashed keyed lists.
 - Renderer strings that were hardcoded in English (screen-reader labels, rich editor toolbar, date placeholder, password toggle) are now translatable.
 
-[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.20...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit/compare/v0.2.21...HEAD
+[0.2.21]: https://github.com/alfasixbh/alfakit/compare/v0.2.20...v0.2.21
 [0.2.20]: https://github.com/alfasixbh/alfakit/compare/v0.2.19...v0.2.20
 [0.2.19]: https://github.com/alfasixbh/alfakit/compare/v0.2.18...v0.2.19
 [0.2.18]: https://github.com/alfasixbh/alfakit/compare/v0.2.17...v0.2.18

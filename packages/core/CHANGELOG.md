@@ -1,5 +1,11 @@
 # @alfakit/core
 
+## 0.2.21
+
+### Patch Changes
+
+- Development dependencies updated (tsdown 0.23.9).
+
 ## 0.2.20
 
 ### Patch Changes

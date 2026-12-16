@@ -1,5 +1,13 @@
 # @alfakit/react
 
+## 0.2.21
+
+### Patch Changes
+
+- lucide-react 1.89 and radix-ui 1.8.4.
+- Updated dependencies
+  - @alfakit/core@0.2.21
+
 ## 0.2.20
 
 ### Patch Changes

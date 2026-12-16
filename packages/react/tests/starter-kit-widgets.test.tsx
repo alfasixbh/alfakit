@@ -368,7 +368,8 @@ describe('starter kit header components', () => {
 
     fireEvent.keyDown(document.body, { key: 'j', code: 'KeyJ', ctrlKey: true })
 
-    const dialog = await screen.findByRole('dialog')
+    // The copilot's code loads lazily; under a full parallel run that can take over a second.
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
     expect(fetchMock).toHaveBeenCalledWith('/admin/_alfakit/starter-kit', expect.anything())
     expect(within(dialog).getByText("AI isn't set up yet")).toBeInTheDocument()
   })

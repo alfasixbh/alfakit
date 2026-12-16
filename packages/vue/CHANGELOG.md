@@ -1,5 +1,13 @@
 # @alfakit/vue
 
+## 0.2.21
+
+### Patch Changes
+
+- `@lucide/vue` 1.89.
+- Updated dependencies
+  - @alfakit/core@0.2.21
+
 ## 0.2.20
 
 ### Patch Changes
