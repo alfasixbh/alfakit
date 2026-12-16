@@ -28,7 +28,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, posix, pdo, sqlite, pdo_sqlite, bcmath, intl, gd
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, intl, gd
           coverage: none
 
       - uses: pnpm/action-setup@v6
@@ -51,10 +51,6 @@ jobs:
         working-directory: ${{ env.PLAYGROUND }}
         run: |
           cp .env.example .env
-          # The server's four workers write to one SQLite file (sessions, cache, AI usage):
-          # wait for a lock instead of failing at once with "database is locked". In .env,
-          # since `artisan serve` passes only a few variables on to the server.
-          printf 'DB_BUSY_TIMEOUT=5000\nDB_JOURNAL_MODE=wal\n' >> .env
           touch database/database.sqlite
           php artisan key:generate --force
           php artisan migrate:fresh --seed --force
@@ -67,25 +63,14 @@ jobs:
         working-directory: e2e
         run: pnpm exec playwright install --with-deps chromium
 
-      # One PHP process serves every request in turn: a page asks for some forty icon chunks
-      # beside its own data, and a chunk that waits behind slow requests can fail to load
-      # ("Failed to fetch dynamically imported module"). Four workers, as scripts/e2e-local.sh
-      # uses; `artisan serve` forks them when pcntl and posix are loaded.
       - name: Serve the playground
         working-directory: ${{ env.PLAYGROUND }}
-        env:
-          PHP_CLI_SERVER_WORKERS: 4
         run: |
           php artisan serve --host=127.0.0.1 --port=${{ env.PORT }} > ../../storage-serve.log 2>&1 &
           for i in $(seq 1 30); do
             curl -fsS -o /dev/null http://127.0.0.1:${{ env.PORT }}/admin/login && break
             sleep 1
           done
-          # The parent `php -S` and its four workers; without pcntl or posix `artisan serve`
-          # falls back to a single process with only a warning.
-          servers=$(pgrep -fc -- "-S 127.0.0.1:${{ env.PORT }}" || true)
-          echo "PHP server processes: ${servers}"
-          if [ "${servers}" -lt 5 ]; then cat ../../storage-serve.log; exit 1; fi
 
       - name: Run the suite
         working-directory: e2e
