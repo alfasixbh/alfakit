@@ -51,6 +51,10 @@ jobs:
         working-directory: ${{ env.PLAYGROUND }}
         run: |
           cp .env.example .env
+          # The server's four workers write to one SQLite file (sessions, cache, AI usage):
+          # wait for a lock instead of failing at once with "database is locked". In .env,
+          # since `artisan serve` passes only a few variables on to the server.
+          printf 'DB_BUSY_TIMEOUT=5000\nDB_JOURNAL_MODE=wal\n' >> .env
           touch database/database.sqlite
           php artisan key:generate --force
           php artisan migrate:fresh --seed --force
