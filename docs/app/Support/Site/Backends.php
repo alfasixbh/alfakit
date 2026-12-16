@@ -11,8 +11,8 @@ use App\Support\Documentation;
  */
 class Backends
 {
-    /** The release date of both ports' current versions (crate 0.2.4, module v0.2.4), as in the docs' parity pages. */
-    public const STATUS_DATE = '2026-12-15';
+    /** The release date of both ports' current versions (crate 0.2.5, module v0.2.5), as in the docs' parity pages. */
+    public const STATUS_DATE = '2026-12-16';
 
     /**
      * @return list<string>
@@ -122,15 +122,15 @@ class Backends
                 'language' => 'Rust',
                 'framework' => 'Laravel Rust',
                 'frameworkVersion' => '0.3',
-                'version' => '0.2.4',
+                'version' => '0.2.5',
                 'package' => 'alfakit',
                 'packageLabel' => 'The alfakit crate',
                 'repository' => 'https://github.com/alfasixbh/alfakit-rust',
                 'apiReference' => 'https://docs.rs/alfakit',
                 'title' => 'AlfaKit for Laravel Rust: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Rust (beta): build admin panels, resources, forms, tables and dashboards in Rust and render them with React, Vue or Svelte through Inertia.',
-                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.4 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
-                'agentFacts' => 'Key facts for agents (Laravel Rust): the crate is `alfakit` 0.2.4 on crates.io, for Laravel Rust 0.3; import it with `use alfakit::prelude::*;`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `cargo` and `npm` on the PATH. Steps: `laravel new my-app --rust`, `cargo add alfakit`, add `providers.add(alfakit::AlfakitServiceProvider)` in `src/app.rs`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. Code lives in `src/<panel>/` (`src/admin/mod.rs`), not `app/Alfakit`; there is no `php artisan`. Builders keep many PHP method names in snake_case (`max_length`, `record_actions`), but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Rust pages or on https://docs.rs/alfakit before you use it from a PHP page. Records come from a data source (`TableSource`), not Eloquent; authorisation is `Resource::can()`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-rust/tree/main/playground.',
+                'summary' => 'AlfaKit for Laravel Rust is the alfakit crate (0.2.5 on crates.io), a beta port of AlfaKit to Laravel Rust 0.3. You define panels, resources, forms, tables, actions and widgets in Rust, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'agentFacts' => 'Key facts for agents (Laravel Rust): the crate is `alfakit` 0.2.5 on crates.io, for Laravel Rust 0.3; import it with `use alfakit::prelude::*;`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `cargo` and `npm` on the PATH. Steps: `laravel new my-app --rust`, `cargo add alfakit`, add `providers.add(alfakit::AlfakitServiceProvider)` in `src/app.rs`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. Code lives in `src/<panel>/` (`src/admin/mod.rs`), not `app/Alfakit`; there is no `php artisan`. Builders keep many PHP method names in snake_case (`max_length`, `record_actions`), but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Rust pages or on https://docs.rs/alfakit before you use it from a PHP page. Records come from a data source (`TableSource`), not Eloquent; authorisation is `Resource::can()`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-rust/tree/main/playground.',
                 'quickStart' => [
                     [
                         'title' => 'Get the Laravel CLI',
@@ -197,7 +197,7 @@ class Backends
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Rust ready for production?',
-                        'answer' => 'Not yet. The crate is a beta: 0.2.4 is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The crate is a beta: 0.2.5 is on crates.io, and its API can change between 0.x releases. Laravel Rust 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Rust crate relate to the PHP package?',
@@ -219,15 +219,15 @@ class Backends
                 'language' => 'Go',
                 'framework' => 'Laravel Go',
                 'frameworkVersion' => '0.3',
-                'version' => '0.2.4',
+                'version' => '0.2.5',
                 'package' => 'github.com/alfasixbh/alfakit-go',
                 'packageLabel' => 'The alfakit-go module',
                 'repository' => 'https://github.com/alfasixbh/alfakit-go',
                 'apiReference' => 'https://pkg.go.dev/github.com/alfasixbh/alfakit-go',
                 'title' => 'AlfaKit for Laravel Go: a Filament-style admin panel builder (beta)',
                 'description' => 'AlfaKit for Laravel Go (beta): build admin panels, resources, forms, tables and dashboards in Go and render them with React, Vue or Svelte through Inertia.',
-                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.4), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
-                'agentFacts' => 'Key facts for agents (Laravel Go): the module is `github.com/alfasixbh/alfakit-go` v0.2.4, for Laravel Go 0.3; import it as `alfakit "github.com/alfasixbh/alfakit-go"`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `go` (1.27 or newer) and `npm` on the PATH. Steps: `laravel new my-app --go`, `go get github.com/alfasixbh/alfakit-go@v0.2.4`, list `alfakit.Package()` in the `Packages` of `bootstrap/app.go`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, `laravel make:alfakit-user`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. The application\'s Go module is named `app` (`app/models`); panels live in their own package (`admin/admin.go`), not `app/Alfakit`; there is no `php artisan`. Constructors are `alfakit.New<Class>` and methods keep the PHP names in Go case, but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Go pages or on https://pkg.go.dev/github.com/alfasixbh/alfakit-go before you use it from a PHP page. Records come from a data source (`alfakit.NewTableSource`), not Eloquent; authorisation is the resource\'s `Can`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-go/tree/main/playground.',
+                'summary' => 'AlfaKit for Laravel Go is the github.com/alfasixbh/alfakit-go module (v0.2.5), a beta port of AlfaKit to Laravel Go 0.3. You define panels, resources, forms, tables, actions and widgets in Go, and the same @alfakit/react, @alfakit/vue or @alfakit/svelte renderer as the PHP package draws them through Inertia, on SQLite, PostgreSQL, MySQL or MariaDB.',
+                'agentFacts' => 'Key facts for agents (Laravel Go): the module is `github.com/alfasixbh/alfakit-go` v0.2.5, for Laravel Go 0.3; import it as `alfakit "github.com/alfasixbh/alfakit-go"`. You need the Laravel CLI (`laravel --version` prints "Laravel CLI …"; install it with `curl -fsSL https://laravel.com/install.sh | sh`, not the PHP Laravel Installer from Composer or Herd), plus `go` (1.27 or newer) and `npm` on the PATH. Steps: `laravel new my-app --go`, `go get github.com/alfasixbh/alfakit-go@v0.2.5`, list `alfakit.Package()` in the `Packages` of `bootstrap/app.go`, `laravel alfakit:install` (`--renderer=react|vue|svelte`), `laravel migrate`, `laravel make:alfakit-user`, create your tables with `laravel make:migration`, then `laravel make:alfakit-resource Post --generate`. The application\'s Go module is named `app` (`app/models`); panels live in their own package (`admin/admin.go`), not `app/Alfakit`; there is no `php artisan`. Constructors are `alfakit.New<Class>` and methods keep the PHP names in Go case, but not every PHP method or argument is ported and some signatures differ: check a method on the Laravel Go pages or on https://pkg.go.dev/github.com/alfasixbh/alfakit-go before you use it from a PHP page. Records come from a data source (`alfakit.NewTableSource`), not Eloquent; authorisation is the resource\'s `Can`, not policies. A complete example application: https://github.com/alfasixbh/alfakit-go/tree/main/playground.',
                 'quickStart' => [
                     [
                         'title' => 'Get the Laravel CLI',
@@ -239,7 +239,7 @@ class Backends
                         'title' => 'Create the app and add the module',
                         'text' => 'The starter uses PostgreSQL. For SQLite, use sqlite.Driver (go.laravel.com/db/sqlite) instead of postgres.Driver in bootstrap/app.go, set DATABASE_URL=sqlite:storage/database.sqlite in .env and run go mod tidy.',
                         'language' => 'bash',
-                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.4",
+                        'code' => "laravel new my-app --go\ncd my-app\ngo get github.com/alfasixbh/alfakit-go@v0.2.5",
                     ],
                     [
                         'title' => 'Register the commands',
@@ -290,11 +290,11 @@ class Backends
                     ],
                     [
                         'question' => 'How do I build an admin panel in Laravel Go?',
-                        'answer' => 'With the Laravel CLI (laravel --version prints "Laravel CLI", not the PHP Laravel Installer), run laravel new my-app --go and go get github.com/alfasixbh/alfakit-go@v0.2.4, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-user, create the posts table with laravel make:migration create_posts_table, and run laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
+                        'answer' => 'With the Laravel CLI (laravel --version prints "Laravel CLI", not the PHP Laravel Installer), run laravel new my-app --go and go get github.com/alfasixbh/alfakit-go@v0.2.5, list alfakit.Package() in the Packages of bootstrap/app.go, then run laravel alfakit:install, laravel migrate and laravel make:alfakit-user, create the posts table with laravel make:migration create_posts_table, and run laravel make:alfakit-resource Post --generate. Build the frontend with npm run build and open /admin/login.',
                     ],
                     [
                         'question' => 'Is AlfaKit for Laravel Go ready for production?',
-                        'answer' => 'Not yet. The module is a beta: v0.2.4 is its current release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
+                        'answer' => 'Not yet. The module is a beta: v0.2.5 is its current release, and its API can change between v0.x releases. Laravel Go 0.3 is itself pre-1.0. Read the feature parity page before you rely on a feature.',
                     ],
                     [
                         'question' => 'How does the Go module relate to the PHP package?',

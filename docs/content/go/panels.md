@@ -25,17 +25,18 @@ var Panel = alfakit.NewPanel[models.User]("admin").
 
 ## Identity and brand
 
-| Method                                                                | What it does                                                           |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Path("backoffice")`                                                  | URL prefix (default: the panel id)                                     |
-| `Brand("Acme")`, `BrandNameUsing(func(s *Scope) string)`              | Name in the sidebar and the browser title                              |
-| `BrandLogo(url)`, `DarkModeBrandLogo(url)`, `BrandLogoHeight("2rem")` | Logo images                                                            |
-| `Favicon(url)`                                                        | Favicon                                                                |
-| `HomeURL(url)`                                                        | Where the brand links to                                               |
-| `RootView("alfakit")`                                                 | The root view template (default `app`; the installer writes `alfakit`) |
-| `ErrorPage("Error")`                                                  | Inertia page for 403 and 404 responses                                 |
-| `Credit(false)`, `CreditURL(url)`                                     | The AlfaKit credit in the footer                                       |
-| `Slot("footer", html)`                                                | Trusted HTML at a named slot                                           |
+| Method                                                                | What it does                                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `Path("backoffice")`                                                  | URL prefix (default: the panel id)                                          |
+| `Brand("Acme")`, `BrandNameUsing(func(s *Scope) string)`              | Name in the sidebar and the browser title                                   |
+| `BrandLogo(url)`, `DarkModeBrandLogo(url)`, `BrandLogoHeight("2rem")` | Logo images                                                                 |
+| `Favicon(url)`                                                        | Favicon                                                                     |
+| `HomeURL(url)`                                                        | Where the brand links to                                                    |
+| `RootView("alfakit")`                                                 | The root view template (default `app`; the installer writes `alfakit`)      |
+| `ErrorPage("Error")`                                                  | Inertia page for 403 and 404 responses                                      |
+| `Credit(false)`, `CreditURL(url)`                                     | The AlfaKit credit in the footer                                            |
+| `Slot("footer", html)`                                                | Trusted HTML at a named slot                                                |
+| `SlotUsing("sidebar.footer", func(s *Scope) string)`                  | Slot HTML built per request (translated text, the time); `""` leaves it out |
 
 ## Pages and resources
 
