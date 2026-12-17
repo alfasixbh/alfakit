@@ -71,6 +71,14 @@ ufw --force enable
 
 echo "==> Automatic security updates and fail2ban"
 dpkg-reconfigure -f noninteractive unattended-upgrades
+# Ubuntu's defaults only cover Ubuntu's own archive; PHP comes from the ondrej PPA, so its
+# security releases would never install by themselves. Allow that origin too. PHP-FPM restarts
+# itself when the package is upgraded.
+cat > /etc/apt/apt.conf.d/52alfakit-php <<'APT'
+Unattended-Upgrade::Origins-Pattern {
+    "origin=LP-PPA-ondrej-php";
+};
+APT
 systemctl enable --now fail2ban
 
 echo "==> PHP and Nginx configuration from this kit"

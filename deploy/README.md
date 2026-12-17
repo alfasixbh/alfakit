@@ -91,6 +91,12 @@ sudo -iu alfakit bash /var/www/alfakit/deploy/deploy.sh docs       # or only: do
 
 It pulls each repository's `main`, rebuilds, caches and reloads PHP-FPM or restarts the service. The PHP demo is reset on every deploy.
 
+PHP security releases install by themselves overnight (`provision.sh` lets unattended-upgrades take PHP from the ondrej PPA, not only Ubuntu's archive). To install one at once, for example on the day of a critical release:
+
+```bash
+apt-get update && apt-get install --only-upgrade -y 'php8.4-*' && php -v
+```
+
 ## 6. Checking it
 
 ```bash
