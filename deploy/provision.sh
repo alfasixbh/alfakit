@@ -43,7 +43,7 @@ chown alfakit:alfakit /var/www
 
 # deploy.sh (run as alfakit) may reload PHP-FPM and restart the demo services, nothing else.
 cat > /etc/sudoers.d/alfakit <<'SUDO'
-alfakit ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.4-fpm, /usr/bin/systemctl restart alfakit-demo-ssr, /usr/bin/systemctl restart alfakit-demo-rust, /usr/bin/systemctl restart alfakit-demo-go
+alfakit ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.4-fpm, /usr/bin/systemctl restart alfakit-docs-ssr, /usr/bin/systemctl restart alfakit-demo-ssr, /usr/bin/systemctl restart alfakit-demo-rust, /usr/bin/systemctl restart alfakit-demo-go
 SUDO
 chmod 440 /etc/sudoers.d/alfakit
 visudo -cf /etc/sudoers.d/alfakit
@@ -93,6 +93,21 @@ rm -f /etc/nginx/sites-enabled/default
 install -m 755 "$KIT/cloudflare-ips.sh" /usr/local/bin/alfakit-cloudflare-ips
 /usr/local/bin/alfakit-cloudflare-ips
 echo '0 4 * * 1 root /usr/local/bin/alfakit-cloudflare-ips' > /etc/cron.d/alfakit-cloudflare-ips
+
+echo "==> Nightly backup of the website's database (feedback and admin users), kept 14 days"
+cat > /usr/local/bin/alfakit-backup <<'BACKUP'
+#!/usr/bin/env bash
+set -euo pipefail
+db=/var/www/alfakit/docs/database/database.sqlite
+dir=/var/backups/alfakit
+[ -f "$db" ] || exit 0
+install -d -m 700 "$dir"
+sqlite3 "$db" ".backup '$dir/docs-$(date +%F).sqlite'"
+gzip -f "$dir/docs-$(date +%F).sqlite"
+find "$dir" -name 'docs-*.sqlite.gz' -mtime +14 -delete
+BACKUP
+chmod 755 /usr/local/bin/alfakit-backup
+echo '30 3 * * * root /usr/local/bin/alfakit-backup' > /etc/cron.d/alfakit-backup
 
 mkdir -p /etc/ssl/cloudflare
 if [ ! -f /etc/ssl/cloudflare/alfakit.dev.pem ]; then

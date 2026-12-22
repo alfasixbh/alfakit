@@ -61,6 +61,7 @@ mkdir -p /var/www/alfakit && chown alfakit:alfakit /var/www/alfakit
 sudo -iu alfakit git clone https://github.com/alfasixbh/alfakit.git /var/www/alfakit
 sudo -iu alfakit cp /var/www/alfakit/deploy/env/docs.env /var/www/alfakit/docs/.env
 sudo -iu alfakit cp /var/www/alfakit/demo/.env.example /var/www/alfakit/demo/.env
+sudo -iu alfakit bash -c "echo 'SESSION_SECURE_COOKIE=true' >> /var/www/alfakit/demo/.env"
 sudo -iu alfakit sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
 
 # as alfakit: builds everything; keys, databases and the demos' data are created on the first run
@@ -69,7 +70,7 @@ sudo -iu alfakit bash /var/www/alfakit/deploy/deploy.sh
 # as root: the services
 cp /var/www/alfakit/deploy/systemd/* /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
+systemctl enable --now alfakit-docs-ssr alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
 systemctl enable --now alfakit-demo-rust-reset.timer alfakit-demo-go-reset.timer
 echo '* * * * * alfakit cd /var/www/alfakit/demo && php artisan schedule:run >> /dev/null 2>&1' > /etc/cron.d/alfakit-demo
 sudo -iu alfakit sed -i 's|^INERTIA_SSR_ENABLED=.*|INERTIA_SSR_ENABLED=true|' /var/www/alfakit/demo/.env
@@ -97,13 +98,19 @@ PHP security releases install by themselves overnight (`provision.sh` lets unatt
 apt-get update && apt-get install --only-upgrade -y 'php8.4-*' && php -v
 ```
 
+The website's database is backed up every night to `/var/backups/alfakit` (14 days). Copy that folder off the server now and then: a backup on the same disk doesn't survive losing the server.
+
+**Mail:** the website and the PHP demo ship with `MAIL_MAILER=log`, so nothing is sent. To reset a website admin's password without mail, create a new admin with `make:alfakit-user`, or set real SMTP details in `docs/.env` and run `php artisan config:cache`.
+
 ## 6. Checking it
 
 ```bash
 curl -sI https://alfakit.dev | head -1                 # HTTP/2 200
+curl -s https://alfakit.dev/up > /dev/null && echo up
+curl -s https://alfakit.dev/features | grep -c '<h1'    # 1: rendered on the server
 curl -sI https://demo.alfakit.dev/react/admin/login | head -1
 curl -s https://demo-rust.alfakit.dev/up; curl -s https://demo-go.alfakit.dev/up
-systemctl --no-pager status alfakit-demo-rust alfakit-demo-go alfakit-demo-ssr
+systemctl --no-pager status alfakit-docs-ssr alfakit-demo-rust alfakit-demo-go alfakit-demo-ssr
 systemctl list-timers 'alfakit-*'
 journalctl -u alfakit-demo-rust -n 50                  # the Rust and Go demos log to journald
 tail -n 50 /var/www/alfakit/docs/storage/logs/laravel-*.log

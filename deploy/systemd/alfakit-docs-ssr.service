@@ -1,0 +1,19 @@
+# Server-side rendering for the website: search engines and readers without JavaScript get the
+# page text. One Node process on port 13714; if it is down, pages render in the browser.
+[Unit]
+Description=AlfaKit website SSR server
+After=network.target
+
+[Service]
+User=alfakit
+Group=alfakit
+WorkingDirectory=/var/www/alfakit/docs
+ExecStart=/usr/bin/node bootstrap/ssr/app.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+MemoryMax=600M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

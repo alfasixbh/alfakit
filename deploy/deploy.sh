@@ -63,9 +63,10 @@ if want docs; then
     step "Website (alfakit.dev)"
     laravel_app "$MONO/docs"
     php artisan migrate --force
-    pnpm --filter @alfakit/docs build
+    pnpm --filter @alfakit/docs build:ssr
     php artisan optimize
     php artisan alfakit:optimize
+    sudo -n systemctl restart alfakit-docs-ssr 2>/dev/null || echo "   (restart alfakit-docs-ssr as root if it runs)"
 fi
 
 if want demo; then
