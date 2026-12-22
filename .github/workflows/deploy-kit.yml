@@ -17,6 +17,9 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash # with pipefail, for the pipes into tee
     steps:
       - uses: actions/checkout@v7
 
@@ -48,7 +51,7 @@ jobs:
           sudo -iu alfakit sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
           # The kit under test is this commit's, the sites are main's.
           sudo cp -r "$GITHUB_WORKSPACE/deploy" /home/alfakit/kit && sudo chown -R alfakit:alfakit /home/alfakit/kit
-          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh
+          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: Services
         run: |
@@ -93,30 +96,32 @@ jobs:
           done
           exit $fail
           CHECK
-          bash /tmp/check.sh
+          bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: Hourly resets
         run: |
           sudo systemctl start alfakit-demo-rust-reset.service alfakit-demo-go-reset.service
           sudo -iu alfakit bash -c 'cd /var/www/alfakit/demo && php artisan demo:reset'
-          bash /tmp/check.sh
+          bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: An update keeps the sites up (step 5)
         run: |
-          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh docs demo go
+          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh docs demo go 2>&1 | tee -a /tmp/kit.log
           sleep 3
-          bash /tmp/check.sh
+          bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: Survives a restart of the services
         run: |
           sudo systemctl restart nginx php8.4-fpm alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
           sleep 5
-          bash /tmp/check.sh
+          bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
           free -m
 
       - name: Logs
         if: failure()
         run: |
+          # The end of the log as an annotation: readable without signing in to GitHub.
+          printf '::error title=Deploy kit log::%s\n' "$(tail -c 3500 /tmp/kit.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
           sudo journalctl -u alfakit-demo-ssr -u alfakit-demo-rust -u alfakit-demo-go -u alfakit-demo-rust-reset -u alfakit-demo-go-reset -u php8.4-fpm -u nginx --no-pager -n 120
           sudo tail -n 40 /var/log/nginx/error.log || true
           sudo bash -c 'tail -n 60 /var/www/alfakit/docs/storage/logs/*.log /var/www/alfakit/demo/storage/logs/*.log' || true
