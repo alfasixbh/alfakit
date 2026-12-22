@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time set-up of a fresh Ubuntu 24.04 VPS (x86_64 or arm64) for the AlfaKit website and demos:
-# Nginx, PHP 8.4-FPM, Node 22 + pnpm, Rust 1.100.1, Go 1.27.4, a firewall, swap and automatic
+# Nginx, PHP 8.4-FPM, Node 22 + pnpm, Rust 1.100.1, Go 1.27.5, a firewall, swap and automatic
 # security updates. Run as root:  bash provision.sh
 #
 # It creates the user `alfakit`, which owns /var/www and runs PHP-FPM, the SSR server and the
@@ -11,7 +11,7 @@ set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 RUST_TOOLCHAIN=1.100.1
-GO_VERSION=1.27.4
+GO_VERSION=1.27.5
 ARCH=$(dpkg --print-architecture)   # amd64 or arm64
 
 echo "==> Packages"
@@ -29,7 +29,7 @@ if ! command -v composer >/dev/null; then
     rm /tmp/composer-setup.php
 fi
 
-if ! command -v node >/dev/null || ! node --version | grep -q '^v22'; then
+if ! /usr/bin/node --version 2>/dev/null | grep -q '^v22'; then     # the services start /usr/bin/node
     curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     apt-get install -yq nodejs
 fi

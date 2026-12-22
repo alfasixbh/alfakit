@@ -51,7 +51,7 @@ git clone https://github.com/alfasixbh/alfakit.git /root/alfakit-kit
 bash /root/alfakit-kit/deploy/provision.sh
 ```
 
-It installs Nginx, PHP 8.4-FPM, Composer, Node 22 + pnpm, Rust 1.100.1 and Go 1.27.4; creates the user `alfakit`, a 2 GB swap file, the firewall (SSH, HTTP, HTTPS only), fail2ban and automatic security updates; and installs the PHP and Nginx configuration above. Then do step 2.
+It installs Nginx, PHP 8.4-FPM, Composer, Node 22 + pnpm, Rust 1.100.1 and Go 1.27.5; creates the user `alfakit`, a 2 GB swap file, the firewall (SSH, HTTP, HTTPS only), fail2ban and automatic security updates; and installs the PHP and Nginx configuration above. Then do step 2.
 
 ## 4. First deploy
 

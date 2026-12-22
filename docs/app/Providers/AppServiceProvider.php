@@ -10,6 +10,7 @@ use App\Support\Site\Plugins;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -38,6 +39,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Server-rendering checks (`ALFAKIT_BUILT_ASSETS=1`) use the built assets, whatever Vite
+        // dev server happens to be running.
+        if (config('app.built_assets')) {
+            Vite::useHotFile(storage_path('framework/no-vite-hot'));
+        }
     }
 
     /**

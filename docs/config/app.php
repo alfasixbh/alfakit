@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Use the built assets even while a Vite dev server runs (server-rendering checks).
+    'built_assets' => (bool) env('ALFAKIT_BUILT_ASSETS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

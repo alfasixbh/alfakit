@@ -79,7 +79,7 @@ jobs:
           fail=0
           check() { # url, expected status, text that must be in the body
             code=$(curl -ks -L -o /tmp/body -w '%{http_code}' "$1")
-            if [ "$code" = "$2" ] && grep -q -- "$3" /tmp/body; then echo "ok    $code $1"; else echo "FAIL  $code $1 (wanted $2 with '$3')"; head -c 600 /tmp/body; echo; fail=1; fi
+            if [ "$code" = "$2" ] && grep -q -- "$3" /tmp/body; then echo "ok    $code $1"; else echo "FAIL  $code $1 (wanted $2 with '$3')"; head -c 200 /tmp/body; echo; fail=1; fi
           }
           check https://alfakit.dev/ 200 AlfaKit
           check https://www.alfakit.dev/ 200 AlfaKit
@@ -88,7 +88,7 @@ jobs:
           check https://alfakit.dev/features 200 '<h1'           # server-rendered
           check https://alfakit.dev/llms.txt 200 AlfaKit
           check https://alfakit.dev/sitemap.xml 200 alfakit.dev
-          check https://alfakit.dev/robots.txt 200 -i
+          check https://alfakit.dev/robots.txt 200 Sitemap
           check https://alfakit.dev/does-not-exist 404 AlfaKit
           for r in react vue svelte; do check "https://demo.alfakit.dev/$r/admin/login" 200 data-page; done
           check https://demo-rust.alfakit.dev/up 200 ''
@@ -102,8 +102,9 @@ jobs:
             done
           done
           for s in nginx php8.4-fpm alfakit-docs-ssr alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go fail2ban; do
-            systemctl is-active --quiet $s && echo "ok    $s" || { echo "FAIL  $s"; fail=1; }
+            systemctl is-active --quiet $s && echo "ok    $s" || { echo "FAIL  $s"; sudo journalctl -u $s --no-pager -n 6 -o cat; fail=1; }
           done
+          [ $fail = 0 ] || sudo grep -hE 'production\.ERROR' /var/www/alfakit/{docs,demo}/storage/logs/laravel.log 2>/dev/null | cut -c1-300 | tail -6
           exit $fail
           CHECK
           bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
