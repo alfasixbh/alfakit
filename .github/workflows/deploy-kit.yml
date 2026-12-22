@@ -10,6 +10,10 @@ on:
     - cron: '0 3 * * 1'
   workflow_dispatch:
 
+concurrency:
+  group: deploy-kit-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -49,13 +53,13 @@ jobs:
       - name: First deploy (step 4)
         run: |
           sudo mkdir -p /var/www/alfakit && sudo chown alfakit:alfakit /var/www/alfakit
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin git clone https://github.com/alfasixbh/alfakit.git /var/www/alfakit
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/deploy/env/docs.env /var/www/alfakit/docs/.env
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/demo/.env.example /var/www/alfakit/demo/.env
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin git clone https://github.com/alfasixbh/alfakit.git /var/www/alfakit
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/deploy/env/docs.env /var/www/alfakit/docs/.env
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/demo/.env.example /var/www/alfakit/demo/.env
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
           # The kit under test is this commit's, the sites are main's.
           sudo cp -r "$GITHUB_WORKSPACE/deploy" /home/alfakit/kit && sudo chown -R alfakit:alfakit /home/alfakit/kit
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh 2>&1 | tee -a /tmp/kit.log
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: Services
         run: |
@@ -64,8 +68,8 @@ jobs:
           sudo systemctl enable --now alfakit-docs-ssr alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
           sudo systemctl enable --now alfakit-demo-rust-reset.timer alfakit-demo-go-reset.timer
           echo '* * * * * alfakit cd /var/www/alfakit/demo && php artisan schedule:run >> /dev/null 2>&1' | sudo tee /etc/cron.d/alfakit-demo
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sed -i 's|^INERTIA_SSR_ENABLED=.*|INERTIA_SSR_ENABLED=true|' /var/www/alfakit/demo/.env
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'cd /var/www/alfakit/demo && php artisan config:cache'
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sed -i 's|^INERTIA_SSR_ENABLED=.*|INERTIA_SSR_ENABLED=true|' /var/www/alfakit/demo/.env
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'cd /var/www/alfakit/demo && php artisan config:cache'
           sudo systemctl reload php8.4-fpm nginx
 
       - name: Check every site (step 6)
@@ -112,12 +116,12 @@ jobs:
       - name: Hourly resets
         run: |
           sudo systemctl start alfakit-demo-rust-reset.service alfakit-demo-go-reset.service
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'cd /var/www/alfakit/demo && php artisan demo:reset'
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'cd /var/www/alfakit/demo && php artisan demo:reset'
           bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: An update keeps the sites up (step 5)
         run: |
-          sudo -u alfakit env -u XDG_CONFIG_HOME -i HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh docs demo go 2>&1 | tee -a /tmp/kit.log
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh docs demo go 2>&1 | tee -a /tmp/kit.log
           sleep 3
           bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 
