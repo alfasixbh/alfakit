@@ -1,0 +1,122 @@
+name: Deploy kit
+
+# Follows deploy/README.md on a real Ubuntu 24.04 machine: provisioning, first deploy, services,
+# an update, then the checks of step 6. A self-signed certificate stands in for Cloudflare's.
+on:
+  push:
+    branches: [main, 'ci/deploy-kit*']
+    paths: ['deploy/**', '.github/workflows/deploy-kit.yml']
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Provision (step 3)
+        run: sudo cp -r "$GITHUB_WORKSPACE" /root/alfakit-kit && sudo bash /root/alfakit-kit/deploy/provision.sh
+
+      - name: Certificate (step 2, self-signed)
+        run: |
+          sudo openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=alfakit.dev' \
+            -addext 'subjectAltName=DNS:alfakit.dev,DNS:*.alfakit.dev' \
+            -keyout /etc/ssl/cloudflare/alfakit.dev.key -out /etc/ssl/cloudflare/alfakit.dev.pem
+          sudo nginx -t
+          sudo systemctl reload-or-restart nginx
+          for h in alfakit.dev www.alfakit.dev demo.alfakit.dev demo-rust.alfakit.dev demo-go.alfakit.dev; do
+            echo "127.0.0.1 $h" | sudo tee -a /etc/hosts
+          done
+
+      - name: PHP security releases install by themselves
+        run: |
+          sudo unattended-upgrade --dry-run --debug 2>&1 | tee /tmp/uu.log | grep -i 'allowed origins'
+          grep -q 'LP-PPA-ondrej-php' /tmp/uu.log
+
+      - name: First deploy (step 4)
+        run: |
+          sudo mkdir -p /var/www/alfakit && sudo chown alfakit:alfakit /var/www/alfakit
+          sudo -iu alfakit git clone https://github.com/alfasixbh/alfakit.git /var/www/alfakit
+          sudo -iu alfakit cp /var/www/alfakit/deploy/env/docs.env /var/www/alfakit/docs/.env
+          sudo -iu alfakit cp /var/www/alfakit/demo/.env.example /var/www/alfakit/demo/.env
+          sudo -iu alfakit sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
+          # The kit under test is this commit's, the sites are main's.
+          sudo cp -r "$GITHUB_WORKSPACE/deploy" /home/alfakit/kit && sudo chown -R alfakit:alfakit /home/alfakit/kit
+          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh
+
+      - name: Services
+        run: |
+          sudo cp "$GITHUB_WORKSPACE"/deploy/systemd/* /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
+          sudo systemctl enable --now alfakit-demo-rust-reset.timer alfakit-demo-go-reset.timer
+          echo '* * * * * alfakit cd /var/www/alfakit/demo && php artisan schedule:run >> /dev/null 2>&1' | sudo tee /etc/cron.d/alfakit-demo
+          sudo -iu alfakit sed -i 's|^INERTIA_SSR_ENABLED=.*|INERTIA_SSR_ENABLED=true|' /var/www/alfakit/demo/.env
+          sudo -iu alfakit bash -c 'cd /var/www/alfakit/demo && php artisan config:cache'
+          sudo systemctl reload php8.4-fpm nginx
+
+      - name: Check every site (step 6)
+        run: |
+          sleep 5
+          cat > /tmp/check.sh <<'CHECK'
+          fail=0
+          check() { # url, expected status, text that must be in the body
+            code=$(curl -ks -L -o /tmp/body -w '%{http_code}' "$1")
+            if [ "$code" = "$2" ] && grep -q -- "$3" /tmp/body; then echo "ok    $code $1"; else echo "FAIL  $code $1 (wanted $2 with '$3')"; head -c 600 /tmp/body; echo; fail=1; fi
+          }
+          check https://alfakit.dev/ 200 AlfaKit
+          check https://www.alfakit.dev/ 200 AlfaKit
+          check http://alfakit.dev/docs 200 AlfaKit
+          check https://alfakit.dev/llms.txt 200 AlfaKit
+          check https://alfakit.dev/sitemap.xml 200 alfakit.dev
+          check https://alfakit.dev/robots.txt 200 -i
+          check https://alfakit.dev/does-not-exist 404 AlfaKit
+          for r in react vue svelte; do check "https://demo.alfakit.dev/$r/admin/login" 200 data-page; done
+          check https://demo-rust.alfakit.dev/up 200 ''
+          check https://demo-go.alfakit.dev/up 200 ''
+          check https://demo-rust.alfakit.dev/ 200 build
+          check https://demo-go.alfakit.dev/ 200 build
+          # Every built asset the home pages name must load.
+          for h in alfakit.dev demo.alfakit.dev/react/admin/login demo-rust.alfakit.dev demo-go.alfakit.dev; do
+            for a in $(curl -ksL "https://$h" | grep -oE '/build/[A-Za-z0-9_./-]+\.(js|css)' | sort -u | head -20); do
+              c=$(curl -ks -o /dev/null -w '%{http_code}' "https://${h%%/*}$a"); [ "$c" = 200 ] || { echo "FAIL  $c https://${h%%/*}$a"; fail=1; }
+            done
+          done
+          for s in nginx php8.4-fpm alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go fail2ban; do
+            systemctl is-active --quiet $s && echo "ok    $s" || { echo "FAIL  $s"; fail=1; }
+          done
+          exit $fail
+          CHECK
+          bash /tmp/check.sh
+
+      - name: Hourly resets
+        run: |
+          sudo systemctl start alfakit-demo-rust-reset.service alfakit-demo-go-reset.service
+          sudo -iu alfakit bash -c 'cd /var/www/alfakit/demo && php artisan demo:reset'
+          bash /tmp/check.sh
+
+      - name: An update keeps the sites up (step 5)
+        run: |
+          sudo -iu alfakit bash /home/alfakit/kit/deploy.sh docs demo go
+          sleep 3
+          bash /tmp/check.sh
+
+      - name: Survives a restart of the services
+        run: |
+          sudo systemctl restart nginx php8.4-fpm alfakit-demo-ssr alfakit-demo-rust alfakit-demo-go
+          sleep 5
+          bash /tmp/check.sh
+          free -m
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo journalctl -u alfakit-demo-ssr -u alfakit-demo-rust -u alfakit-demo-go -u alfakit-demo-rust-reset -u alfakit-demo-go-reset -u php8.4-fpm -u nginx --no-pager -n 120
+          sudo tail -n 40 /var/log/nginx/error.log || true
+          sudo bash -c 'tail -n 60 /var/www/alfakit/docs/storage/logs/*.log /var/www/alfakit/demo/storage/logs/*.log' || true
