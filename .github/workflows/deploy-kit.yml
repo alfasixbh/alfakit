@@ -57,9 +57,9 @@ jobs:
           sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/deploy/env/docs.env /var/www/alfakit/docs/.env
           sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cp /var/www/alfakit/demo/.env.example /var/www/alfakit/demo/.env
           sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sed -i 's|^APP_URL=.*|APP_URL=https://demo.alfakit.dev|' /var/www/alfakit/demo/.env
-          # The kit under test is this commit's, the sites are main's.
+          # This commit's kit and sites; the ports' main.
           sudo cp -r "$GITHUB_WORKSPACE/deploy" /home/alfakit/kit && sudo chown -R alfakit:alfakit /home/alfakit/kit
-          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh 2>&1 | tee -a /tmp/kit.log
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin env ALFAKIT_REF=${{ github.sha }} bash /home/alfakit/kit/deploy.sh 2>&1 | tee -a /tmp/kit.log
 
       - name: Services
         run: |
@@ -121,7 +121,7 @@ jobs:
 
       - name: An update keeps the sites up (step 5)
         run: |
-          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash /home/alfakit/kit/deploy.sh docs demo go 2>&1 | tee -a /tmp/kit.log
+          sudo -u alfakit env -i -C /home/alfakit HOME=/home/alfakit USER=alfakit TERM=dumb PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin env ALFAKIT_REF=${{ github.sha }} bash /home/alfakit/kit/deploy.sh docs demo go 2>&1 | tee -a /tmp/kit.log
           sleep 3
           bash /tmp/check.sh 2>&1 | tee -a /tmp/kit.log
 

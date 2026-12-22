@@ -2,6 +2,7 @@
 # Deploys (or updates) the website, the PHP demo and the Rust and Go demos from their main
 # branches. Run as the alfakit user:  bash /var/www/alfakit/deploy/deploy.sh [site ...]
 #   sites: docs demo rust go (default: all four)
+# ALFAKIT_REF, ALFAKIT_RUST_REF and ALFAKIT_GO_REF pick a branch or tag instead of main.
 # The first run clones the repositories; deploy/README.md lists the one-time steps around it.
 set -euo pipefail
 
@@ -31,20 +32,16 @@ sites=("$@")
 want() { local s; for s in "${sites[@]}"; do [ "$s" = "$1" ] && return 0; done; return 1; }
 step() { printf '\n==> %s\n' "$*"; }
 
-checkout() { # repo url, directory
-    if [ -d "$2/.git" ]; then
-        git -C "$2" fetch --quiet origin main
-        git -C "$2" checkout --quiet main
-        git -C "$2" reset --quiet --hard origin/main
-    else
-        git clone --quiet "$1" "$2"
-    fi
+checkout() { # repo url, directory, branch or tag
+    [ -d "$2/.git" ] || git clone --quiet --no-checkout "$1" "$2"
+    git -C "$2" fetch --quiet --force --tags origin "$3"
+    git -C "$2" checkout --quiet --force --detach FETCH_HEAD
 }
 
 # --- website and PHP demo (one monorepo, shared packages) -------------------------------------
 if want docs || want demo; then
     step "Monorepo"
-    checkout https://github.com/alfasixbh/alfakit.git "$MONO"
+    checkout https://github.com/alfasixbh/alfakit.git "$MONO" "${ALFAKIT_REF:-main}"
     cd "$MONO"
     pnpm install --frozen-lockfile
     pnpm build
@@ -87,7 +84,7 @@ fi
 # --- Laravel Rust and Laravel Go playgrounds -------------------------------------------------
 if want rust; then
     step "Rust demo (demo-rust.alfakit.dev)"
-    checkout https://github.com/alfasixbh/alfakit-rust.git "$RUST"
+    checkout https://github.com/alfasixbh/alfakit-rust.git "$RUST" "${ALFAKIT_RUST_REF:-main}"
     cd "$RUST"
     cargo build --release -p alfakit-playground
     cd playground
@@ -107,7 +104,7 @@ fi
 
 if want go; then
     step "Go demo (demo-go.alfakit.dev)"
-    checkout https://github.com/alfasixbh/alfakit-go.git "$GO"
+    checkout https://github.com/alfasixbh/alfakit-go.git "$GO" "${ALFAKIT_GO_REF:-main}"
     cd "$GO/playground"
     npm ci --no-audit --no-fund
     npm run build

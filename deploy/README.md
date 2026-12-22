@@ -90,7 +90,13 @@ sudo -iu alfakit bash /var/www/alfakit/deploy/deploy.sh            # everything
 sudo -iu alfakit bash /var/www/alfakit/deploy/deploy.sh docs       # or only: docs demo rust go
 ```
 
-It pulls each repository's `main`, rebuilds, caches and reloads PHP-FPM or restarts the service. The PHP demo is reset on every deploy.
+To go back to an earlier release, name its tag (`ALFAKIT_RUST_REF` and `ALFAKIT_GO_REF` do the same for the other two):
+
+```bash
+sudo -iu alfakit env ALFAKIT_REF=v1.0.0 bash /var/www/alfakit/deploy/deploy.sh docs demo
+```
+
+Without them it pulls each repository's `main`, rebuilds, caches and reloads PHP-FPM or restarts the service. The PHP demo is reset on every deploy.
 
 PHP security releases install by themselves overnight (`provision.sh` lets unattended-upgrades take PHP from the ondrej PPA, not only Ubuntu's archive). To install one at once, for example on the day of a critical release:
 

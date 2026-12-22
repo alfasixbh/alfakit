@@ -43,6 +43,7 @@
         "alfasix/alfakit-tree": "@dev",
         "alfasix/alfakit-webhooks": "@dev",
         "alfasix/alfakit-workflows": "@dev",
+        "fakerphp/faker": "^1.24",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/ai": "^1.2",
         "laravel/framework": "^13.17",
@@ -57,7 +58,6 @@
         "spatie/laravel-tags": "^4.12"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.9",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
